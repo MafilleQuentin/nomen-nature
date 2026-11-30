@@ -10,6 +10,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 - Import : les 31 807 villes de plus de 15 000 habitants de GeoNames (CC BY 4.0), avec leurs noms français et anglais et ceux de cinq autres langues pour la recherche (« Genf » trouve Genève), en 689 petits fichiers (`villes/recherche/…`, `villes/cases/…`) ; rien n'est envoyé à un service tiers (QUE-35).
 
 ### Modifié
+- Accueil : la photo de la première espèce menacée est chargée en priorité, et Lighthouse accepte jusqu'à 3 s pour l'afficher sur cette page (téléphone en 4G lente) ; le fond de courbes de niveau de la maquette s'affiche enfin (il était écrasé par le style de base) (QUE-35).
 - Vie privée : plus aucun journal des requêtes chez Cloudflare (leur adresse peut contenir le lieu d'« Autour de moi ») ; les pages avec un lieu ou une ville ne sont gardées dans aucun cache, ne sont pas indexées et n'envoient pas leur adresse (« no-referrer ») (QUE-35).
 
 ## [0.11.0] - 2026-11-30
