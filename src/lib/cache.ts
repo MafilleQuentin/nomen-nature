@@ -22,13 +22,24 @@ export function estPageEnCache(chemin: string): boolean {
 /** Paramètres de l'adresse qui changent la page (panneau de la carte, page d'un pays) ; les autres sont ignorés. */
 const PARAMETRES_GARDES = ["pays", "onglet", "groupe", "tous", "tri", "n"];
 
-/** Clé du cache : l'adresse avec ses seuls paramètres utiles (dans un ordre fixe), plus la version déployée. */
-export function cleDeCache(url: URL, version: string): string {
+/**
+ * Pages dont le contenu dépend du pays du visiteur (lot 7, QUE-34) : l'accueil propose les espèces
+ * menacées du pays de la connexion. Une entrée de cache par pays ; dans le navigateur seulement
+ * (« private »), pour qu'aucun intermédiaire ne serve la page d'un pays à un autre.
+ */
+export const dependDuVisiteur = (chemin: string) => /^\/(fr|en)$/.test(chemin);
+
+/**
+ * Clé du cache : l'adresse avec ses seuls paramètres utiles (dans un ordre fixe), plus la version
+ * déployée ; pour une page qui dépend du visiteur, son pays (Cloudflare, jamais enregistré ailleurs).
+ */
+export function cleDeCache(url: URL, version: string, paysDuVisiteur = ""): string {
   const gardes = PARAMETRES_GARDES.flatMap((nom) => {
     const valeur = url.searchParams.get(nom);
     return valeur ? [`${nom}=${encodeURIComponent(valeur.toLowerCase())}`] : [];
   });
-  return `${url.origin}${url.pathname}?${[...gardes, `version=${encodeURIComponent(version)}`].join("&")}`;
+  const visiteur = dependDuVisiteur(url.pathname) ? [`visiteur=${encodeURIComponent(paysDuVisiteur.toLowerCase() || "inconnu")}`] : [];
+  return `${url.origin}${url.pathname}?${[...gardes, ...visiteur, `version=${encodeURIComponent(version)}`].join("&")}`;
 }
 
 export const DUREE_CACHE_PAGE = 24 * 3600;
