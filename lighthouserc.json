@@ -22,7 +22,7 @@
     "assert": {
       "assertMatrix": [
         {
-          "matchingUrlPattern": "^(?!.*/(espece|species|recherche|search|pays|country|groupe|group|threatened-species)).*$",
+          "matchingUrlPattern": "^(?!.*/(espece|species|recherche|search|pays|country|groupe|group|threatened-species|fr$|en$)).*$",
           "assertions": {
             "categories:performance": [
               "error",
@@ -89,7 +89,7 @@
           }
         },
         {
-          "matchingUrlPattern": ".*/((espece|species|pays|country|groupe|group)/.*|especes-menacees|threatened-species)([?].*)?$",
+          "matchingUrlPattern": ".*/((espece|species|pays|country|groupe|group)/.*|especes-menacees|threatened-species|fr|en)([?].*)?$",
           "assertions": {
             "categories:performance": [
               "error",

@@ -210,7 +210,8 @@ const paysChoisi = lieu.type === "pays" ? lieu.code.toLowerCase() : "";
   }
   .changer summary {
     display: inline;
-    font-weight: 700;
+    /* Demi-gras (déjà chargé) : le gras de la maquette ajoutait un fichier de police de 13 Ko. */
+    font-weight: 600;
     color: var(--color-text-primary);
     text-decoration: underline;
     cursor: pointer;
