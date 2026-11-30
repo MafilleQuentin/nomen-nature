@@ -20,13 +20,15 @@
     image.removeAttribute("data-src");
   };
   if ("IntersectionObserver" in window) {
+    // Une image n'est chargée que quand 30 % au moins sont à l'écran : une carte qui dépasse de
+    // quelques pixels (rangée qui défile sur téléphone, bas de l'écran) attend qu'on la regarde.
     const observateur = new IntersectionObserver((entrees) => {
       for (const entree of entrees) {
         if (!entree.isIntersecting) continue;
         charger(entree.target as HTMLImageElement);
         observateur.unobserve(entree.target);
       }
-    });
+    }, { threshold: 0.3 });
     differees.forEach((image) => observateur.observe(image));
   } else {
     differees.forEach(charger);

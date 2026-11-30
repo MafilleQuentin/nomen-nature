@@ -6,6 +6,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 ## [Non publié]
 
 ### Ajouté
+- Nouvelle page d'accueil, d'après la maquette de la direction E (ordinateur et téléphone) : « Atlas du vivant · 1,6 million d'espèces », « Apprends à nommer le vivant qui t'entoure », recherche avec suggestions, carte du monde dans son cadre, espèces menacées près du visiteur (pays de la connexion, sinon son continent, sinon le monde ; rangée qui défile sur téléphone) avec « changer » pour choisir un autre pays sans cookie ni JavaScript (`/fr?pays=fr`), « Voir toutes les espèces menacées », et « Explorer par groupe » vers les 13 listes. Les boutons « Autour de moi » et « Identifier une plante » arriveront avec les lots 8 et 9 (QUE-34).
 - Listes d'un groupe, d'après la maquette « Liste d'un groupe — Oiseaux » (ordinateur et téléphone), en français (`/fr/groupe/oiseaux`) et en anglais (`/en/group/birds`), rendues par le serveur : « Groupe · 11 192 espèces observées dans le monde », filtres en liens « Où » (le pays et le continent de la connexion, le monde, ou le lieu d'un lien partagé) et « Statut » (toutes, menacées), tri, grille de cartes espèce et « Afficher 24 espèces de plus » ; sans JavaScript (QUE-33).
 - Page des espèces menacées (`/fr/especes-menacees`, `/en/threatened-species`), sur le même modèle : les plus menacées d'abord, filtres « Où » et « Groupe » ; lien du menu ; bouton « Voir les N espèces menacées » du panneau des continents (QUE-33).
 - Import : listes du monde entier par groupe (`listes/monde/…`, d'après les observations de chaque espèce dans le monde : 1 021 839 espèces observées au moins 5 fois, dont 37 807 menacées) ; données d'exemple complétées (QUE-33).
@@ -14,6 +15,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 - Outil `tools/carte/pays.ts` : cadre de chaque pays et de son plus grand morceau dans les cartes des continents, continent et position de chaque pays (`src/data/carte/pays.json`) (QUE-32).
 
 ### Modifié
+- Photos des cartes espèce chargées quand 30 % de la carte est à l'écran (et non dès le premier pixel) ; budget de poids de l'accueil porté à 300 Ko, comme les autres pages avec photos, et budget de polices de ces pages à 135 Ko (les crédits des photos peuvent demander les lettres « latin étendu » de la police mono) (QUE-34).
+- Accueil gardé chez Cloudflare avec une entrée par pays du visiteur, et dans le navigateur seulement (« private ») ; la barre de recherche accepte un autre texte d'exemple (QUE-34).
 - Budget de poids des pages de listes avec photos (pays, groupes, espèces menacées) porté à 300 Ko, comme les fiches espèces ; Lighthouse mesure aussi la liste des oiseaux (QUE-33).
 - Listes : au-delà des 500 mieux classées, les espèces menacées d'un groupe sont plafonnées à 300 (les plus graves, puis les plus observées) ; sans limite, la liste des arbres du monde pesait 1,2 Mo. Les totaux restent exacts (QUE-33).
 - Les pays du panneau des continents (puces et carte) mènent à la page du pays ; l'ancienne adresse `?pays=ch` y est redirigée (QUE-32).

@@ -32,6 +32,15 @@ describe("cache des pages", () => {
     const pays = new URL("https://nomenature.org/fr/pays/suisse?n=32&tri=observees&groupe=oiseaux&fbclid=1");
     expect(cleDeCache(pays, "v1")).toBe("https://nomenature.org/fr/pays/suisse?groupe=oiseaux&tri=observees&n=32&version=v1");
   });
+
+  it("l'accueil dépend du pays du visiteur : une entrée par pays, et par pays choisi (lot 7)", () => {
+    const accueil = new URL("https://nomenature.org/fr");
+    expect(cleDeCache(accueil, "v1", "CH")).toBe("https://nomenature.org/fr?visiteur=ch&version=v1");
+    expect(cleDeCache(accueil, "v1")).toBe("https://nomenature.org/fr?visiteur=inconnu&version=v1");
+    expect(cleDeCache(new URL("https://nomenature.org/en?pays=FR"), "v1", "CH")).toBe("https://nomenature.org/en?pays=fr&visiteur=ch&version=v1");
+    // Les autres pages ne dépendent pas du visiteur.
+    expect(cleDeCache(new URL("https://nomenature.org/fr/pays/suisse"), "v1", "CH")).toBe("https://nomenature.org/fr/pays/suisse?version=v1");
+  });
 });
 
 describe("image d'aperçu des partages", () => {

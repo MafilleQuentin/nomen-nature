@@ -8,7 +8,7 @@
 import * as Sentry from "@sentry/cloudflare";
 import { defineMiddleware } from "astro:middleware";
 import { env } from "cloudflare:workers";
-import { cleDeCache, DUREE_CACHE_PAGE, DUREE_NAVIGATEUR, EN_TETE_CACHE, estPageEnCache } from "./lib/cache";
+import { cleDeCache, dependDuVisiteur, DUREE_CACHE_PAGE, DUREE_NAVIGATEUR, EN_TETE_CACHE, estPageEnCache } from "./lib/cache";
 
 function cacheCloudflare(): Cache | undefined {
   return typeof caches !== "undefined" && "default" in caches ? (caches as unknown as { default: Cache }).default : undefined;
@@ -20,11 +20,14 @@ export const onRequest = defineMiddleware(async (contexte, suite) => {
     const cache = request.method === "GET" && estPageEnCache(url.pathname) ? cacheCloudflare() : undefined;
     if (!cache) return await suite();
 
-    const cle = cleDeCache(url, env?.VERSION?.id ?? "local");
+    // Pays du visiteur (Cloudflare) : seulement dans la clé des pages qui en dépendent (l'accueil).
+    const pays = (request as Request & { cf?: { country?: unknown } }).cf?.country;
+    const cle = cleDeCache(url, env?.VERSION?.id ?? "local", typeof pays === "string" ? pays : "");
+    const portee = dependDuVisiteur(url.pathname) ? "private" : "public";
     const connue = await cache.match(cle);
     if (connue) {
       const reponse = new Response(connue.body, connue);
-      reponse.headers.set("Cache-Control", `public, max-age=${DUREE_NAVIGATEUR}`);
+      reponse.headers.set("Cache-Control", `${portee}, max-age=${DUREE_NAVIGATEUR}`);
       reponse.headers.set("X-Cache-Fiche", "HIT");
       return reponse;
     }
