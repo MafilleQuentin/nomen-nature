@@ -16,6 +16,9 @@ export const LARGEURS_COMMONS = [330, 500, 960] as const;
 export const TAILLES_INATURALIST = { medium: 500, large: 1024 } as const;
 export type TailleInaturalist = keyof typeof TAILLES_INATURALIST;
 
+/** Largeur affichée de la photo d'une carte espèce, pour choisir la bonne taille dans son srcset. */
+export const TAILLES_PHOTO_CARTE = "(min-width: 900px) 302px, 80vw";
+
 export interface Photo {
   source: "commons" | "inaturalist";
   /** Adresse de la photo chez nous, dans sa taille moyenne. */

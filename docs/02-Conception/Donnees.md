@@ -168,6 +168,13 @@ Les courbes montrent la richesse du vivant (décision du 17.11.2026), calculées
 - **Menacées plafonnées** : au-delà des 500 mieux classées, une liste garde au plus **300 espèces menacées** (les plus graves, puis les plus observées). Sans limite, la liste des arbres du monde pesait 1,2 Mo (12 856 menacées) et celle des fleurs 1 Mo, trop pour être lues à chaque page par le serveur (10 ms de calcul dans l'offre gratuite). Avec le plafond, aucun fichier de liste ne dépasse 150 Ko (oiseaux du monde : 126 Ko). Les totaux des résumés restent exacts ; une page n'affiche de toute façon que 56 espèces au plus.
 - **Noms français** : environ 1 900 noms de Wikidata ou du Catalogue of Life ont une majuscule à chaque mot (« L'Anguille Européenne ») ; ils sont remis en forme à l'affichage ([`affichage.ts`](../../src/lib/especes/affichage.ts)), sans toucher aux noms propres qui suivent « de » (« Compère de Guinée »).
 
+## Villes d'« Autour de moi » (QUE-35, 30.11.2026)
+
+- **Source** (décision du 30.11.2026) : les villes de plus de 15 000 habitants de [GeoNames](https://www.geonames.org) (`cities15000`, CC BY 4.0), sans les quartiers (PPLX) ni les lieux historiques ou abandonnés : **31 807 villes**, dont 8 161 avec un nom français. Les noms viennent de `alternateNamesV2` (français, anglais, allemand, espagnol, italien, portugais, néerlandais ; ni surnoms ni noms historiques) : « Genève », « Geneva », « Genf » et « Genebra » trouvent Genève.
+- **Recherche d'une ville** : un fichier par deux premières lettres de la clé (minuscules, sans accents ni ponctuation : « saintetienne »), **424 fichiers**, 139 Ko au plus (`sa.json`) ; les noms exacts d'abord, puis les villes les plus peuplées ; la région n'est affichée que pour départager deux homonymes du même pays.
+- **Nom d'un lieu** (« 46.20°N · 6.14°E — Genève ») : cases de 10 degrés avec les villes à moins d'un degré de leurs bords, **265 fichiers**, 80 Ko au plus ; la ville la plus peuplée à moins de 15 km (une banlieue prend le nom de sa grande ville), sinon la plus proche à moins de 50 km, sinon aucune.
+- **Poids** : 6,2 Mo en tout ; le paquet passe d'environ 14 500 à 15 150 fichiers, sous la limite de 20 000. Construction : 12 secondes.
+
 ## Questions ouvertes (lots suivants)
 
 - **Noms français** : seulement 3,2 % des espèces observées en ont un dans le Catalogue of Life, et Wikidata n'en ajoute que 249. Le titre de l'article Wikipédia français est souvent le nom français (« Chêne pédonculé ») : à étudier pour la recherche et les fiches (76 111 espèces ont un article).

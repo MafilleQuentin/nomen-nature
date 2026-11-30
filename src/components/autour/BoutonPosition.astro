@@ -1,0 +1,64 @@
+---
+// Bouton « Partager ma position » d'« Autour de moi » (lot 8, QUE-35) : la position n'est
+// demandée au navigateur qu'après le clic, puis arrondie à deux décimales (environ 1 km) avant de
+// partir dans l'adresse (?lat=46.20&lon=6.14). En cas de refus ou d'échec, le script montre l'écran
+// [data-echec="refus"] ou [data-echec="introuvable"] à la place de [data-demande], sans recharger.
+// Sans géolocalisation (ou sans JavaScript), le bouton reste caché : le choix sur la carte reste.
+import Bouton from "../Bouton.astro";
+
+interface Props {
+  libelle: string;
+  /** Texte annoncé pendant la recherche de la position. */
+  enCours: string;
+}
+
+const { libelle, enCours } = Astro.props;
+---
+
+<Bouton icone="position" data-partager data-en-cours={enCours} hidden>{libelle}</Bouton>
+<p class="attente t-texte-petit" role="status" data-attente></p>
+
+<script>
+  import { enTexte } from "../../lib/autour/position";
+
+  const bouton = document.querySelector<HTMLButtonElement>("[data-partager]");
+  const attente = document.querySelector<HTMLElement>("[data-attente]");
+  if (bouton && "geolocation" in navigator) {
+    bouton.hidden = false;
+    bouton.addEventListener("click", () => {
+      bouton.disabled = true;
+      if (attente) attente.textContent = bouton.dataset["enCours"] ?? "";
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => location.assign(`${location.pathname}?lat=${enTexte(coords.latitude)}&lon=${enTexte(coords.longitude)}`),
+        (erreur) => {
+          bouton.disabled = false;
+          if (attente) attente.textContent = "";
+          const echec = document.querySelector<HTMLElement>(`[data-echec="${erreur.code === erreur.PERMISSION_DENIED ? "refus" : "introuvable"}"]`);
+          const demande = document.querySelector<HTMLElement>("[data-demande]");
+          if (!echec || !demande) return;
+          demande.hidden = true;
+          for (const autre of document.querySelectorAll<HTMLElement>("[data-echec]")) autre.hidden = autre !== echec;
+          // Le nouveau titre reçoit le focus : un lecteur d'écran annonce le changement.
+          const titre = echec.querySelector<HTMLElement>("h1");
+          titre?.setAttribute("tabindex", "-1");
+          titre?.focus();
+        },
+        { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 },
+      );
+    });
+  }
+</script>
+
+<style>
+  /* Caché tant que le script ne l'a pas montré (le style du bouton l'emporterait sur « hidden »). */
+  :global(.bouton[data-partager][hidden]) {
+    display: none;
+  }
+  .attente {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .attente:empty {
+    display: none;
+  }
+</style>

@@ -1,0 +1,401 @@
+---
+// « Autour de moi » (lot 8, QUE-35 ; Figma « Autour de moi — demande de position » 96:533,
+// « Position non partagée » 96:573 et « Autour de moi » 85:630 / 85:787). Quatre états, rendus
+// par le serveur (src/lib/autour/serveur.ts) : demande de position (et refus, affiché par le
+// script sans recharger), villes trouvées, choix sur la carte, lieu choisi. Le lieu n'est jamais
+// enregistré (décision du 30.11.2026).
+import Bouton from "../components/Bouton.astro";
+import BoutonPosition from "../components/autour/BoutonPosition.astro";
+import CarteChoixLieu from "../components/autour/CarteChoixLieu.astro";
+import CarteMonde from "../components/CarteMonde.astro";
+import Icone from "../components/Icone.astro";
+import MessageEtat from "../components/MessageEtat.astro";
+import { langues, type Langue } from "../i18n/langues";
+import { t } from "../i18n/textes";
+import Base from "../layouts/Base.astro";
+import { adressesTraduites, lienCarte, type ContenuAutour } from "../lib/autour/page";
+import { CODES_CONTINENTS } from "../lib/carte/continents";
+import type { Courbes } from "../lib/carte/courbes";
+import { remplir } from "../lib/especes/affichage";
+import { lien } from "../lib/liens";
+
+interface Props {
+  langue: Langue;
+  contenu: ContenuAutour;
+  /** Courbes de niveau des cartes du choix d'un lieu, si le paquet de données en a. */
+  courbes?: Courbes | undefined;
+}
+
+const { langue, contenu, courbes } = Astro.props;
+const textes = t(langue).autour;
+const page = lien("autourDeMoi", langue);
+const carte = lienCarte(langue);
+const liensContinents = Object.fromEntries(CODES_CONTINENTS.map((code) => [code, lienCarte(langue, code)]));
+const nomContinent = contenu.mode === "carte" && contenu.continent ? t(langue).continents[contenu.continent] : "";
+const titre =
+  contenu.mode === "ville"
+    ? contenu.villes.length > 0
+      ? textes.villesTitre
+      : textes.aucuneVilleTitre
+    : contenu.mode === "carte"
+      ? nomContinent
+        ? remplir(textes.carteContinentTitre, { continent: nomContinent })
+        : textes.carteTitre
+      : contenu.mode === "lieu"
+        ? textes.titre
+        : textes.demandeTitre;
+---
+
+<Base
+  titre={contenu.mode === "demande" ? textes.titrePage : `${titre} — ${textes.titrePage}`}
+  description={textes.description}
+  langue={langue}
+  page="autourDeMoi"
+  adresses={adressesTraduites(contenu, langues)}
+  indexer={contenu.mode === "demande"}
+>
+  {
+    contenu.mode === "demande" && (
+      <div class="etat">
+        <div data-demande>
+          <MessageEtat niveau={1} icone="position" titre={textes.demandeTitre} texte={textes.demandeTexte}>
+            <div class="actions">
+              <BoutonPosition libelle={textes.partager} enCours={textes.enCours} />
+              <Bouton variante="secondaire" href={carte}>
+                {textes.choisirLieu}
+              </Bouton>
+            </div>
+          </MessageEtat>
+        </div>
+        {[
+          { cle: "refus", titre: textes.refusTitre, texte: textes.refusTexte },
+          { cle: "introuvable", titre: textes.introuvableTitre, texte: textes.introuvableTexte },
+        ].map((etat) => (
+          <div data-echec={etat.cle} hidden>
+            <MessageEtat niveau={1} icone="position" titre={etat.titre} texte={etat.texte}>
+              <div class="actions">
+                <Bouton icone="globe" href={carte}>
+                  {textes.choisirCarte}
+                </Bouton>
+                <form class="ville" method="get" action={page} role="search">
+                  <label class="visuellement-cache" for={`ville-${etat.cle}`}>
+                    {textes.libelleVille}
+                  </label>
+                  <Icone nom="recherche" taille={20} />
+                  <input id={`ville-${etat.cle}`} name="ville" type="search" placeholder={textes.ville} autocomplete="off" minlength="2" required />
+                  <button type="submit" class="t-libelle-petit">
+                    {textes.chercher}
+                  </button>
+                </form>
+              </div>
+            </MessageEtat>
+          </div>
+        ))}
+      </div>
+    )
+  }
+
+  {
+    contenu.mode === "ville" && (
+      <div class="etat">
+        {contenu.villes.length > 0 ? (
+          <section class="villes" aria-labelledby="titre-villes">
+            <h1 id="titre-villes" class="t-titre-section-compact">
+              {textes.villesTitre}
+            </h1>
+            <p class="t-texte-normal secondaire">{remplir(textes.villesPour, { texte: contenu.texte })}</p>
+            <ul class="liste-villes">
+              {contenu.villes.map((v) => (
+                <li>
+                  <a href={v.lien}>
+                    <span class="t-libelle-normal">{v.nom}</span>
+                    <span class="t-texte-petit secondaire">{v.detail}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : (
+          <MessageEtat
+            niveau={1}
+            icone="recherche"
+            titre={textes.aucuneVilleTitre}
+            texte={contenu.texte.length < 2 ? textes.villeCourte : remplir(textes.aucuneVille, { texte: contenu.texte })}
+          />
+        )}
+        <div class="actions">
+          <form class="ville" method="get" action={page} role="search">
+            <label class="visuellement-cache" for="ville">
+              {textes.libelleVille}
+            </label>
+            <Icone nom="recherche" taille={20} />
+            <input id="ville" name="ville" type="search" placeholder={textes.ville} value={contenu.texte} autocomplete="off" minlength="2" required />
+            <button type="submit" class="t-libelle-petit">
+              {textes.chercher}
+            </button>
+          </form>
+          <Bouton variante={contenu.villes.length > 0 ? "secondaire" : "principal"} icone="globe" href={carte}>
+            {textes.choisirCarte}
+          </Bouton>
+        </div>
+      </div>
+    )
+  }
+
+  {
+    contenu.mode === "carte" && (
+      <section class="choix" aria-labelledby="titre-choix">
+        <div class="choix__tete">
+          <h1 id="titre-choix" class="t-titre-section-compact">
+            {titre}
+          </h1>
+          <p class="t-texte-normal secondaire">{contenu.continent ? textes.carteContinentTexte : textes.carteTexte}</p>
+          {contenu.continent && (
+            <a class="retour t-libelle-petit" href={carte}>
+              ← {textes.autreContinent}
+            </a>
+          )}
+        </div>
+        {contenu.continent ? (
+          <CarteChoixLieu langue={langue} code={contenu.continent} liens={contenu.liens} courbes={courbes?.continents[contenu.continent]} />
+        ) : (
+          <CarteMonde langue={langue} courbes={courbes?.monde} liens={liensContinents} aide={textes.aideMonde} />
+        )}
+        <form class="ville ville--large" method="get" action={page} role="search">
+          <label class="visuellement-cache" for="ville">
+            {textes.libelleVille}
+          </label>
+          <Icone nom="recherche" taille={20} />
+          <input id="ville" name="ville" type="search" placeholder={textes.ville} autocomplete="off" minlength="2" required />
+          <button type="submit" class="t-libelle-petit">
+            {textes.chercher}
+          </button>
+        </form>
+      </section>
+    )
+  }
+
+  {
+    contenu.mode === "lieu" && (
+      <div class="lieu">
+        <p class="bandeau t-texte-petit">
+          <Icone nom="position" taille={20} />
+          {textes.confidentialite}
+        </p>
+        <div class="lieu__tete">
+          <div>
+            <p class="t-mono-surtitre surtitre">
+              {contenu.coordonnees}
+              {contenu.nomLieu && ` — ${contenu.nomLieu}`}
+            </p>
+            <h1 class="titre">{textes.titre}</h1>
+          </div>
+          <a class="changer t-libelle-petit" href={page}>
+            {textes.changerLieu}
+          </a>
+        </div>
+        <MessageEtat icone="feuille" titre={textes.bientotTitre} texte={textes.bientot} />
+      </div>
+    )
+  }
+</Base>
+
+<style>
+  /* Fond de courbes de niveau sur toute la page (maquette), comme l'accueil. */
+  :global(html body) {
+    background:
+      url("../assets/motifs/courbes-telephone.svg") top left / max(100%, 390px) auto no-repeat,
+      var(--color-bg-page);
+  }
+  @media (min-width: 600px) {
+    :global(html body) {
+      background:
+        url("../assets/motifs/courbes-ordinateur.svg") top left / max(100%, 1440px) auto no-repeat,
+        var(--color-bg-page);
+    }
+  }
+
+  .etat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-6);
+    max-width: 640px;
+    margin: 0 auto;
+    padding: var(--space-16) var(--space-5) var(--space-14);
+  }
+  .etat > div {
+    width: 100%;
+  }
+  .actions {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+    width: 100%;
+    margin-top: var(--space-2);
+  }
+  .secondaire {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  /* Champ « Ville ou lieu… » (maquette « Position non partagée »). */
+  .ville {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: min(100%, 420px);
+    min-height: 48px;
+    margin-top: var(--space-4);
+    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
+    border: 1px solid var(--color-border-accent);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-surface);
+    color: var(--color-icon-primary);
+  }
+  .ville input {
+    flex: 1;
+    min-width: 0;
+    min-height: 40px;
+    border: 0;
+    background: transparent;
+    color: var(--color-text-primary);
+    font: inherit;
+  }
+  .ville input::placeholder {
+    color: var(--color-text-secondary);
+  }
+  .ville input:focus {
+    outline: none;
+  }
+  .ville:focus-within {
+    outline: 2px solid var(--color-border-accent);
+    outline-offset: 2px;
+  }
+  .ville button {
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-primary);
+    cursor: pointer;
+  }
+
+  /* Villes trouvées. */
+  .villes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: 100%;
+  }
+  .villes h1 {
+    margin: 0;
+  }
+  .liste-villes {
+    margin: var(--space-2) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .liste-villes a {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+  .liste-villes a:hover span:first-child {
+    text-decoration: underline;
+  }
+
+  /* Choix sur la carte. */
+  .choix {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: var(--space-8) var(--space-5) var(--space-14);
+  }
+  .choix__tete {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .choix__tete h1 {
+    margin: 0;
+  }
+  .retour {
+    color: var(--color-text-accent);
+    text-decoration: none;
+  }
+  .retour:hover {
+    text-decoration: underline;
+  }
+  .ville--large {
+    margin-top: 0;
+  }
+
+  /* Lieu choisi (maquette « Autour de moi » ; la carte et la liste arrivent avec QUE-36). */
+  .lieu {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: var(--space-5) var(--space-5) var(--space-14);
+  }
+  .bandeau {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin: 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-surface);
+    color: var(--color-text-primary);
+  }
+  .bandeau :global(svg) {
+    flex: none;
+    color: var(--color-icon-primary);
+  }
+  .lieu__tete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .surtitre {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text-highlight);
+  }
+  .titre {
+    margin: 0;
+    font: 700 34px / 1.08 var(--font-titre);
+    letter-spacing: -0.02em;
+  }
+  .changer {
+    color: var(--color-text-accent);
+    text-decoration: none;
+  }
+  .changer:hover {
+    text-decoration: underline;
+  }
+
+  @media (min-width: 900px) {
+    .choix,
+    .lieu {
+      padding-left: var(--space-20);
+      padding-right: var(--space-20);
+    }
+    .titre {
+      font-size: 58px;
+      line-height: 1.05;
+    }
+  }
+</style>
