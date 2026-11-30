@@ -118,14 +118,15 @@ const prechargement = premiere ? { src: premiere.src, srcset: premiere.srcsetCar
 </Base>
 
 <style>
-  /* Fond de courbes de niveau sur toute la page (maquette). */
-  :global(body) {
+  /* Fond de courbes de niveau sur toute la page (maquette). « html body » : plus précis que la règle
+     de Base, qui l'emportait selon l'ordre des feuilles de style (le fond ne s'affichait pas). */
+  :global(html body) {
     background:
       url("../assets/motifs/courbes-telephone.svg") top left / max(100%, 390px) auto no-repeat,
       var(--color-bg-page);
   }
   @media (min-width: 600px) {
-    :global(body) {
+    :global(html body) {
       background:
         url("../assets/motifs/courbes-ordinateur.svg") top left / max(100%, 1440px) auto no-repeat,
         var(--color-bg-page);
