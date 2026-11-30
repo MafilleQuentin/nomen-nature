@@ -1,52 +1,366 @@
 ---
-// Accueil provisoire du socle (lot 2) : il sera remplacé par la vraie page d'accueil au lot 7.
-// Depuis le lot 6 (QUE-29), il montre la carte du monde : chaque continent mène à sa page.
-// Une « vue » contient la page ; src/pages/fr/… et src/pages/en/… ne font que l'appeler
-// avec leur langue, pour que les adresses puissent être traduites.
+// Page d'accueil (lot 7, QUE-34 ; Figma, direction E « Accueil ordinateur » 45:2 et « Accueil
+// téléphone » 44:2) : surtitre, titre, recherche, carte du monde dans son cadre (lot 6), espèces
+// menacées près du visiteur (pays de la connexion, décision du 27.11.2026, ou pays choisi) et
+// groupes. Les boutons « Autour de moi » et « Identifier une plante » arriveront avec les lots 8
+// et 9. Une « vue » contient la page ; src/pages/fr/… et src/pages/en/… l'appellent avec leur langue.
+import BarreDeRecherche from "../components/BarreDeRecherche.astro";
+import CarteEspece from "../components/CarteEspece.astro";
+import CarteMonde from "../components/CarteMonde.astro";
+import ImagesDifferees from "../components/ImagesDifferees.astro";
+import PuceFiltre from "../components/PuceFiltre.astro";
 import type { Langue } from "../i18n/langues";
 import { t } from "../i18n/textes";
-import CarteMonde from "../components/CarteMonde.astro";
 import Base from "../layouts/Base.astro";
+import type { ContenuAccueil } from "../lib/accueil/serveur";
 import type { Courbe } from "../lib/carte/courbes";
+import { remplir } from "../lib/especes/affichage";
+import { lien } from "../lib/liens";
 
 interface Props {
   langue: Langue;
+  contenu: ContenuAccueil;
   /** Courbes de niveau du monde (QUE-31), si le paquet de données en a. */
   courbes?: Courbe[] | undefined;
 }
 
-const { langue, courbes } = Astro.props;
-const { titre, description, enConstruction } = t(langue).accueil;
+const { langue, contenu, courbes } = Astro.props;
+const textes = t(langue).accueil;
+const nombre = contenu.especesObservees
+  ? new Intl.NumberFormat(langue === "fr" ? "fr-FR" : "en-US", { notation: "compact", compactDisplay: "long", maximumFractionDigits: 1 }).format(contenu.especesObservees)
+  : "";
+const { lieu, nomLieu } = contenu;
+const titreMenacees = contenu.choisi ? remplir(textes.menaceesChoisies, { lieu: nomLieu }) : lieu.type === "monde" ? textes.menaceesMonde : textes.menaceesProches;
+const origine = contenu.choisi ? textes.lieuChoisi : lieu.type === "monde" ? textes.lieuInconnu : remplir(textes.lieuPropose, { lieu: nomLieu });
+const paysChoisi = lieu.type === "pays" ? lieu.code.toLowerCase() : "";
 ---
 
-<Base titre={titre} description={description} langue={langue} page="accueil">
-  <div class="page">
-    <p class="t-mono-surtitre surtitre">{enConstruction}</p>
-    <h1 class="t-display-grand">{titre}</h1>
-    <p class="t-texte-grand">{description}</p>
-  </div>
-  <div class="carte-monde">
+<Base titre={textes.titre} description={textes.description} langue={langue} page="accueil" indexer={!contenu.choisi}>
+  <section class="entete">
+    <p class="t-mono-surtitre surtitre">{nombre ? remplir(textes.surtitre, { n: nombre }) : textes.surtitreSansNombre}</p>
+    <h1 class="titre">{textes.titreDebut}<span class="accent">{textes.titreAccent}</span>{textes.titreFin}</h1>
+    <p class="intro t-texte-grand">{textes.description}</p>
+    <BarreDeRecherche langue={langue} taille="grand" class="ordi-flex" id="recherche-ordinateur" indicatif={textes.indicatif} />
+    <BarreDeRecherche langue={langue} taille="compact" class="tel-flex" id="recherche-telephone" indicatif={textes.indicatifCourt} />
+  </section>
+
+  <section class="cadre-carte" aria-label={t(langue).carte.carteMonde}>
+    <p class="cadre-carte__titre" aria-hidden="true">{textes.carte}</p>
     <CarteMonde langue={langue} courbes={courbes} />
-  </div>
+  </section>
+
+  <section class="menacees" aria-labelledby="titre-menacees">
+    <div class="menacees__tete">
+      <div class="menacees__titres">
+        <h2 class="sous-titre" id="titre-menacees">{titreMenacees}</h2>
+        <div class="origine t-texte-normal">
+          <span>{origine}</span> ·
+          <details class="changer">
+            <summary>{textes.changer}</summary>
+            <form method="get" action={lien("accueil", langue)}>
+              <label class="visuellement-cache" for="choix-pays">{textes.choisirPays}</label>
+              <select id="choix-pays" name="pays" class="t-texte-normal">
+                {
+                  contenu.pays.map((p) => (
+                    <option value={p.code} selected={p.code === paysChoisi}>
+                      {p.nom}
+                    </option>
+                  ))
+                }
+              </select>
+              <button type="submit" class="t-libelle-petit">{textes.voir}</button>
+            </form>
+          </details>
+        </div>
+      </div>
+      <a class="voir-toutes t-libelle-normal" href={contenu.toutes}>
+        <span class="ordi-inline">{textes.voirToutes}</span><span class="tel-inline">{textes.toutVoir}</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+    {
+      contenu.menacees.length > 0 ? (
+        <ul class="rangee" aria-label={titreMenacees}>
+          {contenu.menacees.map((e) => (
+            <li>
+              <CarteEspece espece={e} langue={langue} photo={contenu.photos.get(e.photo)} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="vide t-texte-petit">{t(langue).panneau.indisponible}</p>
+      )
+    }
+  </section>
+
+  <section class="groupes" aria-labelledby="titre-groupes">
+    <h2 class="sous-titre" id="titre-groupes">{textes.explorerGroupe}</h2>
+    <ul class="puces">
+      {
+        contenu.groupes.map((g) => (
+          <li>
+            <PuceFiltre href={g.lien}>{g.libelle}</PuceFiltre>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+  <ImagesDifferees />
 </Base>
 
 <style>
-  .page {
-    max-width: 960px;
+  /* Fond de courbes de niveau sur toute la page (maquette). */
+  :global(body) {
+    background:
+      url("../assets/motifs/courbes-telephone.svg") top left / max(100%, 390px) auto no-repeat,
+      var(--color-bg-page);
+  }
+  @media (min-width: 600px) {
+    :global(body) {
+      background:
+        url("../assets/motifs/courbes-ordinateur.svg") top left / max(100%, 1440px) auto no-repeat,
+        var(--color-bg-page);
+    }
+  }
+
+  section {
+    max-width: 1440px;
     margin: 0 auto;
-    padding: var(--space-20) var(--space-4) var(--space-10);
+    padding: 0 var(--space-5);
+  }
+  /* Titres de section : 22 px sur téléphone, 34 px sur ordinateur (maquette). */
+  .sous-titre {
+    margin: 0;
+    font: 700 22px / 1.25 var(--font-titre);
+    letter-spacing: -0.01em;
+  }
+
+  /* En-tête : sur téléphone, à gauche, sans surtitre ni texte ; centré sur ordinateur. */
+  .entete {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-5);
+  }
+  .surtitre,
+  .intro {
+    display: none;
+    margin: 0;
   }
   .surtitre {
     color: var(--color-text-highlight);
   }
-  .carte-monde {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 0 var(--space-4) var(--space-14);
+  .titre {
+    margin: 0;
+    font: 700 34px / 1.08 var(--font-titre);
+    letter-spacing: -0.02em;
   }
+  .accent {
+    color: var(--color-text-accent);
+  }
+  .intro {
+    color: var(--color-text-secondary);
+  }
+  .entete :global(.barre.ordi-flex) {
+    display: none;
+  }
+
+  /* La carte dans son cadre (maquette) ; sur téléphone, l'aide sous la carte suffit. */
+  .cadre-carte {
+    margin-top: 0;
+  }
+  .cadre-carte :global(.carte) {
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-xl);
+    background: var(--color-bg-surface);
+  }
+  .cadre-carte__titre {
+    display: none;
+  }
+
+  .menacees,
+  .groupes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding-top: var(--space-10);
+  }
+  .groupes {
+    padding-bottom: var(--space-14);
+  }
+  .menacees__tete {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+  .menacees__titres {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .origine {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-1);
+    color: var(--color-text-secondary);
+  }
+  .changer summary {
+    display: inline;
+    font-weight: 700;
+    color: var(--color-text-primary);
+    text-decoration: underline;
+    cursor: pointer;
+    list-style: none;
+  }
+  .changer summary::-webkit-details-marker {
+    display: none;
+  }
+  .changer form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-2);
+  }
+  .changer select,
+  .changer button {
+    min-height: 44px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-surface);
+    color: var(--color-text-primary);
+  }
+  .changer button {
+    cursor: pointer;
+  }
+  .voir-toutes {
+    flex: none;
+    color: var(--color-text-accent);
+    text-decoration: none;
+  }
+  .voir-toutes:hover {
+    text-decoration: underline;
+  }
+  .ordi-inline {
+    display: none;
+  }
+  /* Téléphone : une rangée de cartes à faire défiler (maquette). */
+  .rangee {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(80%, 302px);
+    gap: var(--space-4);
+    margin: 0 calc(-1 * var(--space-5));
+    padding: 0 var(--space-5);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--space-5);
+    scrollbar-width: none;
+    list-style: none;
+  }
+  .rangee > li {
+    display: flex;
+    scroll-snap-align: start;
+  }
+  .rangee :global(.carte) {
+    flex: 1;
+  }
+  .vide {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .puces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
   @media (min-width: 900px) {
-    .carte-monde {
-      padding: 0 var(--space-20) var(--space-20);
+    section {
+      padding: 0 var(--space-20);
+    }
+    .entete {
+      align-items: center;
+      gap: var(--space-5);
+      padding-top: var(--space-14);
+      padding-bottom: var(--space-8);
+      text-align: center;
+    }
+    .surtitre,
+    .intro {
+      display: block;
+    }
+    .sous-titre {
+      font-size: 34px;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+    }
+    .titre {
+      max-width: 920px;
+      font: 700 58px / 1.05 var(--font-titre);
+    }
+    .intro {
+      max-width: 640px;
+    }
+    .entete :global(.barre.ordi-flex) {
+      display: flex;
+      width: min(720px, 100%);
+    }
+    .entete :global(.barre.tel-flex) {
+      display: none;
+    }
+    .cadre-carte {
+      padding-top: var(--space-4);
+    }
+    .cadre-carte {
+      position: relative;
+    }
+    .cadre-carte :global(.carte) {
+      padding: calc(var(--space-6) + 40px) var(--space-6) var(--space-6);
+    }
+    .cadre-carte__titre {
+      display: block;
+      position: absolute;
+      top: calc(var(--space-4) + var(--space-6) + 10px);
+      left: calc(var(--space-20) + var(--space-6) + 4px);
+      z-index: 1;
+      margin: 0;
+      font: 600 14px / 1.3 var(--font-mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--color-text-primary);
+    }
+    .cadre-carte :global(.carte__aide) {
+      display: none;
+    }
+    .menacees {
+      padding-top: var(--space-16);
+    }
+    .ordi-inline {
+      display: inline;
+    }
+    .tel-inline {
+      display: none;
+    }
+    .rangee {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-auto-columns: auto;
+      gap: var(--space-6);
+      margin: 0;
+      padding: 0;
+      overflow: visible;
+    }
+    .groupes {
+      padding-top: var(--space-14);
+      padding-bottom: var(--space-16);
     }
   }
 </style>
