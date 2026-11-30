@@ -21,9 +21,11 @@ interface Props {
   /** Image d'aperçu des partages (adresse sur notre site) ; sans elle, pas d'image pour l'instant (lot 10). */
   image?: { url: string; alt: string; largeur: number; hauteur: number } | undefined;
   typeOg?: "website" | "article";
+  /** Image préchargée dès l'en-tête : la plus grande de l'écran, quand elle vient tard dans la page (accueil). */
+  prechargement?: { src: string; srcset: string; sizes: string } | undefined;
 }
 
-const { titre, description, langue, page, adresses, indexer = true, image, typeOg = "website" } = Astro.props;
+const { titre, description, langue, page, adresses, indexer = true, image, typeOg = "website", prechargement } = Astro.props;
 const textes = t(langue);
 
 // Versions de la page dans chaque langue. Une page sans clé (page de contrôle) renvoie
@@ -61,6 +63,11 @@ const absolue = (chemin: string) => new URL(chemin, Astro.site).href;
     <Font cssVariable="--font-titre" preload={[{ subset: "latin" }]} />
     <Font cssVariable="--font-texte" preload={[{ subset: "latin", weight: 400, style: "normal" }]} />
     <Font cssVariable="--font-mono" />
+    {
+      prechargement && (
+        <link rel="preload" as="image" href={prechargement.src} imagesrcset={prechargement.srcset} imagesizes={prechargement.sizes} fetchpriority="high" />
+      )
+    }
   </head>
   <body>
     <a class="evitement t-libelle-normal" href="#contenu">{textes.general.allerAuContenu}</a>

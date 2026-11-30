@@ -10,7 +10,7 @@ import type { Langue } from "../i18n/langues";
 import { t } from "../i18n/textes";
 import { nomAffiche, remplir } from "../lib/especes/affichage";
 import type { CarteEspece } from "../lib/especes/fiche";
-import { texteBrut, type Photo } from "../lib/especes/photos";
+import { TAILLES_PHOTO_CARTE, texteBrut, type Photo } from "../lib/especes/photos";
 import { lienEspece } from "../lib/liens";
 import BadgeStatut from "./BadgeStatut.astro";
 
@@ -42,7 +42,7 @@ const meta = [groupe, credit].filter(Boolean).join(" · ");
           class="image"
           src={photo.src}
           srcset={photo.srcsetCarte}
-          sizes="(min-width: 900px) 302px, 80vw"
+          sizes={TAILLES_PHOTO_CARTE}
           alt=""
           width={photo.largeur}
           height={photo.hauteur}
@@ -55,14 +55,14 @@ const meta = [groupe, credit].filter(Boolean).join(" · ");
             src={courbes}
             data-src={photo.src}
             data-srcset={photo.srcsetCarte}
-            sizes="(min-width: 900px) 302px, 80vw"
+            sizes={TAILLES_PHOTO_CARTE}
             alt=""
             width={photo.largeur}
             height={photo.hauteur}
             decoding="async"
           />
           <noscript>
-            <img class="image" src={photo.src} srcset={photo.srcsetCarte} sizes="(min-width: 900px) 302px, 80vw" alt="" loading="lazy" />
+            <img class="image" src={photo.src} srcset={photo.srcsetCarte} sizes={TAILLES_PHOTO_CARTE} alt="" loading="lazy" />
           </noscript>
         </>
       ) : (

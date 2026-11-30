@@ -16,6 +16,7 @@ import Base from "../layouts/Base.astro";
 import type { ContenuAccueil } from "../lib/accueil/serveur";
 import type { Courbe } from "../lib/carte/courbes";
 import { remplir } from "../lib/especes/affichage";
+import { TAILLES_PHOTO_CARTE } from "../lib/especes/photos";
 import { lien } from "../lib/liens";
 
 interface Props {
@@ -34,9 +35,13 @@ const { lieu, nomLieu } = contenu;
 const titreMenacees = contenu.choisi ? remplir(textes.menaceesChoisies, { lieu: nomLieu }) : lieu.type === "monde" ? textes.menaceesMonde : textes.menaceesProches;
 const origine = contenu.choisi ? textes.lieuChoisi : lieu.type === "monde" ? textes.lieuInconnu : remplir(textes.lieuPropose, { lieu: nomLieu });
 const paysChoisi = lieu.type === "pays" ? lieu.code.toLowerCase() : "";
+// La photo de la première espèce menacée est la plus grande image de l'écran sur téléphone, mais
+// elle vient après la carte du monde dans la page : préchargée dès l'en-tête.
+const premiere = contenu.menacees[0] && contenu.photos.get(contenu.menacees[0].photo);
+const prechargement = premiere ? { src: premiere.src, srcset: premiere.srcsetCarte, sizes: TAILLES_PHOTO_CARTE } : undefined;
 ---
 
-<Base titre={textes.titre} description={textes.description} langue={langue} page="accueil" indexer={!contenu.choisi}>
+<Base titre={textes.titre} description={textes.description} langue={langue} page="accueil" indexer={!contenu.choisi} prechargement={prechargement}>
   <section class="entete">
     <p class="t-mono-surtitre surtitre">{nombre ? remplir(textes.surtitre, { n: nombre }) : textes.surtitreSansNombre}</p>
     <h1 class="titre">{textes.titreDebut}<span class="accent">{textes.titreAccent}</span>{textes.titreFin}</h1>
