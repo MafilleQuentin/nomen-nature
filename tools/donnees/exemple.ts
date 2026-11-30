@@ -12,6 +12,7 @@ import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { join } from "node:path";
 import { fichierDeLAdresse } from "../../src/lib/especes/adresse.ts";
 import type { FichierFiches } from "../../src/lib/especes/fiche.ts";
+import { extraitVilles } from "./villes.ts";
 
 export const ADRESSES_EXEMPLE = ["quercus-robur", "agrilus-cyanescens", "agrilus-obscuricollis"];
 const SOURCE = process.env["SOURCE_FICHES"] ?? "public/donnees/fiches";
@@ -108,3 +109,7 @@ const SOURCE_COURBES = process.env["SOURCE_COURBES"] ?? "public/donnees/carte/co
 mkdirSync("tests/fixtures/donnees/carte", { recursive: true });
 writeFileSync("tests/fixtures/donnees/carte/courbes.json", readFileSync(SOURCE_COURBES, "utf8"));
 console.log("carte/courbes.json copié");
+
+// Villes d'« Autour de moi » (lot 8, QUE-35) : quelques fichiers, villes de plus de 100 000 habitants.
+extraitVilles(process.env["SOURCE_VILLES"] ?? "public/donnees/villes", "tests/fixtures/donnees/villes");
+console.log("villes copiées");
