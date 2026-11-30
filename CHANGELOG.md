@@ -5,6 +5,13 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+### Ajouté
+- Page « Autour de moi » (`/fr/autour-de-moi`, `/en/near-me`), d'après les maquettes « demande de position » et « Position non partagée » : explication, bouton « Partager ma position » (la position, arrondie à environ 1 km, part dans l'adresse : `?lat=46.20&lon=6.14`), et en cas de refus ou d'échec, « Choisir sur la carte » et la recherche d'une ville. Choix sur la carte : la carte du monde, puis celle d'un continent, où un clic donne le point (au clavier ou sans JavaScript, chaque pays mène à son centre). Le lieu choisi s'affiche avec ses coordonnées et la ville la plus proche (« 46.20°N · 6.15°E — Genève ») ; les espèces proches arrivent avec QUE-36. Bouton « Autour de moi » de l'accueil (QUE-35).
+- Import : les 31 807 villes de plus de 15 000 habitants de GeoNames (CC BY 4.0), avec leurs noms français et anglais et ceux de cinq autres langues pour la recherche (« Genf » trouve Genève), en 689 petits fichiers (`villes/recherche/…`, `villes/cases/…`) ; rien n'est envoyé à un service tiers (QUE-35).
+
+### Modifié
+- Vie privée : plus aucun journal des requêtes chez Cloudflare (leur adresse peut contenir le lieu d'« Autour de moi ») ; les pages avec un lieu ou une ville ne sont gardées dans aucun cache, ne sont pas indexées et n'envoient pas leur adresse (« no-referrer ») (QUE-35).
+
 ## [0.11.0] - 2026-11-30
 
 Lot 7 terminé : les listes et l'accueil. Chaque pays a sa page, avec ses chiffres, une carte de situation et ses espèces, les menacées d'abord ; chaque groupe a sa liste, près de chez toi, sur ton continent ou dans le monde, et la page des espèces menacées les réunit toutes. La nouvelle page d'accueil propose la recherche, la carte du monde, les espèces menacées près de chez toi et les groupes. L'import mensuel lit désormais toute édition du Catalogue of Life, et le relais des photos ne sert plus de photo trop lourde. Prochain lot : « Autour de moi ».
