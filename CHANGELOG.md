@@ -5,6 +5,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+## [0.11.0] - 2026-11-30
+
+Lot 7 terminé : les listes et l'accueil. Chaque pays a sa page, avec ses chiffres, une carte de situation et ses espèces, les menacées d'abord ; chaque groupe a sa liste, près de chez toi, sur ton continent ou dans le monde, et la page des espèces menacées les réunit toutes. La nouvelle page d'accueil propose la recherche, la carte du monde, les espèces menacées près de chez toi et les groupes. L'import mensuel lit désormais toute édition du Catalogue of Life, et le relais des photos ne sert plus de photo trop lourde. Prochain lot : « Autour de moi ».
+
 ### Ajouté
 - Nouvelle page d'accueil, d'après la maquette de la direction E (ordinateur et téléphone) : « Atlas du vivant · 1,6 million d'espèces », « Apprends à nommer le vivant qui t'entoure », recherche avec suggestions, carte du monde dans son cadre, espèces menacées près du visiteur (pays de la connexion, sinon son continent, sinon le monde ; rangée qui défile sur téléphone) avec « changer » pour choisir un autre pays sans cookie ni JavaScript (`/fr?pays=fr`), « Voir toutes les espèces menacées », et « Explorer par groupe » vers les 13 listes. Les boutons « Autour de moi » et « Identifier une plante » arriveront avec les lots 8 et 9 (QUE-34).
 - Listes d'un groupe, d'après la maquette « Liste d'un groupe — Oiseaux » (ordinateur et téléphone), en français (`/fr/groupe/oiseaux`) et en anglais (`/en/group/birds`), rendues par le serveur : « Groupe · 11 192 espèces observées dans le monde », filtres en liens « Où » (le pays et le continent de la connexion, le monde, ou le lieu d'un lien partagé) et « Statut » (toutes, menacées), tri, grille de cartes espèce et « Afficher 24 espèces de plus » ; sans JavaScript (QUE-33).
@@ -199,7 +203,8 @@ Fin du cadrage : le projet est défini, aucune ligne de code encore.
 - Coffre Obsidian dans `docs/`.
 - Licence MIT.
 
-[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.10.0...HEAD
+[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.7.0...v0.8.0
