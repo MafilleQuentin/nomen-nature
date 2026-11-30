@@ -13,7 +13,11 @@
     "directory": "./dist"
   },
   "observability": {
-    "enabled": true
+    "enabled": true,
+    // Pas de journal des requêtes (leur adresse) : le lieu d'« Autour de moi » est dans l'adresse
+    // (/fr/autour-de-moi?lat=46.20&lon=6.14) et n'est jamais journalisé (lot 8, décision du
+    // 30.11.2026). Les erreurs du serveur restent envoyées à Sentry, sans les paramètres d'adresse.
+    "logs": { "invocation_logs": false }
   },
   // Identifiant du déploiement : il change à chaque mise en ligne et sert de clé au cache des
   // fiches (src/lib/cache.ts). À répéter dans chaque environnement.
