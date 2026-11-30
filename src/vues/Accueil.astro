@@ -2,9 +2,10 @@
 // Page d'accueil (lot 7, QUE-34 ; Figma, direction E « Accueil ordinateur » 45:2 et « Accueil
 // téléphone » 44:2) : surtitre, titre, recherche, carte du monde dans son cadre (lot 6), espèces
 // menacées près du visiteur (pays de la connexion, décision du 27.11.2026, ou pays choisi) et
-// groupes. Les boutons « Autour de moi » et « Identifier une plante » arriveront avec les lots 8
-// et 9. Une « vue » contient la page ; src/pages/fr/… et src/pages/en/… l'appellent avec leur langue.
+// groupes. Bouton « Autour de moi » depuis le lot 8 (QUE-35) ; « Identifier une plante » arrivera
+// avec le lot 9. Une « vue » contient la page ; src/pages/fr/… et src/pages/en/… l'appellent avec leur langue.
 import BarreDeRecherche from "../components/BarreDeRecherche.astro";
+import Bouton from "../components/Bouton.astro";
 import CarteEspece from "../components/CarteEspece.astro";
 import CarteMonde from "../components/CarteMonde.astro";
 import ImagesDifferees from "../components/ImagesDifferees.astro";
@@ -42,6 +43,9 @@ const paysChoisi = lieu.type === "pays" ? lieu.code.toLowerCase() : "";
     <p class="intro t-texte-grand">{textes.description}</p>
     <BarreDeRecherche langue={langue} taille="grand" class="ordi-flex" id="recherche-ordinateur" indicatif={textes.indicatif} />
     <BarreDeRecherche langue={langue} taille="compact" class="tel-flex" id="recherche-telephone" indicatif={textes.indicatifCourt} />
+    <div class="boutons">
+      <Bouton icone="position" taille="compact" href={lien("autourDeMoi", langue)}>{t(langue).menu.autourDeMoi}</Bouton>
+    </div>
   </section>
 
   <section class="cadre-carte" aria-label={t(langue).carte.carteMonde}>
@@ -164,6 +168,11 @@ const paysChoisi = lieu.type === "pays" ? lieu.code.toLowerCase() : "";
   }
   .entete :global(.barre.ordi-flex) {
     display: none;
+  }
+  .boutons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
   }
 
   /* La carte dans son cadre (maquette) ; sur téléphone, l'aide sous la carte suffit. */

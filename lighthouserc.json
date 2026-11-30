@@ -11,6 +11,7 @@
         "http://127.0.0.1:8789/fr/continent/europe",
         "http://127.0.0.1:8789/fr/pays/suisse",
         "http://127.0.0.1:8789/fr/groupe/oiseaux",
+        "http://127.0.0.1:8789/fr/autour-de-moi",
         "http://127.0.0.1:8789/fr/recherche?q=chene"
       ],
       "numberOfRuns": 3,

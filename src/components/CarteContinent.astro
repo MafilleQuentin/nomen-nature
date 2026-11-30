@@ -24,9 +24,13 @@ interface Props {
   choisi?: string;
   /** Courbes de niveau du continent (QUE-31), si le paquet de données en a. */
   courbes?: Courbe[] | undefined;
+  /** Phrase d'aide sous la carte et nom des liens des pays ({nom}), pour un autre usage que le panneau (lot 8). */
+  aide?: string;
+  libelleLien?: string;
+  class?: string;
 }
 
-const { langue, code, liens = {}, choisi = "", courbes } = Astro.props;
+const { langue, code, liens = {}, choisi = "", courbes, aide, libelleLien, class: classe } = Astro.props;
 const carte = carteDuContinent(code);
 const textes = t(langue);
 
@@ -51,7 +55,8 @@ const avecLiens = Object.keys(liens).length > 0;
   langue={langue}
   vue={carte.vue}
   libelle={remplir(textes.carte.carteContinent, { nom: textes.continents[code] })}
-  aide={textes.carte.aideContinent}
+  aide={aide ?? textes.carte.aideContinent}
+  class={classe}
   role={avecLiens ? "group" : "img"}
   etiquettesLibres
 >
@@ -61,7 +66,7 @@ const avecLiens = Object.keys(liens).length > 0;
       const lien = liens[p.code.toLowerCase()];
       const classe = { pays: true, "pays--choisi": p.code.toLowerCase() === choisi };
       return lien ? (
-        <a href={lien} class="lien-pays" aria-label={remplir(textes.panneau.paysCarte, { nom: nomDuPays(p.code, langue) })}>
+        <a href={lien} class="lien-pays" aria-label={remplir(libelleLien ?? textes.panneau.paysCarte, { nom: nomDuPays(p.code, langue) })}>
           <path class:list={classe} id={`membre-${i}`} d={p.chemin} transform="scale(0.1)" />
         </a>
       ) : (

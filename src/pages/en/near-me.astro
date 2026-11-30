@@ -1,0 +1,26 @@
+---
+// « Autour de moi » en anglais (/en/near-me), rendue à la demande par le Worker (lot 8, QUE-35) :
+// demande de position, villes trouvées (?ville=gen), choix sur la carte (?carte, ?carte=europe) et
+// lieu choisi (?lat=46.20&lon=6.14). Le lieu n'est jamais enregistré (décision du 30.11.2026) :
+// aucune page avec un lieu ou une ville n'est gardée en cache, ni chez Cloudflare ni dans le navigateur.
+import { chargerAutour } from "../../lib/autour/serveur";
+import { lireCourbes } from "../../lib/carte/courbes";
+import AutourDeMoi from "../../vues/AutourDeMoi.astro";
+
+export const prerender = false;
+
+const contenu = await chargerAutour(Astro.url, "en");
+if (contenu === "inconnu") return Astro.rewrite("/404");
+if ("redirection" in contenu) {
+  const reponse = Astro.redirect(contenu.redirection, 301);
+  reponse.headers.set("Cache-Control", "no-store");
+  reponse.headers.set("Referrer-Policy", "no-referrer");
+  return reponse;
+}
+const courbes = contenu.mode === "carte" ? await lireCourbes(Astro.url) : undefined;
+Astro.response.headers.set("Cache-Control", contenu.mode === "demande" || contenu.mode === "carte" ? "public, max-age=300" : "no-store");
+// Aucune adresse de cette page (qui peut contenir le lieu) n'est transmise aux photos, aux autres pages ni aux autres sites.
+Astro.response.headers.set("Referrer-Policy", "no-referrer");
+---
+
+<AutourDeMoi langue="en" contenu={contenu} courbes={courbes} />
