@@ -15,7 +15,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 - Outil `tools/carte/pays.ts` : cadre de chaque pays et de son plus grand morceau dans les cartes des continents, continent et position de chaque pays (`src/data/carte/pays.json`) (QUE-32).
 
 ### Modifié
-- Photos des cartes espèce chargées quand 30 % de la carte est à l'écran (et non dès le premier pixel) ; budget de poids de l'accueil porté à 300 Ko, comme les autres pages avec photos (QUE-34).
+- Photos des cartes espèce chargées quand 30 % de la carte est à l'écran (et non dès le premier pixel) ; budget de poids de l'accueil porté à 300 Ko, comme les autres pages avec photos, et budget de polices de ces pages à 135 Ko (les crédits des photos peuvent demander les lettres « latin étendu » de la police mono) (QUE-34).
 - Accueil gardé chez Cloudflare avec une entrée par pays du visiteur, et dans le navigateur seulement (« private ») ; la barre de recherche accepte un autre texte d'exemple (QUE-34).
 - Budget de poids des pages de listes avec photos (pays, groupes, espèces menacées) porté à 300 Ko, comme les fiches espèces ; Lighthouse mesure aussi la liste des oiseaux (QUE-33).
 - Listes : au-delà des 500 mieux classées, les espèces menacées d'un groupe sont plafonnées à 300 (les plus graves, puis les plus observées) ; sans limite, la liste des arbres du monde pesait 1,2 Mo. Les totaux restent exacts (QUE-33).

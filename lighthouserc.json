@@ -144,7 +144,7 @@
             "resource-summary:font:size": [
               "error",
               {
-                "maxNumericValue": 122880
+                "maxNumericValue": 138240
               }
             ],
             "resource-summary:third-party:count": [
