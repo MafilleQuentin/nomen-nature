@@ -85,9 +85,9 @@ const paysChoisi = lieu.type === "pays" ? lieu.code.toLowerCase() : "";
     {
       contenu.menacees.length > 0 ? (
         <ul class="rangee" aria-label={titreMenacees}>
-          {contenu.menacees.map((e) => (
+          {contenu.menacees.map((e, i) => (
             <li>
-              <CarteEspece espece={e} langue={langue} photo={contenu.photos.get(e.photo)} />
+              <CarteEspece espece={e} langue={langue} photo={contenu.photos.get(e.photo)} prioritaire={i === 0} />
             </li>
           ))}
         </ul>

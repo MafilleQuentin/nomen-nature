@@ -18,9 +18,14 @@ interface Props {
   espece: CarteEspece;
   langue: Langue;
   photo?: Photo | undefined;
+  /**
+   * Photo chargée tout de suite et en priorité, sans attendre le script : pour la première carte
+   * visible en arrivant sur la page, la plus grande image de l'écran (accueil, lot 8).
+   */
+  prioritaire?: boolean;
 }
 
-const { espece, langue, photo } = Astro.props;
+const { espece, langue, photo, prioritaire = false } = Astro.props;
 const nom = nomAffiche(espece, langue);
 const groupes = t(langue).groupes as Record<string, string>;
 const groupe = groupes[espece.groupe] ?? "";
@@ -32,7 +37,18 @@ const meta = [groupe, credit].filter(Boolean).join(" · ");
 <a class="carte" href={lienEspece(espece.adresse, langue)}>
   <div class="photo">
     {
-      photo ? (
+      photo && prioritaire ? (
+        <img
+          class="image"
+          src={photo.src}
+          srcset={photo.srcsetCarte}
+          sizes="(min-width: 900px) 302px, 80vw"
+          alt=""
+          width={photo.largeur}
+          height={photo.hauteur}
+          fetchpriority="high"
+        />
+      ) : photo ? (
         <>
           <img
             class="image"
