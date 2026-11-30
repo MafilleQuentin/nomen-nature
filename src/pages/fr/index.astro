@@ -1,16 +1,20 @@
 ---
-// Accueil (français). Rendu par le serveur depuis le lot 6 (QUE-31) : la carte du monde porte les
-// courbes de niveau du mois, lues dans le paquet de données. Gardé un jour chez Cloudflare
-// (src/middleware.ts), 5 minutes dans le navigateur.
+// Accueil (français), rendu par le serveur : courbes de niveau du mois (lot 6, QUE-31) et
+// espèces menacées près du visiteur (lot 7, QUE-34 ; pays de la connexion, Cloudflare, jamais
+// enregistré, ou ?pays=ch). Gardé un jour chez Cloudflare, une entrée par pays du visiteur
+// (src/middleware.ts) ; 5 minutes dans le navigateur seulement (« private »).
+import { chargerAccueil } from "../../lib/accueil/serveur";
 import { EN_TETE_CACHE } from "../../lib/cache";
 import { lireCourbes } from "../../lib/carte/courbes";
+import { lieuxDuVisiteur } from "../../lib/recherche/lieux";
 import Accueil from "../../vues/Accueil.astro";
 
 export const prerender = false;
 
-const courbes = await lireCourbes(Astro.url);
-Astro.response.headers.set("Cache-Control", "public, max-age=300");
-if (courbes) Astro.response.headers.set(EN_TETE_CACHE, "1");
+const cf = (Astro.request as Request & { cf?: { country?: unknown; continent?: unknown } }).cf;
+const [courbes, contenu] = await Promise.all([lireCourbes(Astro.url), chargerAccueil(Astro.url, "fr", lieuxDuVisiteur(cf))]);
+Astro.response.headers.set("Cache-Control", "private, max-age=300");
+if (courbes && contenu.menacees.length > 0) Astro.response.headers.set(EN_TETE_CACHE, "1");
 ---
 
-<Accueil langue="fr" courbes={courbes?.monde} />
+<Accueil langue="fr" contenu={contenu} courbes={courbes?.monde} />

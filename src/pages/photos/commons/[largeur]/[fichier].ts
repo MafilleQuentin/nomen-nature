@@ -9,12 +9,21 @@ export const prerender = false;
 
 export const GET: APIRoute = async ({ params, request }) => {
   const largeur = Number(params["largeur"]);
-  const fichier = params["fichier"] ?? "";
+  // Astro laisse certains caractères encodés dans le paramètre (« , » reste « %2C ») : on décode
+  // une fois de plus, sinon la vignette serait demandée avec « %252C » (introuvable).
+  const brut = params["fichier"] ?? "";
+  let fichier = brut;
+  try {
+    fichier = decodeURIComponent(brut);
+  } catch {
+    // Un « % » isolé dans le nom : on le garde tel quel.
+  }
   // Un nom de fichier Commons : pas de barre oblique, une extension d'image.
   if (!estLargeurCommons(largeur) || !/^[^/]{1,240}\.(jpe?g|png|tiff?|webp|gif)$/i.test(fichier)) return introuvable();
   // ?format=original : vignette dans le format de l'original (image d'aperçu des partages).
   const format = new URL(request.url).searchParams.get("format") === "original" ? "original" : "webp";
   // Repli : l'original, si la photo est plus petite que la vignette demandée.
   const original = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(nomCommons(fichier))}`;
-  return relayer(request, vignetteCommons(fichier, largeur, format), original);
+  // Une vignette de 330 ou 500 px pèse 20 à 100 Ko : au-delà de 200 Ko, elle est anormale.
+  return relayer(request, vignetteCommons(fichier, largeur, format), original, largeur <= 500 ? 200 * 1024 : undefined);
 };

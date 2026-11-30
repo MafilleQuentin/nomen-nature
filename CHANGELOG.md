@@ -5,6 +5,33 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+## [0.11.0] - 2026-11-30
+
+Lot 7 terminé : les listes et l'accueil. Chaque pays a sa page, avec ses chiffres, une carte de situation et ses espèces, les menacées d'abord ; chaque groupe a sa liste, près de chez toi, sur ton continent ou dans le monde, et la page des espèces menacées les réunit toutes. La nouvelle page d'accueil propose la recherche, la carte du monde, les espèces menacées près de chez toi et les groupes. L'import mensuel lit désormais toute édition du Catalogue of Life, et le relais des photos ne sert plus de photo trop lourde. Prochain lot : « Autour de moi ».
+
+### Ajouté
+- Nouvelle page d'accueil, d'après la maquette de la direction E (ordinateur et téléphone) : « Atlas du vivant · 1,6 million d'espèces », « Apprends à nommer le vivant qui t'entoure », recherche avec suggestions, carte du monde dans son cadre, espèces menacées près du visiteur (pays de la connexion, sinon son continent, sinon le monde ; rangée qui défile sur téléphone) avec « changer » pour choisir un autre pays sans cookie ni JavaScript (`/fr?pays=fr`), « Voir toutes les espèces menacées », et « Explorer par groupe » vers les 13 listes. Les boutons « Autour de moi » et « Identifier une plante » arriveront avec les lots 8 et 9 (QUE-34).
+- Listes d'un groupe, d'après la maquette « Liste d'un groupe — Oiseaux » (ordinateur et téléphone), en français (`/fr/groupe/oiseaux`) et en anglais (`/en/group/birds`), rendues par le serveur : « Groupe · 11 192 espèces observées dans le monde », filtres en liens « Où » (le pays et le continent de la connexion, le monde, ou le lieu d'un lien partagé) et « Statut » (toutes, menacées), tri, grille de cartes espèce et « Afficher 24 espèces de plus » ; sans JavaScript (QUE-33).
+- Page des espèces menacées (`/fr/especes-menacees`, `/en/threatened-species`), sur le même modèle : les plus menacées d'abord, filtres « Où » et « Groupe » ; lien du menu ; bouton « Voir les N espèces menacées » du panneau des continents (QUE-33).
+- Import : listes du monde entier par groupe (`listes/monde/…`, d'après les observations de chaque espèce dans le monde : 1 021 839 espèces observées au moins 5 fois, dont 37 807 menacées) ; données d'exemple complétées (QUE-33).
+- Grille de cartes espèce et menu de tri communs aux pages des pays et aux listes (QUE-33).
+- Pages des pays, d'après la maquette « Pays — Suisse » (ordinateur et téléphone), en français (`/fr/pays/suisse`) et en anglais (`/en/country/switzerland`), rendues par le serveur à partir des listes du mois : fil d'Ariane « Monde › Europe › Suisse », coordonnées, phrase tirée des chiffres, chiffres clés, carte de situation (le pays et ses voisins, point ambre, noms sans chevauchement), puces des groupes, tri « menacées d'abord » ou « les plus observées » (menu qui marche sans JavaScript), grille de cartes espèce avec photo créditée, « Afficher 24 espèces de plus » ; 251 pays et territoires (QUE-32).
+- Outil `tools/carte/pays.ts` : cadre de chaque pays et de son plus grand morceau dans les cartes des continents, continent et position de chaque pays (`src/data/carte/pays.json`) (QUE-32).
+
+### Modifié
+- Photos des cartes espèce chargées quand 30 % de la carte est à l'écran (et non dès le premier pixel) ; budget de poids de l'accueil porté à 300 Ko, comme les autres pages avec photos, et budget de polices de ces pages à 135 Ko (les crédits des photos peuvent demander les lettres « latin étendu » de la police mono) (QUE-34).
+- Accueil gardé chez Cloudflare avec une entrée par pays du visiteur, et dans le navigateur seulement (« private ») ; la barre de recherche accepte un autre texte d'exemple (QUE-34).
+- Budget de poids des pages de listes avec photos (pays, groupes, espèces menacées) porté à 300 Ko, comme les fiches espèces ; Lighthouse mesure aussi la liste des oiseaux (QUE-33).
+- Listes : au-delà des 500 mieux classées, les espèces menacées d'un groupe sont plafonnées à 300 (les plus graves, puis les plus observées) ; sans limite, la liste des arbres du monde pesait 1,2 Mo. Les totaux restent exacts (QUE-33).
+- Les pays du panneau des continents (puces et carte) mènent à la page du pays ; l'ancienne adresse `?pays=ch` y est redirigée (QUE-32).
+
+### Corrigé
+- Import mensuel : l'édition COL26.11 du Catalogue of Life est arrivée dans un export sans les colonnes de classification (règne… genre), et l'import n'a trouvé aucune espèce (arrêté par le contrôle de la recherche, rien n'a été publié). La classification est maintenant reconstruite en remontant les parents de chaque taxon, quel que soit l'export (résultat identique octet pour octet sur l'édition d'octobre) ; l'import s'arrête net sous un million d'espèces.
+- Relais des photos : quand Wikimedia refusait une vignette sur le moment (trop de demandes, panne), notre serveur envoyait la photo originale, parfois de plusieurs Mo ; il répond maintenant « indisponible » (503, sans cache) et ne sert l'original que s'il n'y a pas de vignette et qu'il pèse moins de 512 Ko ; une vignette de 330 ou 500 px de plus de 200 Ko (vu : 305 Ko au lieu de 58) est refusée de même ; une photo qui ne vient pas laisse l'image d'attente (courbes de niveau) au lieu d'une image cassée (QUE-33).
+- Les rapports Lighthouse de l'intégration continue sont bien gardés (le dossier `.lighthouseci` était ignoré).
+- Noms français écrits à l'anglaise, avec une majuscule à chaque mot (« L'Anguille Européenne », « Compère De Guinée ») : remis en forme à l'affichage (« L'anguille européenne », « Compère de Guinée ») ; « Bouleau á papier » → « Bouleau à papier » ; environ 1 900 noms concernés (QUE-33).
+- Photos Commons dont le nom contient une virgule (« Sociable_Lapwing,_Korgalzhynskiy… ») : le relais de notre serveur répondait 404 (QUE-32).
+
 ## [0.10.0] - 2026-11-27
 
 Lot 6 terminé : la carte. La carte du monde est sur l'accueil et chaque continent a sa page avec ses pays, dessinées par notre serveur en Equal Earth (Natural Earth) et zoomables à la souris, aux doigts et au clavier. Un panneau montre les espèces du continent ou du pays choisi (toutes, menacées, par groupe), et les courbes de niveau, calculées chaque mois à partir des observations GBIF, montrent où l'on a observé le plus d'espèces. Prochain lot : les listes et l'accueil.
@@ -176,7 +203,8 @@ Fin du cadrage : le projet est défini, aucune ligne de code encore.
 - Coffre Obsidian dans `docs/`.
 - Licence MIT.
 
-[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.10.0...HEAD
+[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.7.0...v0.8.0
