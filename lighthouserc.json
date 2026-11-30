@@ -90,7 +90,7 @@
           }
         },
         {
-          "matchingUrlPattern": ".*/((espece|species|pays|country|groupe|group)/.*|especes-menacees|threatened-species|fr|en)([?].*)?$",
+          "matchingUrlPattern": ".*/((espece|species|pays|country|groupe|group)/.*|especes-menacees|threatened-species)([?].*)?$",
           "assertions": {
             "categories:performance": [
               "error",
@@ -121,6 +121,73 @@
               "error",
               {
                 "maxNumericValue": 2500,
+                "aggregationMethod": "median-run"
+              }
+            ],
+            "cumulative-layout-shift": [
+              "error",
+              {
+                "maxNumericValue": 0.1
+              }
+            ],
+            "resource-summary:total:size": [
+              "error",
+              {
+                "maxNumericValue": 307200
+              }
+            ],
+            "resource-summary:script:size": [
+              "error",
+              {
+                "maxNumericValue": 51200
+              }
+            ],
+            "resource-summary:font:size": [
+              "error",
+              {
+                "maxNumericValue": 138240
+              }
+            ],
+            "resource-summary:third-party:count": [
+              "error",
+              {
+                "maxNumericValue": 0
+              }
+            ]
+          }
+        },
+        {
+          "matchingUrlPattern": ".*/(fr|en)([?].*)?$",
+          "assertions": {
+            "categories:performance": [
+              "error",
+              {
+                "minScore": 0.9,
+                "aggregationMethod": "median-run"
+              }
+            ],
+            "categories:accessibility": [
+              "error",
+              {
+                "minScore": 1
+              }
+            ],
+            "categories:best-practices": [
+              "error",
+              {
+                "minScore": 0.95
+              }
+            ],
+            "categories:seo": [
+              "error",
+              {
+                "minScore": 0.9
+              }
+            ],
+            "largest-contentful-paint": [
+              "error",
+              {
+                "maxNumericValue": 3000,
                 "aggregationMethod": "median-run"
               }
             ],
