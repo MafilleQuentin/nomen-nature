@@ -1,5 +1,6 @@
-// « Identifier une plante » (lot 9, QUE-38) : choix de la photo, avec et sans JavaScript. L'appel à
-// Pl@ntNet arrive avec QUE-39 : un envoi affiche pour l'instant « Bientôt disponible ».
+// « Identifier une plante » (lot 9, QUE-38 et QUE-39) : choix de la photo, avec et sans JavaScript, et
+// issue de l'identification. En local sans clé Pl@ntNet, le serveur donne des réponses d'essai
+// choisies par le nom de la photo (src/lib/identifier/plantnet.ts, reponseEssai).
 import { expect, test } from "@playwright/test";
 
 // Image PNG de 2 × 2 pixels.
@@ -19,12 +20,44 @@ test.describe("sans JavaScript", () => {
     await page.getByRole("radio", { name: "Feuille" }).check();
     const envoi = page.waitForResponse((r) => r.request().method() === "POST");
     await page.getByRole("button", { name: "Identifier" }).click();
-    // Le corps d'un envoi de fichiers n'est pas lisible par Playwright : les champs reçus seront vérifiés côté serveur (QUE-39).
+    // Le corps d'un envoi de fichiers n'est pas lisible par Playwright : les champs reçus sont vérifiés côté serveur (tests unitaires).
     const r = await envoi;
     expect(r.headers()["cache-control"]).toBe("no-store");
-    await expect(page.getByRole("heading", { name: "Bientôt disponible" })).toBeVisible();
+    expect(r.headers()["referrer-policy"]).toBe("no-referrer");
+    await expect(page.getByRole("heading", { name: "C'est probablement…" })).toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: "Chêne pédonculé" })).toContainText("87 % de confiance");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   });
+
+  test("un fichier qui n'est pas une image est refusé par le serveur", async ({ page }) => {
+    await page.goto("/fr/identifier");
+    await page.locator("#photo-galerie").setInputFiles({ name: "notes.png", mimeType: "image/png", buffer: Buffer.from("bonjour") });
+    await page.getByRole("button", { name: "Identifier" }).click();
+    await expect(page.getByRole("heading", { name: "Photo refusée" })).toBeVisible();
+    await expect(page.getByText("Seules les photos JPEG et PNG sont acceptées.")).toBeVisible();
+  });
+
+  for (const [fichier, titre, texte] of [
+    ["inconnue.png", "On n'a pas reconnu cette plante", "Essaie avec une photo plus nette"],
+    ["panne.png", "Pl@ntNet ne répond pas", "Réessaie dans quelques minutes."],
+    ["limite.png", "Reviens demain !", "Tu as déjà fait 20 identifications aujourd'hui"],
+    ["quota.png", "Reviens demain !", "presque toutes les plantes du jour"],
+  ] as const) {
+    test(`état « ${titre} » (${fichier})`, async ({ page }) => {
+      await page.goto("/fr/identifier");
+      await page.locator("#photo-galerie").setInputFiles({ name: fichier, mimeType: "image/png", buffer: PNG });
+      await page.getByRole("button", { name: "Identifier" }).click();
+      await expect(page.getByRole("heading", { name: titre })).toBeVisible();
+      await expect(page.getByText(texte)).toBeVisible();
+      if (titre === "Reviens demain !") {
+        // Plus de formulaire : « Explorer les plantes » mène aux fleurs.
+        await expect(page.getByRole("link", { name: "Explorer les plantes" })).toHaveAttribute("href", "/fr/groupe/fleurs");
+        await expect(page.locator("#photo-galerie")).toHaveCount(0);
+      } else {
+        await expect(page.locator("#photo-galerie")).toBeAttached();
+      }
+    });
+  }
 
   test("le bouton « Identifier une plante » de l'accueil et du menu", async ({ page }) => {
     await page.goto("/en");
@@ -52,7 +85,7 @@ test.describe("avec JavaScript", () => {
     await page.goto("/fr/identifier");
     await expect(page.getByRole("button", { name: "Identifier" })).toBeHidden();
     await page.locator("#photo-galerie").setInputFiles({ name: "feuille.png", mimeType: "image/png", buffer: PNG });
-    await expect(page.getByRole("heading", { name: "Bientôt disponible" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "C'est probablement…" })).toBeVisible();
     expect(JSON.parse((await page.evaluate(() => sessionStorage.getItem("envoye"))) ?? "{}")).toEqual({
       photos: [["feuille.jpg", "image/jpeg"]],
       parties: ["auto"],

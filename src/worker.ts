@@ -25,3 +25,6 @@ export default Sentry.withSentry(
   }),
   handler,
 );
+
+// Compteurs d'« Identifier une plante » (Durable Object, lot 9, QUE-39 ; wrangler.jsonc).
+export { CompteurIdentifications } from "./lib/identifier/compteur";
