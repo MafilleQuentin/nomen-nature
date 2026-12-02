@@ -18,19 +18,19 @@ export interface Courbes {
   continents: Record<CodeContinent, Courbe[]>;
 }
 
-let lecture: Promise<Courbes | undefined> | undefined;
+// Seules les lectures terminées sont gardées, jamais une lecture en cours : Cloudflare interdit qu'une
+// requête attende une promesse créée par une autre requête (erreur « This promise was created by a
+// request that has since ended », page en erreur 500, Sentry NOMEN-NATURE-2 et 3).
+let courbes: Courbes | undefined;
 
-/** Courbes du mois, ou undefined si le paquet n'en a pas (la carte reste lisible sans). */
-export function lireCourbes(origine: URL): Promise<Courbes | undefined> {
-  lecture ??= lireFichierDuSite("/donnees/carte/courbes.json", origine)
-    .then((r) => (r.ok ? (r.json() as Promise<Courbes>) : undefined))
-    .then((courbes) => {
-      if (!courbes) lecture = undefined; // réessayer à la prochaine page
-      return courbes;
-    })
-    .catch(() => {
-      lecture = undefined;
-      return undefined;
-    });
-  return lecture;
+/** Courbes du mois, ou undefined si le paquet n'en a pas (la carte reste lisible sans ; réessayé à la page suivante). */
+export async function lireCourbes(origine: URL): Promise<Courbes | undefined> {
+  if (courbes) return courbes;
+  try {
+    const reponse = await lireFichierDuSite("/donnees/carte/courbes.json", origine);
+    if (reponse.ok) courbes = (await reponse.json()) as Courbes;
+  } catch {
+    // Réseau : la carte s'affiche sans courbes.
+  }
+  return courbes;
 }

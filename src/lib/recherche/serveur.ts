@@ -16,8 +16,10 @@ import type { Manifeste, Resultat, Source } from "./moteur.ts";
 const DOSSIER = "/donnees/recherche";
 const MAX_EN_MEMOIRE = 48;
 let manifeste: Manifeste | undefined;
-// Les lectures en cours y sont aussi : deux demandes simultanées du même fichier n'en font qu'une.
-const fichiers = new Map<string, Promise<string[][]>>();
+// Seules les lectures terminées sont gardées, jamais une lecture en cours : Cloudflare interdit qu'une
+// requête attende une promesse créée par une autre requête (erreur « This promise was created by a
+// request that has since ended », page en erreur 500, Sentry NOMEN-NATURE-2 et 3).
+const fichiers = new Map<string, string[][]>();
 
 async function lireLignes(chemin: string, origine: URL): Promise<string[][]> {
   const reponse = await lireFichierDuSite(chemin, origine);
@@ -41,13 +43,15 @@ async function sourceDuSite(origine: URL): Promise<Source | undefined> {
     lire(dico, numero) {
       const chemin = `${DOSSIER}/${dico}/${String(numero).padStart(4, "0")}${table.extension}`;
       const connu = fichiers.get(chemin);
-      if (connu) return connu;
-      const lecture = lireLignes(chemin, origine);
-      fichiers.set(chemin, lecture);
-      // Une lecture ratée (réseau) n'est pas gardée : la prochaine recherche réessaiera.
-      lecture.catch(() => fichiers.delete(chemin));
-      if (fichiers.size > MAX_EN_MEMOIRE) fichiers.delete(fichiers.keys().next().value ?? "");
-      return lecture;
+      if (connu) return Promise.resolve(connu);
+      // Une lecture ratée (réseau, fichier absent) n'est pas gardée : la prochaine recherche réessaiera.
+      return lireLignes(chemin, origine).then((lignes) => {
+        if (lignes.length > 0) {
+          fichiers.set(chemin, lignes);
+          if (fichiers.size > MAX_EN_MEMOIRE) fichiers.delete(fichiers.keys().next().value ?? "");
+        }
+        return lignes;
+      });
     },
   };
 }

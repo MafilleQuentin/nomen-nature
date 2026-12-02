@@ -35,17 +35,24 @@ import {
 } from "./panneau.ts";
 
 const MAX_EN_MEMOIRE = 64;
-const memoire = new Map<string, Promise<unknown>>();
+// Seules les lectures terminées sont gardées, jamais une lecture en cours : Cloudflare interdit qu'une
+// requête attende une promesse créée par une autre requête (erreur « This promise was created by a
+// request that has since ended », page en erreur 500, Sentry NOMEN-NATURE-2 et 3).
+const memoire = new Map<string, unknown>();
 
 /** Fichier JSON du paquet de données, gardé en mémoire tant que le Worker tourne (64 au plus). */
-export function lireJson<T>(chemin: string, origine: URL): Promise<T | undefined> {
-  const connu = memoire.get(chemin) as Promise<T | undefined> | undefined;
-  if (connu) return connu;
-  const lecture = lireFichierDuSite(chemin, origine).then((r) => (r.ok ? (r.json() as Promise<T>) : undefined));
-  memoire.set(chemin, lecture);
-  lecture.then((v) => v === undefined && memoire.delete(chemin)).catch(() => memoire.delete(chemin));
-  if (memoire.size > MAX_EN_MEMOIRE) memoire.delete(memoire.keys().next().value ?? "");
-  return lecture;
+export async function lireJson<T>(chemin: string, origine: URL): Promise<T | undefined> {
+  if (memoire.has(chemin)) return memoire.get(chemin) as T;
+  try {
+    const reponse = await lireFichierDuSite(chemin, origine);
+    if (!reponse.ok) return undefined;
+    const valeur = (await reponse.json()) as T;
+    memoire.set(chemin, valeur);
+    if (memoire.size > MAX_EN_MEMOIRE) memoire.delete(memoire.keys().next().value ?? "");
+    return valeur;
+  } catch {
+    return undefined;
+  }
 }
 
 export interface ContenuPanneau {
