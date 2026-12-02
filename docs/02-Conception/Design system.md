@@ -37,7 +37,7 @@ Contrastes vérifiés : texte principal 12,9:1, secondaire 8,7:1, texte sur ambr
 | Display/Grand · Display/Compact | Space Grotesk Bold 58 / 34 | Titre principal (ordinateur / téléphone) |
 | Titre/Section · Titre/Section compact | Space Grotesk Bold 34 / 22 | Titres de section |
 | Titre/Carte | Space Grotesk Bold 18 | Nom d'espèce |
-| Logo | Space Grotesk Bold 26 | Mot-symbole (provisoire) |
+| Logo | Space Grotesk Bold, vectorisée | Mot-symbole « Nomen » (voir Logo) |
 | Texte/Grand · Normal · Petit | IBM Plex Sans 19 / 16 / 14 | Texte courant |
 | Texte/Latin | IBM Plex Sans Italic 14 | Noms scientifiques |
 | Libellé/Normal · Petit | IBM Plex Sans SemiBold 16 / 14 | Boutons, puces, onglets |
@@ -53,7 +53,7 @@ Contrastes vérifiés : texte principal 12,9:1, secondaire 8,7:1, texte sur ambr
 | Composant | Variantes | Propriétés réglables |
 |---|---|---|
 | **Icônes** (10) | Recherche, Position, Appareil photo, Feuille, Plus, Moins, Menu, Globe, Flèche droite, Fermer | Couleur via variable |
-| **Logo** | — | Provisoire, à remplacer par le vrai logo |
+| **Logo** | Couleurs, noir, blanc | « Nomen » entre guillemets (voir Logo) |
 | **Bouton** | Style Principal / Secondaire × Taille Grand / Compact | Libellé, Icône (échangeable), Avec icône |
 | **Bouton icône** | — (44 × 44 px, zone tactile minimale) | Icône |
 | **Barre de recherche** | Grand (ordinateur) / Compact (téléphone) | Texte indicatif |
@@ -78,7 +78,7 @@ Contrastes vérifiés : texte principal 12,9:1, secondaire 8,7:1, texte sur ambr
 - **Polices** : Space Grotesk (700), IBM Plex Sans (400, 600, italique 400) et IBM Plex Mono (400, 600). Elles sont téléchargées depuis Fontsource à la construction et **servies par notre site** : aucun appel à un tiers pendant la visite. Familles : `--font-titre`, `--font-texte`, `--font-mono`. Ce sont 14 fichiers WOFF2 (272 Ko en tout), découpés en latin et latin étendu, que le navigateur ne charge que s'il en a besoin. Des polices de secours ajustées évitent que la page saute pendant le chargement.
 - **Composants** (`src/components/`), repris du Figma avec ses icônes téléchargées (`src/assets/icones/`) :
   - `Icone` : les 10 icônes, utilisées comme masques, pour qu'elles prennent la couleur du texte (« à surcharger sur fond ambre ») ;
-  - `Logo` (provisoire), `Bouton` (Principal ou Secondaire, Grand ou Compact), `BoutonIcone` (44 px, libellé obligatoire) ;
+  - `Logo` (mot-symbole en SVG dans la page, voir Logo), `Bouton` (Principal ou Secondaire, Grand ou Compact), `BoutonIcone` (44 px, libellé obligatoire) ;
   - `EnTete`, avec le menu sur téléphone : un panneau plein écran (`<dialog>`) qui se ferme avec Échap et rend le focus au bouton ;
   - `PiedDePage`. Le passage de la version téléphone à la version ordinateur se fait à **900 px** ;
   - `BarreDeRecherche` (Grand ou Compact) : un vrai formulaire qui envoie vers la page de recherche, même sans JavaScript. Les suggestions arrivent au lot 5 ;
@@ -89,9 +89,20 @@ Contrastes vérifiés : texte principal 12,9:1, secondaire 8,7:1, texte sur ambr
 - **Accessibilité** : chaque lien et bouton fait au moins 24 × 24 px (44 px pour les boutons sur téléphone), et un lien qui affiche « FR » ou « EN » garde ce texte dans son nom pour les lecteurs d'écran. Les tests `tests/e2e/accessibilite.spec.ts` (Playwright + axe) le vérifient sur ordinateur et sur téléphone.
 - **Page de contrôle** : `/design-system` (non indexée). Elle montre toutes les couleurs, les contrastes calculés (14 paires, toutes AA), les 16 styles de texte, les espacements et les rayons.
 
+## Logo
+
+*Choisi le 2 décembre 2026 parmi trois pistes (la graine, les guillemets, le N-feuille) : QUE-41.*
+
+- **Idée** : nommer le vivant, c'est mettre un nom entre guillemets. Le mot « Nomen » (Space Grotesk Bold, lettres vectorisées) est encadré de guillemets dessinés à part : deux chevrons arrondis de chaque côté, au trait un peu plus fin que les lettres, centrés sur la hauteur d'x.
+- **Couleurs** : lettres crème (`--color-text-primary`), guillemets menthe (`--color-icon-highlight`). Jamais d'ambre : il est réservé au bouton principal. Versions en une couleur (noir, blanc) pour les usages sans couleur ; en mode « contraste élevé » du système, les guillemets prennent la couleur du texte.
+- **Tailles** : 24 px de haut dans l'en-tête (142 px de large) ; jamais sous 16 px de haut.
+- **Icônes** : dans l'onglet, un seul grand « menthe sur tuile vert sombre (`favicon.svg`, `favicon.ico` 16, 32 et 48 px), seule forme lisible à 16 px ; sur l'écran d'accueil du téléphone, ‹N› (`apple-touch-icon.png` 180 px, `icone-192.png`, `icone-512.png`, `icone-masquable-512.png`, déclarées dans `site.webmanifest`).
+- **Image d'aperçu générique** : `og-nomen.png` (1200 × 630), le logo sur les courbes de niveau, pour les pages sans photo.
+- **Fichiers maîtres** : dossier `logo/` ([nomen-couleurs.svg](logo/nomen-couleurs.svg), [nomen-couleurs-sur-fond.svg](logo/nomen-couleurs-sur-fond.svg), [nomen-noir.svg](logo/nomen-noir.svg), [nomen-blanc.svg](logo/nomen-blanc.svg)). Le composant `src/components/Logo.astro` reprend les mêmes tracés.
+- **Marque** : aucune recherche d'antériorité n'a été faite (base des marques suisses Swissreg, EUIPO) ; à faire si le nom ou le logo doivent être protégés.
+
 ## Pas encore fait
 
-- Le **vrai logo** (le logo actuel est provisoire).
 - La carte est au 1:110 m : suffisante pour le monde et les continents, trop grossière pour zoomer sur un pays. Le site utilisera des données plus fines (1:50 m, 1:10 m) aux forts zooms.
 - Pas de mode clair : le site n'a qu'un thème (nuit).
 
