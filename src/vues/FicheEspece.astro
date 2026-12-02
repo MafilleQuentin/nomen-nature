@@ -24,6 +24,7 @@ import courbesPhoto from "../assets/motifs/courbes-photo.svg?url";
 import terres from "../assets/carte/terres.svg?url";
 import BadgeStatut from "../components/BadgeStatut.astro";
 import CarteEspece from "../components/CarteEspece.astro";
+import LienExterne from "../components/LienExterne.astro";
 import ImagesDifferees from "../components/ImagesDifferees.astro";
 import Statistique from "../components/Statistique.astro";
 import type { Langue } from "../i18n/langues";
@@ -140,8 +141,17 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
             {photo && (
               <figcaption class="t-mono-legende credit">
                 {textes.fiche.photo} {photo.auteur} ·{" "}
-                {photo.lienLicence ? <a href={photo.lienLicence} rel="license">{photo.licence}</a> : photo.licence} ·{" "}
-                <a href={photo.page}>{sourcePhoto}</a>
+                {photo.lienLicence ? (
+                  <LienExterne href={photo.lienLicence} rel="license" langue={langue}>
+                    {photo.licence}
+                  </LienExterne>
+                ) : (
+                  photo.licence
+                )}{" "}
+                ·{" "}
+                <LienExterne href={photo.page} langue={langue}>
+                  {sourcePhoto}
+                </LienExterne>
               </figcaption>
             )}
           </figure>
@@ -168,9 +178,9 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
                 <p class="t-libelle-normal fiche-courte__titre">{textes.fiche.ficheCourte}</p>
                 <p class="t-texte-normal">{remplir(textes.fiche.ficheCourteTexte, { manques: listeDesManques(ceQuiManque, langue) })}</p>
                 {pageGbif && (
-                  <a class="t-libelle-normal lire" href={pageGbif}>
-                    {textes.fiche.voirGbif} <span aria-hidden="true">→</span>
-                  </a>
+                  <LienExterne class="t-libelle-normal lire" href={pageGbif} langue={langue}>
+                    {textes.fiche.voirGbif}
+                  </LienExterne>
                 )}
               </aside>
             )}
@@ -188,9 +198,9 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
                   {resume.langue !== langue && <span class="resume__langue" lang={langue}>{textes.fiche.resumeAutreLangue} </span>}
                   {couperResume(resume.texte)}
                 </p>
-                <a class="t-libelle-normal lire" href={resume.lien} hreflang={resume.langue} lang={langue}>
-                  {textes.fiche.lireLaSuite} <span aria-hidden="true">→</span>
-                </a>
+                <LienExterne class="t-libelle-normal lire" href={resume.lien} hreflang={resume.langue} lang={langue} langue={langue}>
+                  {textes.fiche.lireLaSuite}
+                </LienExterne>
               </div>
             )}
 
@@ -337,7 +347,8 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
     color: var(--color-text-secondary);
     overflow-wrap: anywhere;
   }
-  .credit a {
+  /* Liens du composant LienExterne : le style doit traverser la limite du composant. */
+  .credit :global(a) {
     color: inherit;
   }
   .photo {
@@ -444,7 +455,8 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
   .resume__langue {
     color: var(--color-text-secondary);
   }
-  .lire {
+  /* Liens « lire » : des LienExterne, d'où :global() pour que le style traverse le composant. */
+  .identite :global(.lire) {
     align-self: flex-start;
     display: inline-flex;
     align-items: center;
@@ -452,7 +464,7 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
     min-height: 24px;
     text-decoration: none;
   }
-  .lire:hover {
+  .identite :global(.lire:hover) {
     text-decoration: underline;
   }
 

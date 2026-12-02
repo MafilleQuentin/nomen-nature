@@ -6,6 +6,7 @@ const fr = {
   general: {
     allerAuContenu: "Aller au contenu",
     logo: "Nomen Nature, accueil",
+    nouvelOnglet: "(nouvel onglet)",
     apercu: "Logo de Nomen Nature : « Nomen » entre guillemets, sur des courbes de niveau",
   },
   enTete: {
@@ -305,7 +306,7 @@ const fr = {
     descriptionLatin: "{latin}, {statut} sur la Liste rouge de l'UICN : où l'a-t-on observé dans le monde, espèces du même genre.",
     filAriane: "Classification",
     autreNom: "EN · {nom}",
-    saisTu: "Sais-tu ?",
+    saisTu: "Le savais-tu ?",
     lireLaSuite: "Lire la suite sur Wikipédia",
     resumeAutreLangue: "Résumé en anglais :",
     sourceResume: "Résumé : Wikipédia (CC BY-SA)",
@@ -416,6 +417,7 @@ const en: Textes = {
   general: {
     allerAuContenu: "Skip to content",
     logo: "Nomen Nature, home",
+    nouvelOnglet: "(opens in a new tab)",
     apercu: "Nomen Nature logo: “Nomen” between quotation marks, over contour lines",
   },
   enTete: {
