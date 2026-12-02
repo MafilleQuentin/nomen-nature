@@ -1,0 +1,273 @@
+---
+// Choix de la photo d'« Identifier une plante » (lot 9, QUE-38 ; Figma « Identifier une plante —
+// choisir une photo », ordinateur 94:325 et téléphone 94:394). Un formulaire envoyé à notre
+// serveur (QUE-39), qui marche sans JavaScript : champs de fichier, partie de la plante et bouton
+// « Identifier ». Avec JavaScript (décision du 02.12.2026) : « Prendre une photo » et « Choisir une
+// image » (ou un glisser-déposer), jusqu'à 5 photos réduites dans le navigateur (1 280 px sur le
+// petit côté, JPEG de qualité 90) puis envoyées tout de suite ; la partie se choisit ensuite sur la
+// page des résultats (QUE-40).
+import type { Langue } from "../../i18n/langues";
+import { t } from "../../i18n/textes";
+import { MAX_OCTETS, MAX_PHOTOS, PARTIES, PETIT_COTE, QUALITE_JPEG } from "../../lib/identifier/photos";
+import { lien } from "../../lib/liens";
+import Bouton from "../Bouton.astro";
+import Icone from "../Icone.astro";
+
+interface Props {
+  langue: Langue;
+}
+
+const { langue } = Astro.props;
+const textes = t(langue).identifier;
+---
+
+<form
+  class="depot"
+  method="post"
+  enctype="multipart/form-data"
+  action={lien("identifier", langue)}
+  data-depot
+  data-max-photos={MAX_PHOTOS}
+  data-max-octets={MAX_OCTETS}
+  data-petit-cote={PETIT_COTE}
+  data-qualite={QUALITE_JPEG}
+  data-en-cours={textes.enCours}
+  data-preparation={textes.preparation}
+  data-trop={textes.tropDePhotos}
+  data-pas-image={textes.pasUneImage}
+  data-trop-lourde={textes.tropLourde}
+  data-illisible={textes.illisible}
+>
+  <span class="depot__icone" aria-hidden="true"><Icone nom="appareil-photo" taille={32} /></span>
+  <p class="depot__titre ordi-block">{textes.depot}</p>
+  <p class="depot__formats t-mono-legende ordi-block">{textes.formats}</p>
+  <div class="depot__actions">
+    <input class="entree" type="file" id="photo-appareil" name="photo" accept="image/*" capture="environment" data-entree />
+    <Bouton pour="photo-appareil" icone="appareil-photo" class="choix">{textes.prendre}</Bouton>
+    <input class="entree" type="file" id="photo-galerie" name="photo" accept="image/jpeg,image/png,image/heic,image/heif" multiple data-entree />
+    <Bouton pour="photo-galerie" variante="secondaire" icone="plus" class="choix">
+      <span class="ordi-inline">{textes.choisir}</span><span class="tel-inline">{textes.choisirGalerie}</span>
+    </Bouton>
+  </div>
+  {/* Sans JavaScript : la partie de la plante (pour toutes les photos) et l'envoi. */}
+  <fieldset class="sans-js">
+    <legend class="t-libelle-normal">{textes.partie}</legend>
+    <div class="parties">
+      {
+        PARTIES.map((partie) => (
+          <label class="t-libelle-petit">
+            <input type="radio" name="partie" value={partie} checked={partie === "auto"} />
+            {textes[`partie_${partie}`]}
+          </label>
+        ))
+      }
+    </div>
+    <Bouton type="submit">{textes.identifierBouton}</Bouton>
+  </fieldset>
+  <p class="depot__etat t-texte-petit" role="status" data-etat></p>
+</form>
+
+<script>
+  import { dimensionsReduites, estImage } from "../../lib/identifier/photos";
+  import { remplir } from "../../lib/especes/affichage";
+
+  const formulaire = document.querySelector<HTMLFormElement>("[data-depot]");
+  const etat = formulaire?.querySelector<HTMLElement>("[data-etat]");
+  const entrees = [...(formulaire?.querySelectorAll<HTMLInputElement>("[data-entree]") ?? [])];
+
+  /** Photo réduite (JPEG), ou un message si elle ne convient pas. */
+  async function reduire(fichier: File, d: DOMStringMap): Promise<File | string> {
+    if (!estImage(fichier.type, fichier.name)) return remplir(d["pasImage"] ?? "", { nom: fichier.name });
+    if (fichier.size > Number(d["maxOctets"])) return remplir(d["tropLourde"] ?? "", { nom: fichier.name });
+    let image: ImageBitmap;
+    try {
+      image = await createImageBitmap(fichier, { imageOrientation: "from-image" });
+    } catch {
+      return remplir(d["illisible"] ?? "", { nom: fichier.name });
+    }
+    const [largeur, hauteur] = dimensionsReduites(image.width, image.height, Number(d["petitCote"]));
+    const toile = document.createElement("canvas");
+    toile.width = largeur;
+    toile.height = hauteur;
+    toile.getContext("2d")?.drawImage(image, 0, 0, largeur, hauteur);
+    image.close();
+    const blob = await new Promise<Blob | null>((ok) => toile.toBlob(ok, "image/jpeg", Number(d["qualite"])));
+    if (!blob) return remplir(d["illisible"] ?? "", { nom: fichier.name });
+    return new File([blob], fichier.name.replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" });
+  }
+
+  /** Réduit les photos choisies, puis envoie le formulaire avec elles seules. */
+  async function envoyer(fichiers: File[]) {
+    if (!formulaire || !etat || fichiers.length === 0) return;
+    const d = formulaire.dataset;
+    const max = Number(d["maxPhotos"]);
+    const messages: string[] = fichiers.length > max ? [d["trop"] ?? ""] : [];
+    etat.textContent = d["preparation"] ?? "";
+    const reduites: File[] = [];
+    for (const fichier of fichiers.slice(0, max)) {
+      const resultat = await reduire(fichier, d);
+      if (typeof resultat === "string") messages.push(resultat);
+      else reduites.push(resultat);
+    }
+    if (reduites.length === 0) {
+      etat.textContent = messages.join(" ");
+      for (const entree of entrees) entree.value = "";
+      return;
+    }
+    // Les photos réduites remplacent les fichiers choisis : un seul champ « photo » est envoyé,
+    // avec une partie « je ne sais pas » par photo (elle se choisit ensuite sur les résultats).
+    const transfert = new DataTransfer();
+    for (const fichier of reduites) transfert.items.add(fichier);
+    for (const entree of entrees) entree.removeAttribute("name");
+    const envoi = document.createElement("input");
+    envoi.type = "file";
+    envoi.name = "photo";
+    envoi.multiple = true;
+    envoi.hidden = true;
+    envoi.files = transfert.files;
+    formulaire.append(envoi);
+    for (const radio of formulaire.querySelectorAll<HTMLInputElement>('input[name="partie"]')) radio.disabled = true;
+    for (const _ of reduites) {
+      const partie = document.createElement("input");
+      partie.type = "hidden";
+      partie.name = "partie";
+      partie.value = "auto";
+      formulaire.append(partie);
+    }
+    etat.textContent = [d["enCours"] ?? "", ...messages].join(" ");
+    formulaire.setAttribute("aria-busy", "true");
+    formulaire.submit();
+  }
+
+  if (formulaire && "DataTransfer" in window && "createImageBitmap" in window) {
+    formulaire.dataset["js"] = "";
+    for (const entree of entrees) entree.addEventListener("change", () => envoyer([...(entree.files ?? [])]));
+    // Glisser-déposer sur ordinateur.
+    formulaire.addEventListener("dragover", (evenement) => {
+      evenement.preventDefault();
+      formulaire.classList.add("depot--survol");
+    });
+    formulaire.addEventListener("dragleave", () => formulaire.classList.remove("depot--survol"));
+    formulaire.addEventListener("drop", (evenement) => {
+      evenement.preventDefault();
+      formulaire.classList.remove("depot--survol");
+      envoyer([...(evenement.dataTransfer?.files ?? [])]);
+    });
+    // Retour arrière vers une page déjà envoyée : le formulaire redevient utilisable.
+    window.addEventListener("pageshow", (evenement) => {
+      if (evenement.persisted) location.reload();
+    });
+  }
+</script>
+
+<style>
+  .depot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    min-height: 260px;
+    padding: var(--space-8) var(--space-5);
+    border: 2px dashed var(--color-border-strong);
+    border-radius: var(--radius-xl);
+    background: var(--color-bg-surface);
+    text-align: center;
+  }
+  .depot--survol {
+    border-color: var(--color-border-accent);
+  }
+  .depot__icone {
+    color: var(--color-icon-highlight);
+  }
+  .depot__titre {
+    margin: 0;
+    font: 600 20px / 1.3 var(--font-titre);
+  }
+  .depot__formats {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .depot__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    width: 100%;
+  }
+  .depot__actions :global(.bouton) {
+    justify-content: center;
+  }
+  .depot__etat {
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+  .depot__etat:empty {
+    display: none;
+  }
+  .ordi-block,
+  .ordi-inline {
+    display: none;
+  }
+
+  /* Sans JavaScript : les champs de fichier natifs, la partie et le bouton « Identifier » ; les
+     boutons-étiquettes sont cachés (ils ouvriraient le choix sans montrer le fichier choisi). */
+  .depot:not([data-js]) :global(.choix) {
+    display: none;
+  }
+  .depot:not([data-js]) .entree {
+    max-width: 100%;
+    color: var(--color-text-primary);
+  }
+  .depot[data-js] .entree {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .depot[data-js] .sans-js {
+    display: none;
+  }
+  .sans-js {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .parties {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2) var(--space-4);
+  }
+  .parties label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+  }
+
+  @media (min-width: 900px) {
+    .depot {
+      min-height: 420px;
+    }
+    .ordi-block {
+      display: block;
+    }
+    .ordi-inline {
+      display: inline;
+    }
+    .tel-inline {
+      display: none;
+    }
+    .depot__actions {
+      flex-direction: row;
+      justify-content: center;
+      width: auto;
+    }
+  }
+</style>

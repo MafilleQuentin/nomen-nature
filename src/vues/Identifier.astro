@@ -1,0 +1,159 @@
+---
+// « Identifier une plante » (lot 9, QUE-38 ; Figma « Identifier une plante — choisir une photo »,
+// ordinateur 94:325 et téléphone 94:394) : surtitre, titre, choix de la photo, conseils « Pour un
+// bon résultat » et mention de confidentialité. Les résultats et les erreurs arrivent avec QUE-39
+// et QUE-40 ; d'ici là, un envoi affiche « Bientôt disponible » (`envoi`).
+import ChoixPhoto from "../components/identifier/ChoixPhoto.astro";
+import MessageEtat from "../components/MessageEtat.astro";
+import type { Langue } from "../i18n/langues";
+import { t } from "../i18n/textes";
+import Base from "../layouts/Base.astro";
+
+interface Props {
+  langue: Langue;
+  /** Le formulaire vient d'être envoyé (avant QUE-39 : rien n'est identifié). */
+  envoi?: boolean;
+}
+
+const { langue, envoi = false } = Astro.props;
+const textes = t(langue).identifier;
+---
+
+<Base titre={textes.titrePage} description={textes.description} langue={langue} page="identifier" indexer={!envoi}>
+  <div class="identifier">
+    <div class="tete">
+      <p class="t-mono-surtitre surtitre ordi-block">{textes.surtitre}</p>
+      <h1 class="titre">{textes.titre}</h1>
+      <p class="intro t-texte-grand">
+        <span class="ordi-inline">{textes.intro}</span><span class="tel-inline">{textes.introCourte}</span>
+      </p>
+    </div>
+    {envoi && <MessageEtat icone="appareil-photo" titre={textes.bientotTitre} texte={textes.bientot} />}
+    <div class="corps">
+      <ChoixPhoto langue={langue} />
+      <aside class="conseils" aria-labelledby="titre-conseils">
+        <h2 class="conseils__titre" id="titre-conseils">{textes.conseilsTitre}</h2>
+        <ul class="t-texte-normal">
+          {[textes.conseil1, textes.conseil2, textes.conseil3, textes.conseil4].map((conseil) => <li>{conseil}</li>)}
+        </ul>
+        <p class="vieprivee t-texte-petit">{textes.vieprivee}</p>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<style>
+  /* Fond de courbes de niveau sur toute la page (maquette), comme l'accueil. */
+  :global(html body) {
+    background:
+      url("../assets/motifs/courbes-telephone.svg") top left / max(100%, 390px) auto no-repeat,
+      var(--color-bg-page);
+  }
+  @media (min-width: 600px) {
+    :global(html body) {
+      background:
+        url("../assets/motifs/courbes-ordinateur.svg") top left / max(100%, 1440px) auto no-repeat,
+        var(--color-bg-page);
+    }
+  }
+
+  .identifier {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-5) var(--space-14);
+  }
+  .tete {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .surtitre {
+    margin: 0;
+    color: var(--color-text-highlight);
+  }
+  .titre {
+    margin: 0;
+    font: 700 34px / 1.08 var(--font-titre);
+    letter-spacing: -0.02em;
+  }
+  .intro {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .corps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  .conseils {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .conseils__titre {
+    margin: 0;
+    font: 600 20px / 1.3 var(--font-titre);
+  }
+  .conseils ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-text-secondary);
+  }
+  .conseils li {
+    position: relative;
+    padding-left: var(--space-5);
+  }
+  .conseils li::before {
+    content: "";
+    position: absolute;
+    top: 0.55em;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: var(--color-bg-accent);
+  }
+  .vieprivee {
+    margin: var(--space-2) 0 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-sunken);
+    color: var(--color-text-secondary);
+  }
+  .ordi-block,
+  .ordi-inline {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .identifier {
+      padding: var(--space-10) var(--space-20) var(--space-16);
+    }
+    .titre {
+      font-size: 58px;
+      line-height: 1.05;
+    }
+    .ordi-block {
+      display: block;
+    }
+    .ordi-inline {
+      display: inline;
+    }
+    .tel-inline {
+      display: none;
+    }
+    .corps {
+      display: grid;
+      grid-template-columns: minmax(0, 760fr) minmax(0, 480fr);
+      align-items: start;
+      gap: var(--space-10);
+    }
+  }
+</style>

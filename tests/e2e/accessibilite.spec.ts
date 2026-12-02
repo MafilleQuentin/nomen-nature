@@ -24,6 +24,8 @@ const pages = [
   { nom: "autour de moi, villes (en)", chemin: "/en/near-me?ville=genf" },
   { nom: "autour de moi, carte (fr)", chemin: "/fr/autour-de-moi?carte=europe" },
   { nom: "autour de moi, lieu (fr)", chemin: "/fr/autour-de-moi?lat=46.20&lon=6.15" },
+  { nom: "identifier une plante (fr)", chemin: "/fr/identifier" },
+  { nom: "identifier une plante (en)", chemin: "/en/identify" },
 ];
 
 async function auditer(page: Page) {

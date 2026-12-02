@@ -5,6 +5,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+### Ajouté
+- Page « Identifier une plante » (`/fr/identifier`, `/en/identify`), d'après la maquette « choisir une photo » (ordinateur et téléphone) : zone « Prends une photo ou dépose-la ici », « Prendre une photo » (appareil photo du téléphone), « Choisir une image » (ou glisser-déposer), conseils « Pour un bon résultat » et mention de confidentialité. Avec JavaScript, jusqu'à 5 photos réduites dans le navigateur (1 280 px sur le petit côté, JPEG de qualité 90) puis envoyées tout de suite ; sans JavaScript, un formulaire classique avec la partie de la plante. L'identification par Pl@ntNet arrive avec QUE-39 : un envoi affiche pour l'instant « Bientôt disponible ». Bouton « Identifier une plante » de l'accueil (QUE-38).
+
 ## [0.12.0] - 2026-12-02
 
 Lot 8 terminé : « Autour de moi ». La page demande la position, arrondie à environ 1 km et jamais enregistrée, ou laisse choisir un lieu sur la carte ou par le nom d'une ville. Elle montre ensuite les espèces observées autour, dans un rayon de 5, 25 ou 100 km, sur une carte locale dessinée sur notre propre fond et dans une liste des plus observées. Plus aucun journal des requêtes, ni cache pour les pages avec un lieu. Prochain lot : « Identifier une plante ».
