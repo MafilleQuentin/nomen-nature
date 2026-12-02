@@ -1,7 +1,8 @@
-// « Identifier une plante » (lot 9, QUE-38 et QUE-39) : choix de la photo, avec et sans JavaScript, et
-// issue de l'identification. En local sans clé Pl@ntNet, le serveur donne des réponses d'essai
-// choisies par le nom de la photo (src/lib/identifier/plantnet.ts, reponseEssai).
-import { expect, test } from "@playwright/test";
+// « Identifier une plante » (lot 9, QUE-38 à QUE-40) : choix de la photo, avec et sans JavaScript,
+// issue de l'identification et page des résultats. En local sans clé Pl@ntNet, le serveur donne des
+// réponses d'essai choisies par le nom de la photo (src/lib/identifier/plantnet.ts, reponseEssai).
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
 
 // Image PNG de 2 × 2 pixels.
 const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEklEQVR4nGMwWhBltCCKAUIBACA+BLHXav4MAAAAAElFTkSuQmCC", "base64");
@@ -25,8 +26,21 @@ test.describe("sans JavaScript", () => {
     expect(r.headers()["cache-control"]).toBe("no-store");
     expect(r.headers()["referrer-policy"]).toBe("no-referrer");
     await expect(page.getByRole("heading", { name: "C'est probablement…" })).toBeVisible();
-    await expect(page.getByRole("listitem").filter({ hasText: "Chêne pédonculé" })).toContainText("87 % de confiance");
+    const premiere = page.getByRole("listitem").filter({ hasText: "Chêne pédonculé" });
+    await expect(premiere).toContainText("87 % de confiance");
+    await expect(premiere.getByRole("link")).toHaveAttribute("href", "/fr/espece/quercus-robur");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    // « Ta photo », la partie choisie, le bouton vers la fiche (le seul bouton ambre) et la mention de Pl@ntNet.
+    await expect(page.locator('.photo__cadre img[src^="data:image/png;base64,"]')).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "Feuille" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator(".bouton--principal:visible")).toHaveCount(1);
+    await expect(page.locator(".bouton--principal:visible")).toHaveAttribute("href", "/fr/espece/quercus-robur");
+    await expect(page.getByText("Identification : Pl@ntNet · service gratuit, limité à 500 identifications par jour")).toBeVisible();
+    // Une autre partie : nouvelle identification avec la même photo.
+    await page.getByRole("button", { name: "Fleur" }).click();
+    await expect(page.getByRole("button", { name: "Fleur" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("heading", { name: "C'est probablement…" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Changer de photo" })).toHaveAttribute("href", "/fr/identifier");
   });
 
   test("un fichier qui n'est pas une image est refusé par le serveur", async ({ page }) => {
@@ -67,7 +81,46 @@ test.describe("sans JavaScript", () => {
   });
 });
 
+/** Envoie une photo d'essai depuis la page de départ (avec JavaScript : réduite puis envoyée). */
+async function identifierUnePhoto(page: Page, nom = "feuille.png") {
+  await page.goto("/fr/identifier");
+  await page.locator("#photo-galerie").setInputFiles({ name: nom, mimeType: "image/png", buffer: PNG });
+}
+
 test.describe("avec JavaScript", () => {
+  test("résultats : ajouter une photo garde la première, avec sa partie", async ({ page }) => {
+    await identifierUnePhoto(page);
+    await expect(page.getByRole("heading", { name: "C'est probablement…" })).toBeVisible();
+    await page.getByRole("button", { name: "Écorce" }).click();
+    await expect(page.getByRole("button", { name: "Écorce" })).toHaveAttribute("aria-pressed", "true");
+    await page.locator("#ajout-galerie").setInputFiles({ name: "fleur.png", mimeType: "image/png", buffer: PNG });
+    // « Tes photos » (sur ordinateur seulement, comme la maquette).
+    await expect(page.locator(".photo__titre")).toHaveText("Tes photos");
+    await expect(page.getByRole("img", { name: "Photo envoyée 2" })).toBeVisible();
+    // Deux parties différentes : aucune puce n'est active.
+    await expect(page.locator('.parties button[aria-pressed="true"]')).toHaveCount(0);
+    await expect(page.locator('.depot--ajout input[name="partie"]')).toHaveCount(2);
+  });
+
+  test("sans connexion au moment de l'envoi : « Pas de connexion », puis « Réessayer »", async ({ page, context }) => {
+    await page.goto("/fr/identifier");
+    await context.setOffline(true);
+    await page.locator("#photo-galerie").setInputFiles({ name: "feuille.png", mimeType: "image/png", buffer: PNG });
+    const dialogue = page.getByRole("alertdialog", { name: "Pas de connexion" });
+    await expect(dialogue).toBeVisible();
+    await expect(dialogue).toContainText("Nomen a besoin d'Internet pour identifier ta plante.");
+    await context.setOffline(false);
+    await dialogue.getByRole("button", { name: "Réessayer" }).click();
+    await expect(page.getByRole("heading", { name: "C'est probablement…" })).toBeVisible();
+  });
+
+  test("page des résultats : aucune violation axe", async ({ page }) => {
+    await identifierUnePhoto(page);
+    await expect(page.getByRole("heading", { name: "C'est probablement…" })).toBeVisible();
+    const resultat = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    expect(resultat.violations.map((v) => `${v.id} : ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+  });
+
   test("la photo choisie est réduite en JPEG puis envoyée tout de suite", async ({ page }) => {
     // Le corps d'un envoi de fichiers n'est pas lisible par Playwright : on note ce que le formulaire envoie.
     await page.addInitScript(() => {
