@@ -8,6 +8,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 ### Ajouté
 - Le vrai logo, choisi parmi trois pistes : « Nomen » entre guillemets (nommer le vivant), lettres crème et guillemets menthe, dans l'en-tête. Favicon (un grand « lisible à 16 px), icônes pour l'écran d'accueil du téléphone (‹N›) et manifeste, image d'aperçu générique pour les partages des pages sans photo. Fichiers maîtres dans `docs/02-Conception/logo/` (QUE-41).
 
+### Modifié
+- Fiche espèce : « Le savais-tu ? » au lieu de « Sais-tu ? ». Les liens vers d'autres sites (Wikipédia, GBIF, source et licence de la photo) s'ouvrent dans un nouvel onglet, sans transmettre la page d'origine ; une petite flèche oblique le montre et les lecteurs d'écran entendent « nouvel onglet » (QUE-46).
+
 ## [0.13.0] - 2026-12-02
 
 Lot 9 terminé : « Identifier une plante ». On prend ou on choisit jusqu'à 5 photos d'une plante, réduites dans le téléphone avant l'envoi ; notre serveur les envoie à Pl@ntNet avec sa clé secrète, au plus 20 fois par jour et par visiteur, et la page montre les trois espèces les plus probables, avec leur jauge de confiance et un lien vers leur fiche. Les photos ne sont gardées nulle part. Corrigé aussi : une erreur 500 intermittente de la recherche. Prochain lot : les finitions avant l'ouverture.
