@@ -1,5 +1,5 @@
 // Mise en forme des données d'une fiche espèce (lot 4, QUE-22) : noms, statut, chiffres,
-// phrase « Sais-tu ? », résumé Wikipédia. Fonctions pures, testées dans tests/unit/fiche.test.ts.
+// phrase « Le savais-tu ? », résumé Wikipédia. Fonctions pures, testées dans tests/unit/fiche.test.ts.
 import type { Langue } from "../../i18n/langues.ts";
 import { t } from "../../i18n/textes.ts";
 import type { Faits, Fiche } from "./fiche.ts";
@@ -99,7 +99,7 @@ function duree(ans: number, langue: Langue): string {
 }
 
 /**
- * Phrase « Sais-tu ? » d'après les faits de Wikidata, ou une chaîne vide s'il n'y en a pas :
+ * Phrase « Le savais-tu ? » d'après les faits de Wikidata, ou une chaîne vide s'il n'y en a pas :
  * « Cette espèce peut vivre jusqu'à 25 ans, peser jusqu'à 4,5 kg et atteindre 2,8 m d'envergure. »
  */
 export function phraseSaisTu(faits: Faits, langue: Langue): string {

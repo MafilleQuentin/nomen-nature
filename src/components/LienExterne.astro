@@ -1,0 +1,41 @@
+---
+// Lien vers un autre site (Wikipédia, GBIF, source et licence d'une photo) : il s'ouvre dans un
+// nouvel onglet, sans transmettre la page d'origine (noopener, noreferrer). Une flèche oblique
+// le montre, et un texte caché l'annonce aux lecteurs d'écran (WCAG, technique G201). QUE-46.
+import type { Langue } from "../i18n/langues";
+import { t } from "../i18n/textes";
+
+interface Props {
+  href: string;
+  langue: Langue;
+  class?: string;
+  /** Relations en plus de noopener et noreferrer (par exemple « license »). */
+  rel?: string;
+  hreflang?: string;
+  lang?: string;
+}
+
+const { href, langue, class: classe, rel, hreflang, lang } = Astro.props;
+const relations = [rel, "noopener", "noreferrer"].filter(Boolean).join(" ");
+---
+
+<a class:list={["lien-externe", classe]} href={href} target="_blank" rel={relations} hreflang={hreflang} lang={lang}>
+  <slot /><svg class="lien-externe__fleche" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"
+    ><path d="M3.5 8.5 8.5 3.5M4.5 3.5h4v4" /></svg
+  ><span class="visuellement-cache"> {t(langue).general.nouvelOnglet}</span>
+</a>
+
+<style>
+  .lien-externe__fleche {
+    display: inline-block;
+    width: 0.75em;
+    height: 0.75em;
+    margin-inline-start: 0.25em;
+    vertical-align: baseline;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

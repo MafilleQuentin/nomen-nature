@@ -1,5 +1,5 @@
 // Fiche espèce (lot 4, QUE-22) : adresses et fichiers de fiches, choix des espèces proches,
-// lecture d'un fichier, mise en forme (statut, chiffres, « Sais-tu ? », résumé).
+// lecture d'un fichier, mise en forme (statut, chiffres, « Le savais-tu ? », résumé).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
@@ -151,7 +151,7 @@ describe("mise en forme", () => {
     expect(nombreCourt(1_606_550, "en")).toBe("1.6M");
   });
 
-  it("écrit la phrase « Sais-tu ? » à partir des faits", () => {
+  it("écrit la phrase « Le savais-tu ? » à partir des faits", () => {
     expect(phraseSaisTu({}, "fr")).toBe("");
     expect(phraseSaisTu({ longevite: 929 }, "fr")).toBe("Cette espèce peut vivre jusqu'à 929 ans.");
     expect(phraseSaisTu({ longevite: 25, masse: 4.5, envergure: 2.8 }, "fr")).toBe(
