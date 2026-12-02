@@ -1,6 +1,24 @@
-// « Autour de moi » (lot 8, QUE-35) : position dans l'adresse, villes GeoNames, projection inverse.
+// « Autour de moi » (lot 8, QUE-35 et QUE-36) : position dans l'adresse, villes GeoNames, projection inverse, espèces proches.
 import { describe, expect, it } from "vitest";
+import {
+  adresseChoixAutour,
+  adresseRecherche,
+  especesAutour,
+  informationEspece,
+  LISTE_COL_XR,
+  lireChoixAutour,
+  MAX_ESPECES_GBIF,
+  MAX_LIGNES,
+  nombreEspeces,
+  pointsDuCercle,
+  pucesGroupesAutour,
+  pucesRayon,
+  RAYONS,
+  tuilesDuCercle,
+  vueLocale,
+} from "../../src/lib/autour/especes.ts";
 import { adressesTraduites, lienCarte, lireDemande } from "../../src/lib/autour/page.ts";
+import type { EspecePays } from "../../src/lib/carte/especes-pays.ts";
 import { adressePosition, arrondir, enTexte, estArrondie, formaterPosition, lirePosition } from "../../src/lib/autour/position.ts";
 import {
   chercherVilles,
@@ -144,5 +162,131 @@ describe("ce que demande l'adresse", () => {
       en: "/en/near-me?carte=south-america",
     });
     expect(adressesTraduites({ mode: "ville", texte: "Genève", villes: [] }, ["fr", "en"]).en).toBe("/en/near-me?ville=Gen%C3%A8ve");
+  });
+});
+
+describe("espèces proches (QUE-36)", () => {
+  const position = { latitude: 46.2, longitude: 6.15 };
+  const espece = (id: string, groupe: string, nom: string): EspecePays => ({
+    id,
+    adresse: nom.toLowerCase().replace(" ", "-"),
+    nom,
+    nomFr: "",
+    nomEn: "",
+    uicn: "LC",
+    groupe,
+    photo: "",
+    observations: 1,
+  });
+  const connues = [espece("A", "oiseaux", "Passer domesticus"), espece("B", "amphibiens", "Bufo bufo"), espece("C", "oiseaux", "Turdus merula")];
+  const reponse = (noms: [string, number][]) => ({ facets: [{ field: "SPECIES_KEY", counts: noms.map(([name, count]) => ({ name, count })) }] });
+
+  it("lit le rayon, le groupe et le nombre de lignes ; ignore les valeurs inconnues", () => {
+    expect(lireChoixAutour(new URLSearchParams("rayon=25&groupe=oiseaux&n=36"))).toEqual({ rayon: 25, groupe: "oiseaux", nombre: 36 });
+    expect(lireChoixAutour(new URLSearchParams("rayon=7&groupe=dragons&n=9999"))).toEqual({ rayon: undefined, groupe: "", nombre: MAX_LIGNES });
+  });
+
+  it("adresse avec les choix, sans les valeurs par défaut", () => {
+    expect(adresseChoixAutour(position, "fr", {})).toBe("/fr/autour-de-moi?lat=46.20&lon=6.15");
+    expect(adresseChoixAutour(position, "en", { rayon: 100, groupe: "oiseaux", nombre: 36 })).toBe(
+      "/en/near-me?lat=46.20&lon=6.15&rayon=100&groupe=oiseaux&n=36",
+    );
+  });
+
+  it("demande à GBIF les observations dans la nature, dans le rayon, par espèce du Catalogue of Life", () => {
+    const adresse = new URL(adresseRecherche(position, 25));
+    expect(adresse.searchParams.get("geoDistance")).toBe("46.2,6.15,25km");
+    expect(adresse.searchParams.get("checklistKey")).toBe(LISTE_COL_XR);
+    expect(adresse.searchParams.getAll("basisOfRecord")).not.toContain("PRESERVED_SPECIMEN");
+    expect(adresse.searchParams.getAll("basisOfRecord")).not.toContain("LIVING_SPECIMEN");
+    expect(adresse.searchParams.get("facet")).toBe("speciesKey");
+  });
+
+  it("garde les espèces connues du site, dans l'ordre de GBIF (les plus observées autour d'abord)", () => {
+    const especes = especesAutour(
+      reponse([
+        ["C", 90],
+        ["Z", 50],
+        ["A", 10],
+      ]),
+      connues,
+    );
+    expect(especes.map((e) => [e.id, e.autour])).toEqual([
+      ["C", 90],
+      ["A", 10],
+    ]);
+    expect(informationEspece(especes[0]!, "fr")).toBe("Oiseaux · 90 observations");
+    expect(informationEspece({ ...especes[1]!, autour: 1 }, "en")).toBe("Birds · 1 observation");
+  });
+
+  it("nombre d'espèces : exact, ou « plus de » quand GBIF a atteint sa limite", () => {
+    expect(nombreEspeces(reponse([["A", 1]]))).toEqual({ nombre: 1, auMoins: false });
+    expect(nombreEspeces(reponse(Array.from({ length: MAX_ESPECES_GBIF }, (_, i) => [String(i), 1] as [string, number])))).toEqual({
+      nombre: MAX_ESPECES_GBIF,
+      auMoins: true,
+    });
+  });
+
+  it("puces du rayon et des groupes présents", () => {
+    const rayons = pucesRayon(position, "fr", 25, "oiseaux");
+    expect(rayons.map((p) => [p.libelle, p.actif])).toEqual([
+      ["5 km", false],
+      ["25 km", true],
+      ["100 km", false],
+    ]);
+    expect(rayons[2]?.lien).toBe("/fr/autour-de-moi?lat=46.20&lon=6.15&rayon=100&groupe=oiseaux");
+    const groupes = pucesGroupesAutour(
+      especesAutour(
+        reponse([
+          ["B", 3],
+          ["A", 2],
+        ]),
+        connues,
+      ),
+      position,
+      "fr",
+      5,
+      "",
+    );
+    expect(groupes.map((p) => p.libelle)).toEqual(["Tous", "Oiseaux", "Amphibiens"]);
+  });
+
+  it("tuiles de densité qui couvrent le cercle (1 à 4, environ 10 hexagones sur le diamètre)", () => {
+    for (const rayon of RAYONS) {
+      const { tuiles, hexagones } = tuilesDuCercle(position, rayon);
+      expect(tuiles.length).toBeGreaterThanOrEqual(1);
+      expect(tuiles.length).toBeLessThanOrEqual(4);
+      expect(hexagones).toBeGreaterThanOrEqual(8);
+      const taille = 180 / 2 ** tuiles[0]!.z;
+      expect(taille).toBeGreaterThan((2 * rayon) / 111);
+    }
+    expect(tuilesDuCercle(position, 5).tuiles[0]?.z).toBe(10);
+    // Près de l'antiméridien, les tuiles passent de l'autre côté.
+    expect(tuilesDuCercle({ latitude: 0, longitude: 179.99 }, 100).tuiles.map((t) => t.x)).toContain(0);
+  });
+
+  it("hexagones dans le cercle seulement", () => {
+    const tuile = { z: 10, x: 1058, y: 249 };
+    const taille = 180 / 2 ** 10;
+    const objet = (longitude: number, latitude: number) => ({
+      x: ((longitude + 180) / taille - tuile.x) * 4096,
+      y: ((90 - latitude) / taille - tuile.y) * 4096,
+      proprietes: { total: 12 },
+    });
+    const couches = [{ nom: "occurrence", etendue: 4096, objets: [objet(6.15, 46.19), objet(6.0, 46.1)] }];
+    const points = pointsDuCercle(couches, tuile, position, 5);
+    expect(points).toHaveLength(1);
+    expect(points[0]?.total).toBe(12);
+  });
+
+  it("vue locale : un carré autour du cercle, le lieu au centre", () => {
+    const vue = vueLocale(position, 5, [{ longitude: 6.15, latitude: 46.2, total: 100 }]);
+    const [x, y, l, h] = vue.vue;
+    expect(l).toBeCloseTo(h, 6);
+    expect(x + l / 2).toBeCloseTo(vue.centre[0], 4);
+    expect(y + h / 2).toBeCloseTo(vue.centre[1], 4);
+    expect(vue.cercle).toMatch(/^M[\d. ]+(L[\d. ]+){71}Z$/);
+    expect(vue.points).toHaveLength(1);
+    expect(vue.points[0]!.r).toBeGreaterThan(0);
   });
 });

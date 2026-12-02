@@ -7,9 +7,12 @@
 import Bouton from "../components/Bouton.astro";
 import BoutonPosition from "../components/autour/BoutonPosition.astro";
 import CarteChoixLieu from "../components/autour/CarteChoixLieu.astro";
+import CarteLocale from "../components/autour/CarteLocale.astro";
 import CarteMonde from "../components/CarteMonde.astro";
 import Icone from "../components/Icone.astro";
+import LigneEspece from "../components/LigneEspece.astro";
 import MessageEtat from "../components/MessageEtat.astro";
+import PuceFiltre from "../components/PuceFiltre.astro";
 import { langues, type Langue } from "../i18n/langues";
 import { t } from "../i18n/textes";
 import Base from "../layouts/Base.astro";
@@ -32,6 +35,18 @@ const page = lien("autourDeMoi", langue);
 const carte = lienCarte(langue);
 const liensContinents = Object.fromEntries(CODES_CONTINENTS.map((code) => [code, lienCarte(langue, code)]));
 const nomContinent = contenu.mode === "carte" && contenu.continent ? t(langue).continents[contenu.continent] : "";
+// Espèces proches (QUE-36) : le titre de la liste dit combien GBIF en compte dans le rayon.
+const proches = contenu.mode === "lieu" && contenu.especes && contenu.especes !== "indisponible" ? contenu.especes : undefined;
+const format = new Intl.NumberFormat(langue === "fr" ? "fr-FR" : "en-US");
+const observees = proches?.observees ?? { nombre: 0, auMoins: false };
+const titreListe = observees.auMoins
+  ? remplir(textes.plusDe, { n: format.format(observees.nombre) })
+  : observees.nombre === 1
+    ? textes.especeProche
+    : remplir(textes.especesProches, { n: format.format(observees.nombre) });
+const titreCourt = observees.auMoins
+  ? remplir(textes.plusDeCourt, { n: format.format(observees.nombre) })
+  : remplir(textes.especesProchesCourt, { n: format.format(observees.nombre) });
 const titre =
   contenu.mode === "ville"
     ? contenu.villes.length > 0
@@ -190,11 +205,76 @@ const titre =
             </p>
             <h1 class="titre">{textes.titre}</h1>
           </div>
-          <a class="changer t-libelle-petit" href={page}>
-            {textes.changerLieu}
-          </a>
+          <div class="rayon">
+            {proches && (
+              <>
+                <span class="t-mono-surtitre rayon__libelle" id="libelle-rayon">
+                  {textes.rayon}
+                </span>
+                <ul class="puces" aria-labelledby="libelle-rayon">
+                  {proches.rayons.map((r) => (
+                    <li>
+                      <PuceFiltre href={r.lien} actif={r.actif}>
+                        {r.libelle}
+                      </PuceFiltre>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <a class="changer t-libelle-petit" href={page}>
+              {textes.changerLieu}
+            </a>
+          </div>
         </div>
-        <MessageEtat icone="feuille" titre={textes.bientotTitre} texte={textes.bientot} />
+        {proches ? (
+          <>
+            {proches.elargi && <p class="note t-texte-normal">{remplir(textes.elargi, { de: "5", a: String(proches.rayon) })}</p>}
+            <div class="corps">
+              <CarteLocale
+                carte={proches.carte}
+                frontieres={proches.frontieres}
+                libelle={remplir(textes.carteLocale, { r: String(proches.rayon), lieu: proches.nomCarte })}
+              />
+              <section class="proches" id="especes" aria-labelledby="titre-especes">
+                <h2 class="proches__titre" id="titre-especes">
+                  <span class="ordi-inline">{titreListe}</span>
+                  <span class="tel-inline">{titreCourt}</span>
+                </h2>
+                {proches.groupes.length > 2 && (
+                  <ul class="puces" aria-label={textes.groupes}>
+                    {proches.groupes.map((g) => (
+                      <li>
+                        <PuceFiltre href={g.lien} actif={g.actif}>
+                          {g.libelle}
+                        </PuceFiltre>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {proches.lignes.length > 0 ? (
+                  <ul class="lignes" aria-label={textes.especes}>
+                    {proches.lignes.map((l) => (
+                      <li>
+                        <LigneEspece ligne={l} langue={langue} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <MessageEtat icone="feuille" titre={textes.aucuneTitre} texte={remplir(textes.aucune, { r: String(proches.rayon) })} />
+                )}
+                {proches.plus && (
+                  <Bouton variante="secondaire" icone="fleche-droite" href={proches.plus.lien}>
+                    {proches.plus.nombre === 1 ? textes.afficherUne : remplir(textes.afficherPlus, { n: String(proches.plus.nombre) })}
+                  </Bouton>
+                )}
+                <p class="source t-mono-legende">{textes.source}</p>
+              </section>
+            </div>
+          </>
+        ) : (
+          <MessageEtat icone="feuille" titre={textes.indisponibleTitre} texte={textes.indisponible} />
+        )}
       </div>
     )
   }
@@ -339,7 +419,7 @@ const titre =
     margin-top: 0;
   }
 
-  /* Lieu choisi (maquette « Autour de moi » ; la carte et la liste arrivent avec QUE-36). */
+  /* Lieu choisi (maquette « Autour de moi ») : bandeau, titre, rayon, carte locale et liste (QUE-36). */
   .lieu {
     display: flex;
     flex-direction: column;
@@ -387,6 +467,66 @@ const titre =
     text-decoration: underline;
   }
 
+  /* Rayon, carte locale et liste (maquette « Autour de moi »). */
+  .rayon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+  }
+  .rayon__libelle {
+    display: none;
+    color: var(--color-text-secondary);
+  }
+  .puces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .note {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .corps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  .proches {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+  .proches__titre {
+    margin: 0;
+    font: 700 22px / 1.25 var(--font-titre);
+    letter-spacing: -0.01em;
+  }
+  .proches .puces {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .lignes {
+    align-self: stretch;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .source {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .ordi-inline {
+    display: none;
+  }
+
   @media (min-width: 900px) {
     .choix,
     .lieu {
@@ -396,6 +536,22 @@ const titre =
     .titre {
       font-size: 58px;
       line-height: 1.05;
+    }
+    .rayon__libelle,
+    .ordi-inline {
+      display: inline;
+    }
+    .tel-inline {
+      display: none;
+    }
+    .proches .puces {
+      flex-wrap: wrap;
+    }
+    .corps {
+      display: grid;
+      grid-template-columns: minmax(0, 600fr) minmax(0, 648fr);
+      align-items: start;
+      gap: var(--space-8);
     }
   }
 </style>
