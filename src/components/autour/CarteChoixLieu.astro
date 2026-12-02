@@ -1,0 +1,56 @@
+---
+// Carte d'un continent pour choisir le lieu d'« Autour de moi » (lot 8, QUE-35) : le point cliqué
+// ou touché, dans le plan de la projection, est converti en longitude et latitude (arrondies à
+// deux décimales). Au clavier (Entrée sur un pays) ou sans JavaScript, chaque pays mène à son
+// centre. Après un glissement, d3-zoom ne laisse pas passer le clic.
+import type { Langue } from "../../i18n/langues";
+import { t } from "../../i18n/textes";
+import type { CodeContinent } from "../../lib/carte/continents";
+import type { Courbe } from "../../lib/carte/courbes";
+import CarteContinent from "../CarteContinent.astro";
+
+interface Props {
+  langue: Langue;
+  code: CodeContinent;
+  /** Lien de chaque pays (code ISO en minuscules) vers son centre. */
+  liens: Record<string, string>;
+  courbes?: Courbe[] | undefined;
+}
+
+const { langue, code, liens, courbes } = Astro.props;
+const textes = t(langue).autour;
+---
+
+<CarteContinent
+  langue={langue}
+  code={code}
+  liens={liens}
+  courbes={courbes}
+  aide={textes.aideContinent}
+  libelleLien={textes.choisirPays}
+  class="choix-lieu"
+/>
+
+<script>
+  import { enTexte } from "../../lib/autour/position";
+  import { inverser } from "../../lib/carte/projection";
+
+  const svg = document.querySelector<SVGSVGElement>(".choix-lieu svg");
+  const contenu = svg?.querySelector<SVGGElement>(".carte__contenu");
+  svg?.addEventListener("click", (evenement) => {
+    if (evenement.detail === 0 || !contenu) return;
+    const matrice = contenu.getScreenCTM();
+    if (!matrice) return;
+    const point = new DOMPoint(evenement.clientX, evenement.clientY).matrixTransform(matrice.inverse());
+    const lieu = inverser(point.x, point.y);
+    if (!lieu) return;
+    evenement.preventDefault();
+    location.assign(`${location.pathname}?lat=${enTexte(lieu[1])}&lon=${enTexte(lieu[0])}`);
+  });
+</script>
+
+<style>
+  .choix-lieu :global(.carte__svg) {
+    cursor: crosshair;
+  }
+</style>

@@ -11,7 +11,8 @@
 // 7. pays et continents de chaque espèce, pour le filtre « Où » de la recherche (zones.ts) ;
 // 8. courbes de niveau de la carte, d'après les espèces par case d'un degré (tools/carte/courbes.ts) ;
 // 9. listes par pays et par continent (listes.ts) ;
-// 10. sources.json : éditions, DOI, licences et citations, pour la page des crédits.
+// 10. villes de plus de 15 000 habitants de GeoNames, pour « Autour de moi » (villes.ts) ;
+// 11. sources.json : éditions, DOI, licences et citations, pour la page des crédits.
 //
 // Le paquet est le dossier tools/donnees/data/paquet/ : à zipper tel quel (le workflow
 // GitHub le fait), puis à installer dans public/donnees/ avant de construire le site
@@ -27,6 +28,7 @@ import { CITATION_FAITS, construireFiches, FICHIER_COMPLEMENTS } from "./fiches.
 import { construire } from "./index-recherche.ts";
 import { construireListes } from "./listes.ts";
 import { CITATION_WIKIDATA, calculer } from "./score.ts";
+import { CITATION_GEONAMES, construireVilles } from "./villes.ts";
 import { construireZones } from "./zones.ts";
 import { construireCourbes } from "../carte/courbes.ts";
 
@@ -75,7 +77,11 @@ etape("9. Listes par pays et par continent");
 const listes = await construireListes(dossierCol, DONNEES, join(PAQUET, "listes"));
 console.log(listes);
 
-etape("10. Sources");
+etape("10. Villes (Autour de moi)");
+const villes = await construireVilles(join(PAQUET, "villes"), join(DONNEES, "geonames"));
+console.log(villes);
+
+etape("11. Sources");
 const sources = {
   construction: new Date().toISOString(),
   catalogue_of_life: {
@@ -90,7 +96,8 @@ const sources = {
   wcvp: { usage: "formes de vie des plantes (groupe « arbres »)", licence: "CC BY 3.0", citation: CITATION_WCVP },
   wikidata: { usage: "photos et articles Wikipédia (score « bien documentée »)", licence: "CC0", citation: CITATION_WIKIDATA },
   wikidata_faits: { usage: "encadré « Sais-tu ? » des fiches (longévité, taille, masse, envergure)", licence: "CC0", citation: CITATION_FAITS },
-  chiffres: { especes_observees: gbif.especes, index_fichiers: index.fichiers, zones, courbes, listes, groupes, documentation, fiches },
+  geonames: { usage: "villes d'« Autour de moi » (recherche d'une ville, nom du lieu)", licence: "CC BY 4.0", citation: CITATION_GEONAMES },
+  chiffres: { especes_observees: gbif.especes, index_fichiers: index.fichiers, zones, courbes, listes, groupes, documentation, fiches, villes },
 };
 writeFileSync(join(PAQUET, "sources.json"), JSON.stringify(sources, null, 2) + "\n");
 const mois = sources.construction.slice(0, 7);

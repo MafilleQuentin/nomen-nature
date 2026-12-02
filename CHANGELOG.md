@@ -5,6 +5,19 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+## [0.12.0] - 2026-12-02
+
+Lot 8 terminé : « Autour de moi ». La page demande la position, arrondie à environ 1 km et jamais enregistrée, ou laisse choisir un lieu sur la carte ou par le nom d'une ville. Elle montre ensuite les espèces observées autour, dans un rayon de 5, 25 ou 100 km, sur une carte locale dessinée sur notre propre fond et dans une liste des plus observées. Plus aucun journal des requêtes, ni cache pour les pages avec un lieu. Prochain lot : « Identifier une plante ».
+
+### Ajouté
+- « Autour de moi » : les espèces observées autour du lieu, d'après la maquette (ordinateur et téléphone). Une demande à GBIF compte les observations dans la nature (ni spécimens de musée, ni fossiles, ni êtres vivants captifs) dans un rayon de 5 km, élargi à 25 puis 100 km s'il n'y a rien (« Rien à 5 km : rayon élargi à 25 km »), ou dans le rayon choisi ; elle est croisée avec les listes du mois du pays (ou du monde) pour les noms, le groupe et le statut. Liste des plus observées autour (« Oiseaux · 14 289 observations »), puces des groupes présents, « Afficher 24 espèces de plus », titre « 38 espèces observées près de toi » (ou « Plus de 1 000 »). Carte locale sur notre propre fond : courbes décoratives, frontières et côtes, cercle en pointillés ambre, lieu et hexagones où l'on a observé (tuiles de densité de GBIF). Rien n'est gardé en cache ; si GBIF ne répond pas, la page le dit (QUE-36).
+- Page « Autour de moi » (`/fr/autour-de-moi`, `/en/near-me`), d'après les maquettes « demande de position » et « Position non partagée » : explication, bouton « Partager ma position » (la position, arrondie à environ 1 km, part dans l'adresse : `?lat=46.20&lon=6.14`), et en cas de refus ou d'échec, « Choisir sur la carte » et la recherche d'une ville. Choix sur la carte : la carte du monde, puis celle d'un continent, où un clic donne le point (au clavier ou sans JavaScript, chaque pays mène à son centre). Le lieu choisi s'affiche avec ses coordonnées et la ville la plus proche (« 46.20°N · 6.15°E — Genève ») ; les espèces proches arrivent avec QUE-36. Bouton « Autour de moi » de l'accueil (QUE-35).
+- Import : les 31 807 villes de plus de 15 000 habitants de GeoNames (CC BY 4.0), avec leurs noms français et anglais et ceux de cinq autres langues pour la recherche (« Genf » trouve Genève), en 689 petits fichiers (`villes/recherche/…`, `villes/cases/…`) ; rien n'est envoyé à un service tiers (QUE-35).
+
+### Modifié
+- Accueil : la photo de la première espèce menacée est chargée en priorité, et Lighthouse accepte jusqu'à 3 s pour l'afficher sur cette page (téléphone en 4G lente) ; le fond de courbes de niveau de la maquette s'affiche enfin (il était écrasé par le style de base) (QUE-35).
+- Vie privée : plus aucun journal des requêtes chez Cloudflare (leur adresse peut contenir le lieu d'« Autour de moi ») ; les pages avec un lieu ou une ville ne sont gardées dans aucun cache, ne sont pas indexées et n'envoient pas leur adresse (« no-referrer ») (QUE-35).
+
 ## [0.11.0] - 2026-11-30
 
 Lot 7 terminé : les listes et l'accueil. Chaque pays a sa page, avec ses chiffres, une carte de situation et ses espèces, les menacées d'abord ; chaque groupe a sa liste, près de chez toi, sur ton continent ou dans le monde, et la page des espèces menacées les réunit toutes. La nouvelle page d'accueil propose la recherche, la carte du monde, les espèces menacées près de chez toi et les groupes. L'import mensuel lit désormais toute édition du Catalogue of Life, et le relais des photos ne sert plus de photo trop lourde. Prochain lot : « Autour de moi ».
@@ -203,7 +216,8 @@ Fin du cadrage : le projet est défini, aucune ligne de code encore.
 - Coffre Obsidian dans `docs/`.
 - Licence MIT.
 
-[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.11.0...HEAD
+[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.8.0...v0.9.0

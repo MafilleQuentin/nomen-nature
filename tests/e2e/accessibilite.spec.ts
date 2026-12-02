@@ -20,6 +20,10 @@ const pages = [
   { nom: "liste d'un groupe (fr)", chemin: "/fr/groupe/oiseaux?lieu=CH" },
   { nom: "liste d'un groupe (en)", chemin: "/en/group/birds?lieu=monde" },
   { nom: "espèces menacées (fr)", chemin: "/fr/especes-menacees?lieu=EUROPE" },
+  { nom: "autour de moi (fr)", chemin: "/fr/autour-de-moi" },
+  { nom: "autour de moi, villes (en)", chemin: "/en/near-me?ville=genf" },
+  { nom: "autour de moi, carte (fr)", chemin: "/fr/autour-de-moi?carte=europe" },
+  { nom: "autour de moi, lieu (fr)", chemin: "/fr/autour-de-moi?lat=46.20&lon=6.15" },
 ];
 
 async function auditer(page: Page) {

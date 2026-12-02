@@ -11,6 +11,8 @@
 | **Occurrence / observation** | Une trace qu'une espèce a été vue à un endroit et à une date (photo, spécimen de musée, relevé). C'est ce qui permet de dessiner la carte de répartition. |
 | **Carte de répartition** | Carte des endroits où une espèce a été observée. |
 | **Carte de situation** | Petite carte qui montre où se trouve un pays, entouré de ses voisins (page d'un pays). |
+| **GeoNames** | Base géographique libre (CC BY 4.0) des lieux du monde, avec leurs noms dans de nombreuses langues. « Autour de moi » y prend les villes de plus de 15 000 habitants. |
+| **Géolocalisation** | Position de l'appareil, donnée par le navigateur seulement si la personne l'accepte. « Autour de moi » l'arrondit à environ 1 km et ne l'enregistre jamais. |
 | **GBIF** | *Global Biodiversity Information Facility* : réseau international qui rassemble les observations d'espèces du monde entier. Notre source principale. |
 | **UICN / Liste rouge** | Union internationale pour la conservation de la nature. Sa Liste rouge classe les espèces selon leur risque de disparition. |
 | **Statuts UICN** | LC : préoccupation mineure · NT : quasi menacée · VU : vulnérable · EN : en danger · CR : en danger critique · EW : éteinte à l'état sauvage · EX : éteinte · DD : données insuffisantes. VU, EN et CR sont les espèces dites « menacées ». |

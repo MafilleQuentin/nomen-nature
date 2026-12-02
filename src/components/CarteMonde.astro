@@ -5,7 +5,7 @@
 import monde from "../data/carte/monde.json";
 import type { Langue } from "../i18n/langues";
 import { t } from "../i18n/textes";
-import { CODES_CONTINENTS, CONTINENTS } from "../lib/carte/continents";
+import { CODES_CONTINENTS, CONTINENTS, type CodeContinent } from "../lib/carte/continents";
 import { lienContinent } from "../lib/liens";
 import type { Courbe } from "../lib/carte/courbes";
 import CarteInteractive from "./CarteInteractive.astro";
@@ -15,20 +15,24 @@ interface Props {
   langue: Langue;
   /** Courbes de niveau du monde (QUE-31), si le paquet de données en a. */
   courbes?: Courbe[] | undefined;
+  /** Lien de chaque continent, à la place de sa page (choix d'un lieu d'« Autour de moi », lot 8). */
+  liens?: Partial<Record<CodeContinent, string>>;
+  /** Phrase d'aide sous la carte, à la place de celle de l'accueil. */
+  aide?: string;
 }
 
-const { langue, courbes } = Astro.props;
+const { langue, courbes, liens = {}, aide } = Astro.props;
 const textes = t(langue);
 const vue: [number, number, number, number] = [0, 0, monde.largeur, monde.hauteur];
 const continents = CODES_CONTINENTS.map((code) => ({
   code,
   nom: textes.continents[code],
-  lien: lienContinent(CONTINENTS[code].adresse, langue),
+  lien: liens[code] ?? lienContinent(CONTINENTS[code].adresse, langue),
   ...monde.continents[code],
 }));
 ---
 
-<CarteInteractive langue={langue} vue={vue} libelle={textes.carte.carteMonde} aide={textes.carte.aideMonde}>
+<CarteInteractive langue={langue} vue={vue} libelle={textes.carte.carteMonde} aide={aide ?? textes.carte.aideMonde}>
   <path class="autres" id="terres-autres" d={monde.autres} transform="scale(0.1)" />
   {
     continents.map((c) => (

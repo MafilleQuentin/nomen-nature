@@ -24,7 +24,7 @@ interface Props {
   role?: "img" | "group";
   /** Les étiquettes (text[data-taille]) sont choisies par le script selon la place (carte d'un continent). */
   etiquettesLibres?: boolean;
-  class?: string;
+  class?: string | undefined;
 }
 
 const { langue, vue, libelle, aide, role = "group", etiquettesLibres = false, class: classe } = Astro.props;

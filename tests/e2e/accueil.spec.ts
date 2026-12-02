@@ -23,8 +23,10 @@ test.describe("sans JavaScript", () => {
     const groupes = page.getByRole("region", { name: "Explorer par groupe" }).getByRole("link");
     await expect(groupes).toHaveCount(13);
     await expect(groupes.first()).toHaveAttribute("href", "/fr/groupe/mammiferes");
-    // Un seul bouton ambre, et pas encore « Autour de moi » ni « Identifier une plante » (lots 8 et 9).
-    await expect(page.getByRole("link", { name: "Autour de moi" })).toHaveCount(0);
+    // Un seul bouton ambre : « Autour de moi » (lot 8) ; « Identifier une plante » arrivera avec le lot 9.
+    await expect(page.locator(".bouton--principal")).toHaveCount(1);
+    await expect(page.locator(".bouton--principal")).toHaveAttribute("href", "/fr/autour-de-moi");
+    await expect(page.getByRole("link", { name: "Identifier une plante" })).toHaveCount(0);
   });
 
   test("« changer » : choisir un pays sans cookie ni JavaScript", async ({ page }) => {

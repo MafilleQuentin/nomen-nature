@@ -10,7 +10,7 @@ import type { Langue } from "../i18n/langues";
 import { t } from "../i18n/textes";
 import { nomAffiche, remplir } from "../lib/especes/affichage";
 import type { CarteEspece } from "../lib/especes/fiche";
-import { texteBrut, type Photo } from "../lib/especes/photos";
+import { TAILLES_PHOTO_CARTE, texteBrut, type Photo } from "../lib/especes/photos";
 import { lienEspece } from "../lib/liens";
 import BadgeStatut from "./BadgeStatut.astro";
 
@@ -18,9 +18,14 @@ interface Props {
   espece: CarteEspece;
   langue: Langue;
   photo?: Photo | undefined;
+  /**
+   * Photo chargée tout de suite et en priorité, sans attendre le script : pour la première carte
+   * visible en arrivant sur la page, la plus grande image de l'écran (accueil, lot 8).
+   */
+  prioritaire?: boolean;
 }
 
-const { espece, langue, photo } = Astro.props;
+const { espece, langue, photo, prioritaire = false } = Astro.props;
 const nom = nomAffiche(espece, langue);
 const groupes = t(langue).groupes as Record<string, string>;
 const groupe = groupes[espece.groupe] ?? "";
@@ -32,21 +37,32 @@ const meta = [groupe, credit].filter(Boolean).join(" · ");
 <a class="carte" href={lienEspece(espece.adresse, langue)}>
   <div class="photo">
     {
-      photo ? (
+      photo && prioritaire ? (
+        <img
+          class="image"
+          src={photo.src}
+          srcset={photo.srcsetCarte}
+          sizes={TAILLES_PHOTO_CARTE}
+          alt=""
+          width={photo.largeur}
+          height={photo.hauteur}
+          fetchpriority="high"
+        />
+      ) : photo ? (
         <>
           <img
             class="image"
             src={courbes}
             data-src={photo.src}
             data-srcset={photo.srcsetCarte}
-            sizes="(min-width: 900px) 302px, 80vw"
+            sizes={TAILLES_PHOTO_CARTE}
             alt=""
             width={photo.largeur}
             height={photo.hauteur}
             decoding="async"
           />
           <noscript>
-            <img class="image" src={photo.src} srcset={photo.srcsetCarte} sizes="(min-width: 900px) 302px, 80vw" alt="" loading="lazy" />
+            <img class="image" src={photo.src} srcset={photo.srcsetCarte} sizes={TAILLES_PHOTO_CARTE} alt="" loading="lazy" />
           </noscript>
         </>
       ) : (

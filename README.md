@@ -20,6 +20,8 @@ Le deuxième lot, le **socle du site**, est terminé (v0.6.0) : gabarit bilingue
 
 Le septième lot, les **listes et l'accueil**, est terminé (v0.11.0) : l'accueil propose la recherche, la carte du monde, les espèces menacées près de chez toi et les groupes ; chaque pays a sa page (`/fr/pays/suisse`), avec ses chiffres, une carte de situation et ses espèces, les menacées d'abord ; chaque groupe a sa liste (`/fr/groupe/oiseaux`), près de chez toi, sur ton continent ou dans le monde, et la page des espèces menacées les réunit toutes (`/fr/especes-menacees`).
 
+Le huitième lot, **Autour de moi**, est terminé (v0.12.0) : la page `/fr/autour-de-moi` demande la position (arrondie à environ 1 km, jamais enregistrée) ou laisse choisir un lieu sur la carte ou par le nom d'une ville, puis montre les espèces observées autour (5, 25 ou 100 km), sur une carte locale et dans une liste.
+
 Le sixième lot, la **carte**, est terminé (v0.10.0) : la carte du monde est sur l'accueil, et chaque continent a sa page avec ses pays (`/fr/continent/europe`), zoomable à la souris, aux doigts et au clavier, et un panneau d'espèces (toutes, menacées, par groupe) pour le continent ou le pays choisi. Les courbes de niveau montrent où l'on a observé le plus d'espèces (GBIF).
 
 Le cinquième lot, la **recherche**, est terminé (v0.9.0) : la barre de recherche propose les espèces pendant la frappe, en français, anglais et latin, même avec des fautes (« boulot » → bouleaux), et mène à une page de résultats (`/fr/recherche?q=boulot`) avec « Tu voulais dire… » et des filtres par groupe, par statut et par lieu (Monde, ton pays, ton continent), qui marche sans JavaScript.
@@ -32,7 +34,7 @@ Le quatrième lot, la **fiche espèce**, est terminé (v0.8.0) : chaque espèce 
 | 2. Parcours utilisateurs (FigJam) | ✅ Terminé |
 | 3. Maquettes Figma (mobile et ordinateur) | ✅ Terminé |
 | 4. Choix de la stack technique | ✅ Terminé |
-| 5. Développement de la V1, lot par lot | ⏳ En cours (lots 1 à 7 sur 10 terminés) |
+| 5. Développement de la V1, lot par lot | ⏳ En cours (lots 1 à 8 sur 10 terminés) |
 
 Détail : [feuille de route](docs/Feuille%20de%20route.md).
 
