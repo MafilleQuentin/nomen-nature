@@ -7,12 +7,14 @@
 // - ?ville=gen : les villes dont un nom commence par ce texte (liste GeoNames du paquet de données) ;
 // - ?carte : la carte du monde pour choisir un continent, ?carte=europe : sa carte, où un clic
 //   donne le point (sans JavaScript, chaque pays mène à son centre) ;
-// - ?lat=46.20&lon=6.14 : le lieu choisi (les espèces proches arrivent avec QUE-36).
+// - ?lat=46.20&lon=6.14 : le lieu choisi et les espèces observées autour (QUE-36 : ?rayon=25&groupe=oiseaux&n=36).
 import type { Langue } from "../../i18n/langues.ts";
 import { CONTINENTS, continentDeLAdresse, type CodeContinent } from "../carte/continents.ts";
 import { carteDuContinent } from "../carte/donnees.ts";
 import { centreDuPays } from "../carte/pays.ts";
 import { lien } from "../liens.ts";
+import type { Puce, LigneResultat } from "../recherche/resultats.ts";
+import type { Rayon, VueLocale } from "./especes.ts";
 import { adressePosition, estArrondie, formaterPosition, lirePosition, parametresPosition, type Position } from "./position.ts";
 
 /** Ville proposée par la recherche : son nom, sa région et son pays, et l'adresse de sa page. */
@@ -26,7 +28,27 @@ export type ContenuAutour =
   | { mode: "demande" }
   | { mode: "ville"; texte: string; villes: VilleTrouvee[] }
   | { mode: "carte"; continent?: CodeContinent; liens: Record<string, string> }
-  | { mode: "lieu"; position: Position; coordonnees: string; nomLieu?: string };
+  | { mode: "lieu"; position: Position; coordonnees: string; nomLieu?: string; especes?: EspecesProches | "indisponible" };
+
+/** Espèces proches d'un lieu (QUE-36), prêtes à afficher. */
+export interface EspecesProches {
+  rayon: Rayon;
+  /** Rien dans le rayon demandé : rayon élargi (de 5 à 25 ou 100 km), sans rayon dans l'adresse. */
+  elargi: boolean;
+  /** Espèces observées dans le rayon, selon GBIF (« plus de 1 000 » au-delà). */
+  observees: { nombre: number; auMoins: boolean };
+  lignes: LigneResultat[];
+  /** Espèces de la liste (connues du site, groupe choisi). */
+  total: number;
+  plus?: { lien: string; nombre: number } | undefined;
+  rayons: Puce[];
+  groupes: Puce[];
+  carte: VueLocale;
+  /** Frontières et côtes dans le cadre de la carte (chemins au dixième d'unité). */
+  frontieres: { chemin: string; membre: boolean }[];
+  /** Lieu nommé dans le titre de la carte (« Genève » ou « 46.20°N · 6.14°E »). */
+  nomCarte: string;
+}
 
 /** Ce que demande l'adresse : un contenu (villes et nom du lieu encore vides), une redirection (position à arrondir) ou une page inconnue. */
 export type DemandeAutour = ContenuAutour | { redirection: string } | "inconnu";

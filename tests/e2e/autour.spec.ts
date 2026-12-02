@@ -98,3 +98,39 @@ test.describe("avec JavaScript", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Autour de toi");
   });
 });
+
+// Espèces proches (QUE-36) : elles viennent de GBIF (réseau) et des listes d'exemple (5 espèces
+// par groupe en Suisse) ; si GBIF ne répond pas, la page le dit.
+test.describe("espèces proches, sans JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("rayon, carte locale et liste, ou message si GBIF ne répond pas", async ({ page }) => {
+    await page.goto("/fr/autour-de-moi?lat=46.20&lon=6.15");
+    const indisponible = page.getByRole("heading", { name: "Observations indisponibles" });
+    const titre = page.getByRole("heading", { level: 2, name: /espèces? (observées? )?près de toi/ });
+    await expect(indisponible.or(titre)).toBeVisible({ timeout: 15000 });
+    if (await indisponible.isVisible()) return;
+    await expect(page.getByRole("img", { name: /^Carte des observations à moins de (5|25|100) km de Genève$/ })).toBeVisible();
+    const rayons = page.getByRole("list", { name: "Rayon" }).getByRole("link");
+    await expect(rayons).toHaveText(["5 km", "25 km", "100 km"]);
+    await expect(rayons.nth(1)).toHaveAttribute("href", "/fr/autour-de-moi?lat=46.20&lon=6.15&rayon=25");
+    await expect(page.getByText("Observations : GBIF · les espèces les plus observées autour apparaissent en premier")).toBeVisible();
+    const especes = page.getByRole("list", { name: "Espèces" }).getByRole("link");
+    if ((await especes.count()) > 0) {
+      await expect(especes.first()).toContainText(/\d observations?/);
+      await expect(especes.first()).toHaveAttribute("href", /^\/fr\/espece\//);
+    } else {
+      await expect(page.getByRole("heading", { name: "Aucune observation" })).toBeVisible();
+    }
+  });
+
+  test("un rayon choisi dans l'adresse n'est pas élargi", async ({ page }) => {
+    await page.goto("/en/near-me?lat=46.20&lon=6.15&rayon=100");
+    const indisponible = page.getByRole("heading", { name: "Observations unavailable" });
+    const rayon = page.getByRole("list", { name: "Radius" }).getByRole("link", { name: "100 km" });
+    await expect(indisponible.or(rayon)).toBeVisible({ timeout: 15000 });
+    if (await indisponible.isVisible()) return;
+    await expect(rayon).toHaveAttribute("aria-current", "true");
+    await expect(page.getByText(/radius widened/)).toHaveCount(0);
+  });
+});

@@ -1,0 +1,67 @@
+---
+// Carte locale d'« Autour de moi » (lot 8, QUE-36 ; Figma « Autour de moi », carte de 600 px) :
+// notre propre fond, sans service de cartes tiers (décision du 30.11.2026) : courbes de niveau
+// décoratives, frontières et côtes Natural Earth (1:50 m, approximatives à 5 km), cercle du rayon
+// en pointillés ambre, lieu en ambre et hexagones où l'on a observé des espèces (GBIF), plus gros
+// quand ils comptent plus d'observations. Tout est dans la projection Equal Earth du site.
+import type { VueLocale } from "../../lib/autour/especes";
+
+interface Props {
+  carte: VueLocale;
+  frontieres: { chemin: string; membre: boolean }[];
+  libelle: string;
+}
+
+const { carte, frontieres, libelle } = Astro.props;
+const [, , cote] = carte.vue;
+const unite = cote / 600;
+---
+
+<div class="carte-locale">
+  <svg viewBox={carte.vue.join(" ")} role="img" aria-label={libelle}>
+    {frontieres.map((f) => <path class="terre" d={f.chemin} transform="scale(0.1)" />)}
+    {carte.points.map((p) => <circle class="point" cx={p.x} cy={p.y} r={p.r} />)}
+    <path class="cercle" d={carte.cercle} />
+    <circle class="lieu" cx={carte.centre[0]} cy={carte.centre[1]} r={9 * unite} />
+  </svg>
+</div>
+
+<style>
+  .carte-locale {
+    overflow: hidden;
+    aspect-ratio: 1;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-xl);
+    background: url("../../assets/motifs/courbes-carte.svg") center / cover no-repeat, var(--color-bg-sunken);
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* Terres toutes pareilles (frontières à 1:50 m, trop grossières à 5 km pour bien séparer deux pays). */
+  .terre {
+    fill: var(--color-continent-europe);
+    fill-opacity: 0.35;
+    fill-rule: evenodd;
+    stroke: var(--color-map-coast);
+    stroke-opacity: 0.5;
+    stroke-width: 1;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  .point {
+    fill: var(--color-text-highlight);
+    fill-opacity: 0.85;
+  }
+  .cercle {
+    fill: none;
+    stroke: var(--color-border-accent);
+    stroke-width: 2;
+    stroke-dasharray: 6 5;
+    vector-effect: non-scaling-stroke;
+  }
+  .lieu {
+    fill: var(--color-bg-accent);
+  }
+</style>
