@@ -175,10 +175,22 @@ const prechargement = premiere ? { src: premiere.src, srcset: premiere.srcsetCar
   .entete :global(.barre.ordi-flex) {
     display: none;
   }
+  /* Téléphone : les deux boutons l'un sous l'autre, en pleine largeur. Côte à côte, le second
+     passait à la ligne quand la police arrivait (plus large que celle de secours) et toute la page
+     sautait (décalage de 0,13 dans Lighthouse). */
   .boutons {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: var(--space-3);
+  }
+  .boutons :global(.bouton) {
+    justify-content: center;
+  }
+  @media (min-width: 600px) {
+    .boutons {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
   }
 
   /* La carte dans son cadre (maquette) ; sur téléphone, l'aide sous la carte suffit. */

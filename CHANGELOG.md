@@ -15,6 +15,7 @@ Lot 9 terminé : « Identifier une plante ». On prend ou on choisit jusqu'à 5 
 - Page « Identifier une plante » (`/fr/identifier`, `/en/identify`), d'après la maquette « choisir une photo » (ordinateur et téléphone) : zone « Prends une photo ou dépose-la ici », « Prendre une photo » (appareil photo du téléphone), « Choisir une image » (ou glisser-déposer), conseils « Pour un bon résultat » et mention de confidentialité. Avec JavaScript, jusqu'à 5 photos réduites dans le navigateur (1 280 px sur le petit côté, JPEG de qualité 90) puis envoyées tout de suite ; sans JavaScript, un formulaire classique avec la partie de la plante. L'identification par Pl@ntNet arrive avec QUE-39 : un envoi affiche pour l'instant « Bientôt disponible ». Bouton « Identifier une plante » de l'accueil (QUE-38).
 
 ### Corrigé
+- Accueil sur téléphone : la page sautait quand la police arrivait (le bouton « Identifier une plante » passait sous « Autour de moi », décalage de 0,13 dans Lighthouse) ; les deux boutons sont désormais l'un sous l'autre. Les suggestions de recherche ne chargent leur script que pour la barre affichée (`client:visible`).
 - Recherche (page et suggestions), listes, accueil et « Autour de moi » : erreur 500 intermittente sur le site de test, quand une requête reprenait la lecture d'un fichier commencée par une autre requête déjà terminée (interdit par Cloudflare ; Sentry NOMEN-NATURE-2 et 3, depuis le 24.11.2026). Seules les lectures terminées sont désormais gardées en mémoire.
 
 ## [0.12.0] - 2026-12-02
