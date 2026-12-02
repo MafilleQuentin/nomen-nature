@@ -1,0 +1,566 @@
+---
+// « Identifier une plante » (lot 9, QUE-38 ; Figma « Identifier une plante — choisir une photo »,
+// ordinateur 94:325 et téléphone 94:394) : surtitre, titre, choix de la photo, conseils « Pour un
+// bon résultat » et mention de confidentialité. Après un envoi (QUE-39), l'issue de
+// l'identification : propositions de Pl@ntNet, ou un état d'erreur (maquettes « limite Pl@ntNet
+// atteinte » et « plante non reconnue »). Résultats (QUE-40 ; Figma « Identifier une plante —
+// résultats », ordinateur 84:581 et téléphone 84:696) : « Ta photo », la partie photographiée (pour
+// identifier à nouveau), « Changer de photo » et « Ajouter une photo », puis « C'est probablement… »
+// avec les 3 propositions, leur jauge de confiance et le lien vers la fiche, le conseil si le
+// résultat est incertain et la mention de Pl@ntNet. Les photos font l'aller-retour dans la page
+// (base64) : rien n'est gardé sur le serveur.
+import ChoixPhoto from "../components/identifier/ChoixPhoto.astro";
+import MessageEtat from "../components/MessageEtat.astro";
+import type { Langue } from "../i18n/langues";
+import { t } from "../i18n/textes";
+import Base from "../layouts/Base.astro";
+import Bouton from "../components/Bouton.astro";
+import BadgeStatut from "../components/BadgeStatut.astro";
+import courbes from "../assets/motifs/courbes-carte.svg?url";
+import { remplir } from "../lib/especes/affichage";
+import { enBase64, MAX_RENVOI, SEUIL_INCERTAIN } from "../lib/identifier/plantnet";
+import { MAX_PHOTOS, PARTIES } from "../lib/identifier/photos";
+import type { ResultatIdentification } from "../lib/identifier/serveur";
+import { lien, lienEspece } from "../lib/liens";
+import { lienGroupe } from "../lib/liens";
+import { adresseGroupe } from "../lib/listes/liste";
+
+interface Props {
+  langue: Langue;
+  /** Issue de l'envoi du formulaire (POST), s'il y en a eu un. */
+  resultat?: ResultatIdentification | undefined;
+}
+
+const { langue, resultat } = Astro.props;
+const textes = t(langue).identifier;
+const format = new Intl.NumberFormat(langue === "fr" ? "fr-FR" : "en-US", { maximumFractionDigits: 0 });
+// Message d'un état d'erreur (au-dessus du formulaire, sauf la limite : plus de formulaire).
+const message =
+  resultat?.etat === "bientot"
+    ? { titre: textes.bientotTitre, texte: textes.bientot }
+    : resultat?.etat === "invalide"
+      ? { titre: textes.invalideTitre, texte: textes[`invalide_${resultat.erreur}`] }
+      : resultat?.etat === "non-reconnue"
+        ? { titre: textes.nonReconnueTitre, texte: textes.nonReconnue }
+        : resultat?.etat === "indisponible"
+          ? { titre: textes.indisponibleTitre, texte: textes.indisponible }
+          : undefined;
+
+// Résultats : les photos renvoyées dans la page (si aucune n'est trop lourde), la partie choisie
+// (la même pour toutes, sinon aucune puce active) et la première proposition.
+const photos = resultat?.etat === "resultats" ? resultat.photos : [];
+const renvoyables = photos.every((ph) => ph.octets.length <= MAX_RENVOI) ? photos : [];
+const gardees = renvoyables.map((ph) => ({ base64: enBase64(ph.octets), nom: ph.nom, partie: ph.partie, type: ph.type }));
+const partieChoisie = photos.length > 0 && photos.every((ph) => ph.partie === photos[0]?.partie) ? photos[0]?.partie : undefined;
+const propositions = resultat?.etat === "resultats" ? resultat.propositions : [];
+const premiere = propositions[0];
+const groupes = t(langue).groupes as Record<string, string>;
+const pourcent = (score: number) => format.format(score * 100);
+---
+
+<Base titre={textes.titrePage} description={textes.description} langue={langue} page="identifier" indexer={!resultat}>
+  <div class="identifier">
+    <div class="tete">
+      <p class="t-mono-surtitre surtitre ordi-block">{textes.surtitre}</p>
+      <h1 class="titre">{textes.titre}</h1>
+      {
+        resultat?.etat !== "resultats" && (
+          <p class="intro t-texte-grand">
+            <span class="ordi-inline">{textes.intro}</span>
+            <span class="tel-inline">{textes.introCourte}</span>
+          </p>
+        )
+      }
+    </div>
+    {message && <MessageEtat icone="appareil-photo" titre={message.titre} texte={message.texte} />}
+    {
+      resultat?.etat === "resultats" && (
+        <div class="resultats">
+          <div class="photo">
+            <figure class="photo__cadre">
+              <figcaption class="photo__titre t-mono-surtitre">{gardees.length > 1 ? textes.tesPhotos : textes.taPhoto}</figcaption>
+              <img src={gardees[0] ? `data:${gardees[0].type};base64,${gardees[0].base64}` : courbes} alt="" />
+            </figure>
+            {gardees.length > 1 && (
+              <ul class="vignettes">
+                {gardees.slice(1).map((g, i) => (
+                  <li>
+                    <img src={`data:${g.type};base64,${g.base64}`} alt={remplir(textes.photoEnvoyee, { n: String(i + 2) })} />
+                  </li>
+                ))}
+              </ul>
+            )}
+            {gardees.length > 0 && (
+              <form class="parties" method="post" action={lien("identifier", langue)} enctype="multipart/form-data">
+                <p class="parties__question t-libelle-normal" id="question-partie">
+                  {textes.partie}
+                </p>
+                {gardees.map((g) => (
+                  <>
+                    <input type="hidden" name="photo_gardee" value={g.base64} />
+                    <input type="hidden" name="photo_gardee_nom" value={g.nom} />
+                  </>
+                ))}
+                <div class="puces" role="group" aria-labelledby="question-partie">
+                  {PARTIES.map((partie) => (
+                    <button
+                      class:list={["puce", "t-libelle-petit", { "puce--active": partie === partieChoisie }]}
+                      type="submit"
+                      name="partie"
+                      value={partie}
+                      aria-pressed={partie === partieChoisie ? "true" : "false"}
+                    >
+                      {textes[`partie_${partie}`]}
+                    </button>
+                  ))}
+                </div>
+              </form>
+            )}
+          </div>
+
+          <section class="propositions" aria-labelledby="titre-resultats">
+            <h2 class="propositions__titre" id="titre-resultats">
+              {textes.probablement}
+            </h2>
+            <ol class="liste">
+              {propositions.map((p, i) => {
+                const nom = p.fiche?.nom || p.nomCourant || p.nomLatin;
+                const meta = [p.fiche ? (groupes[p.fiche.groupe] ?? "") : "", p.fiche?.famille || p.famille].filter(Boolean).join(" · ");
+                const contenu = (
+                  <>
+                    <span class="vignette" aria-hidden="true">
+                      <img src={courbes} alt="" width="302" height="187" />
+                    </span>
+                    <span class="texte">
+                      <span class="t-titre-carte nom">{nom}</span>
+                      {nom !== p.nomLatin && (
+                        <span class="t-texte-latin latin" lang="la">
+                          {p.nomLatin}
+                        </span>
+                      )}
+                      {meta && <span class="t-mono-legende meta">{meta}</span>}
+                      {p.fiche ? <BadgeStatut uicn={p.fiche.uicn} langue={langue} /> : <span class="t-texte-petit sans-fiche">{textes.sansFiche}</span>}
+                    </span>
+                  </>
+                );
+                return (
+                  <li class="proposition">
+                    {p.fiche ? (
+                      <a class="ligne" href={lienEspece(p.fiche.adresse, langue)}>
+                        {contenu}
+                      </a>
+                    ) : (
+                      <div class="ligne">{contenu}</div>
+                    )}
+                    <div class:list={["jauge", { "jauge--premiere": i === 0 }]}>
+                      <span class="jauge__fond" aria-hidden="true">
+                        <span class="jauge__valeur" style={`width: ${Math.max(1, Math.round(p.score * 100))}%`} />
+                      </span>
+                      <span class="jauge__texte t-mono-legende" aria-hidden="true">
+                        {pourcent(p.score)} %
+                      </span>
+                      <span class="visuellement-cache">{remplir(textes.confiance, { n: pourcent(p.score) })}</span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            {premiere?.fiche && (
+              <Bouton icone="fleche-droite" href={lienEspece(premiere.fiche.adresse, langue)} class="voir-fiche">
+                <span class="ordi-inline">{remplir(textes.voirFiche, { nom: premiere.fiche.nom })}</span>
+                <span class="tel-inline">{textes.voirLaFiche}</span>
+              </Bouton>
+            )}
+            {premiere && premiere.score < SEUIL_INCERTAIN && <p class="incertain t-texte-petit">{textes.incertain}</p>}
+            <p class="mention t-mono-legende">{textes.mention}</p>
+          </section>
+          <div class="photo__actions">
+            <Bouton variante="secondaire" icone="appareil-photo" href={lien("identifier", langue)}>
+              {textes.changer}
+            </Bouton>
+            {gardees.length > 0 && gardees.length < MAX_PHOTOS && <ChoixPhoto langue={langue} variante="ajout" gardees={gardees} />}
+          </div>
+        </div>
+      )
+    }
+    {
+      resultat?.etat === "resultats" ? null : resultat?.etat === "limite" ? (
+        <MessageEtat
+          icone="appareil-photo"
+          titre={textes.revienDemainTitre}
+          texte={resultat.raison === "visiteur" ? textes.limiteVisiteur : textes.limiteQuota}
+        >
+          <Bouton href={lienGroupe(adresseGroupe("fleurs", langue), langue)}>{textes.explorerPlantes}</Bouton>
+        </MessageEtat>
+      ) : (
+    <div class="corps">
+      <ChoixPhoto langue={langue} />
+      <aside class="conseils" aria-labelledby="titre-conseils">
+        <h2 class="conseils__titre" id="titre-conseils">{textes.conseilsTitre}</h2>
+        <ul class="t-texte-normal">
+          {[textes.conseil1, textes.conseil2, textes.conseil3, textes.conseil4].map((conseil) => <li>{conseil}</li>)}
+        </ul>
+        <p class="vieprivee t-texte-petit">{textes.vieprivee}</p>
+      </aside>
+    </div>
+      )
+    }
+    <div class="hors-ligne" data-hors-ligne hidden>
+      <div class="hors-ligne__boite" role="alertdialog" aria-modal="true" aria-label={textes.horsLigneTitre}>
+        <MessageEtat icone="globe" titre={textes.horsLigneTitre} texte={textes.horsLigne}>
+          <Bouton type="button" data-reessayer>
+            {textes.reessayer}
+          </Bouton>
+        </MessageEtat>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<style>
+  /* Fond de courbes de niveau sur toute la page (maquette), comme l'accueil. */
+  :global(html body) {
+    background:
+      url("../assets/motifs/courbes-telephone.svg") top left / max(100%, 390px) auto no-repeat,
+      var(--color-bg-page);
+  }
+  @media (min-width: 600px) {
+    :global(html body) {
+      background:
+        url("../assets/motifs/courbes-ordinateur.svg") top left / max(100%, 1440px) auto no-repeat,
+        var(--color-bg-page);
+    }
+  }
+
+  .identifier {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-5) var(--space-14);
+  }
+  .tete {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .surtitre {
+    margin: 0;
+    color: var(--color-text-highlight);
+  }
+  .titre {
+    margin: 0;
+    font: 700 34px / 1.08 var(--font-titre);
+    letter-spacing: -0.02em;
+  }
+  .intro {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .corps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+  .conseils {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .conseils__titre {
+    margin: 0;
+    font: 600 20px / 1.3 var(--font-titre);
+  }
+  .conseils ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-text-secondary);
+  }
+  .conseils li {
+    position: relative;
+    padding-left: var(--space-5);
+  }
+  .conseils li::before {
+    content: "";
+    position: absolute;
+    top: 0.55em;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-full);
+    background: var(--color-bg-accent);
+  }
+  .vieprivee {
+    margin: var(--space-2) 0 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-sunken);
+    color: var(--color-text-secondary);
+  }
+  /* Résultats (maquette) : la photo à gauche, les propositions dans une carte à droite. */
+  .resultats {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+  .photo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .photo__cadre {
+    position: relative;
+    margin: 0;
+    overflow: hidden;
+    aspect-ratio: 338 / 250;
+    border-radius: var(--radius-xl);
+    background: var(--color-bg-surface);
+  }
+  .photo__cadre img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .photo__titre {
+    display: none;
+    position: absolute;
+    top: var(--space-3);
+    left: var(--space-3);
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+  .vignettes {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .vignettes img {
+    display: block;
+    width: 64px;
+    height: 64px;
+    object-fit: cover;
+    border-radius: var(--radius-md);
+  }
+  .parties {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .parties__question {
+    margin: 0;
+  }
+  .puces {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  /* Puces de la partie photographiée : comme les puces de filtre (PuceFiltre), en boutons. */
+  .puce {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--color-text-primary);
+    cursor: pointer;
+  }
+  .puce:hover {
+    background: var(--color-bg-surface);
+  }
+  .puce--active {
+    border-color: var(--color-bg-inverse);
+    background: var(--color-bg-inverse);
+    color: var(--color-text-on-inverse);
+  }
+  .photo__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+  .propositions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .propositions__titre {
+    margin: 0;
+    font: 700 22px / 1.25 var(--font-titre);
+  }
+  .liste {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .proposition {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  .ligne {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--color-text-primary);
+    text-decoration: none;
+  }
+  a.ligne:hover .nom {
+    text-decoration: underline;
+  }
+  .vignette {
+    flex: none;
+    overflow: hidden;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-md);
+    background: var(--color-bg-surface);
+  }
+  .vignette img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .texte {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-1);
+    min-width: 0;
+  }
+  .latin,
+  .meta,
+  .sans-fiche {
+    color: var(--color-text-secondary);
+  }
+  .jauge {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .jauge__fond {
+    flex: 1;
+    height: 6px;
+    overflow: hidden;
+    border-radius: var(--radius-full);
+    background: var(--color-bg-sunken);
+  }
+  .jauge__valeur {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius-full);
+    background: var(--color-map-contour);
+  }
+  .jauge--premiere .jauge__valeur {
+    background: var(--color-bg-accent);
+  }
+  .jauge__texte {
+    flex: none;
+    min-width: 3.5em;
+    text-align: right;
+  }
+  .jauge--premiere .jauge__texte {
+    color: var(--color-text-accent);
+  }
+  .propositions :global(.voir-fiche) {
+    justify-content: center;
+  }
+  .incertain {
+    margin: 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-sunken);
+    color: var(--color-text-secondary);
+  }
+  .mention {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  /* « Pas de connexion » : par-dessus la page, jusqu'à « Réessayer ». */
+  .hors-ligne {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-5);
+    background: color-mix(in srgb, var(--color-bg-page) 92%, transparent);
+  }
+  .hors-ligne[hidden] {
+    display: none;
+  }
+  .hors-ligne__boite {
+    max-width: 480px;
+  }
+  .ordi-block,
+  .ordi-inline {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .identifier {
+      padding: var(--space-10) var(--space-20) var(--space-16);
+    }
+    .titre {
+      font-size: 58px;
+      line-height: 1.05;
+    }
+    .ordi-block {
+      display: block;
+    }
+    .ordi-inline {
+      display: inline;
+    }
+    .tel-inline {
+      display: none;
+    }
+    /* Ordinateur : la photo et ses boutons à gauche, les propositions à droite (maquette) ;
+       téléphone : photo, propositions, puis les boutons. */
+    .resultats {
+      display: grid;
+      grid-template-columns: minmax(0, 540fr) minmax(0, 700fr);
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        "photo propositions"
+        "actions propositions";
+      align-items: start;
+      gap: var(--space-4) var(--space-10);
+    }
+    .photo {
+      grid-area: photo;
+    }
+    .propositions {
+      grid-area: propositions;
+    }
+    .photo__actions {
+      grid-area: actions;
+    }
+    .photo__titre {
+      display: block;
+    }
+    .propositions {
+      padding: var(--space-6);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-xl);
+      background: var(--color-bg-surface);
+    }
+    .corps {
+      display: grid;
+      grid-template-columns: minmax(0, 760fr) minmax(0, 480fr);
+      align-items: start;
+      gap: var(--space-10);
+    }
+  }
+</style>

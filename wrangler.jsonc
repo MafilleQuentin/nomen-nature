@@ -22,6 +22,13 @@
   // Identifiant du déploiement : il change à chaque mise en ligne et sert de clé au cache des
   // fiches (src/lib/cache.ts). À répéter dans chaque environnement.
   "version_metadata": { "binding": "VERSION" },
+  // Compteurs d'« Identifier une plante » (lot 9, QUE-39) : 20 identifications par jour et par
+  // visiteur (empreinte du jour de son adresse IP) et quota du jour de Pl@ntNet ; tout est effacé à
+  // minuit UTC. Stockage SQLite (offre gratuite). À répéter dans chaque environnement.
+  "durable_objects": {
+    "bindings": [{ "name": "COMPTEUR_IDENTIFICATIONS", "class_name": "CompteurIdentifications" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CompteurIdentifications"] }],
   // En local (npm run dev, preview, tests) : pas de domaine, pas de clé Sentry.
   "vars": {
     "ENVIRONNEMENT": "local"
@@ -29,10 +36,15 @@
   "env": {
     // Site de test : https://test.nomenature.org (npm run deploy:test), non indexé.
     // Clé Sentry : secret Cloudflare (wrangler secret put SENTRY_DSN --name nomen-nature-test).
+    // Clé Pl@ntNet (lot 9) : wrangler secret put PLANTNET_CLE --name nomen-nature-test.
     "test": {
       "name": "nomen-nature-test",
       "routes": [{ "pattern": "test.nomenature.org", "custom_domain": true }],
       "version_metadata": { "binding": "VERSION" },
+      "durable_objects": {
+        "bindings": [{ "name": "COMPTEUR_IDENTIFICATIONS", "class_name": "CompteurIdentifications" }]
+      },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CompteurIdentifications"] }],
       "vars": {
         "ENVIRONNEMENT": "test"
       }

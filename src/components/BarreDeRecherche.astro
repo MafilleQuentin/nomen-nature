@@ -2,7 +2,8 @@
 // Barre de recherche (Figma « Barre de recherche », 75:42) : Grand sur ordinateur, Compact
 // sur téléphone. Formulaire natif qui envoie vers la page de recherche (?q=…) : il marche
 // sans JavaScript. Avec JavaScript, l'îlot SuggestionsRecherche propose les espèces pendant la
-// frappe (lot 5, QUE-27).
+// frappe (lot 5, QUE-27), chargé seulement quand la barre est à l'écran (`client:visible`) : une
+// page qui a deux barres (ordinateur et téléphone, une cachée) ne charge le script qu'une fois.
 import type { Langue } from "../i18n/langues";
 import { t } from "../i18n/textes";
 import { lien } from "../lib/liens";
@@ -39,7 +40,7 @@ const textesSuggestions = { ...textes, statutUicn: t(langue).fiche.statutUicn };
     autocomplete="off"
     enterkeyhint="search"
   />
-  <SuggestionsRecherche client:idle idChamp={id} langue={langue} lienResultats={lien("recherche", langue)} textes={textesSuggestions} />
+  <SuggestionsRecherche client:visible idChamp={id} langue={langue} lienResultats={lien("recherche", langue)} textes={textesSuggestions} />
 </form>
 
 <style>

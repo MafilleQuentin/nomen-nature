@@ -5,6 +5,19 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+## [0.13.0] - 2026-12-02
+
+Lot 9 terminé : « Identifier une plante ». On prend ou on choisit jusqu'à 5 photos d'une plante, réduites dans le téléphone avant l'envoi ; notre serveur les envoie à Pl@ntNet avec sa clé secrète, au plus 20 fois par jour et par visiteur, et la page montre les trois espèces les plus probables, avec leur jauge de confiance et un lien vers leur fiche. Les photos ne sont gardées nulle part. Corrigé aussi : une erreur 500 intermittente de la recherche. Prochain lot : les finitions avant l'ouverture.
+
+### Ajouté
+- Résultats de l'identification, d'après la maquette « Identifier une plante — résultats » (ordinateur et téléphone) : « Ta photo » (renvoyée dans la page, jamais gardée sur le serveur), « Qu'as-tu photographié ? » pour identifier à nouveau avec la partie de la plante, « Changer de photo » et « Ajouter une photo » (jusqu'à 5, les précédentes repartent avec leur partie), « C'est probablement… » avec les 3 propositions reliées à nos fiches (nom, nom latin, groupe et famille, statut UICN), leur jauge de confiance et « Voir la fiche », le conseil « Pas sûr ? » sous 50 % et la mention de Pl@ntNet. Écran « Pas de connexion » avec « Réessayer » si l'envoi part hors ligne (QUE-40).
+- Identification par Pl@ntNet sur notre serveur : les photos envoyées sont vérifiées (1 à 5, JPEG ou PNG d'après leurs premiers octets, 10 Mo chacune au plus), puis envoyées à Pl@ntNet avec la clé secrète `PLANTNET_CLE` (jamais dans le navigateur), avec la partie de chaque photo. Limite de 20 identifications par jour et par visiteur, comptées dans un Durable Object de Cloudflare sur une empreinte du jour de l'adresse IP (rien de lisible, effacée à minuit UTC) ; « Reviens demain ! » quand le quota du jour de Pl@ntNet est presque épuisé ou dépassé. États « Photo refusée », « On n'a pas reconnu cette plante », « Pl@ntNet ne répond pas » et « Reviens demain ! » ; propositions affichées simplement en attendant QUE-40. Sans clé : « Bientôt disponible » ; en local sans clé, des réponses d'essai pour les tests (QUE-39).
+- Page « Identifier une plante » (`/fr/identifier`, `/en/identify`), d'après la maquette « choisir une photo » (ordinateur et téléphone) : zone « Prends une photo ou dépose-la ici », « Prendre une photo » (appareil photo du téléphone), « Choisir une image » (ou glisser-déposer), conseils « Pour un bon résultat » et mention de confidentialité. Avec JavaScript, jusqu'à 5 photos réduites dans le navigateur (1 280 px sur le petit côté, JPEG de qualité 90) puis envoyées tout de suite ; sans JavaScript, un formulaire classique avec la partie de la plante. L'identification par Pl@ntNet arrive avec QUE-39 : un envoi affiche pour l'instant « Bientôt disponible ». Bouton « Identifier une plante » de l'accueil (QUE-38).
+
+### Corrigé
+- Accueil sur téléphone : la page sautait quand la police arrivait (le bouton « Identifier une plante » passait sous « Autour de moi », décalage de 0,13 dans Lighthouse) ; les deux boutons sont désormais l'un sous l'autre. Les suggestions de recherche ne chargent leur script que pour la barre affichée (`client:visible`).
+- Recherche (page et suggestions), listes, accueil et « Autour de moi » : erreur 500 intermittente sur le site de test, quand une requête reprenait la lecture d'un fichier commencée par une autre requête déjà terminée (interdit par Cloudflare ; Sentry NOMEN-NATURE-2 et 3, depuis le 24.11.2026). Seules les lectures terminées sont désormais gardées en mémoire.
+
 ## [0.12.0] - 2026-12-02
 
 Lot 8 terminé : « Autour de moi ». La page demande la position, arrondie à environ 1 km et jamais enregistrée, ou laisse choisir un lieu sur la carte ou par le nom d'une ville. Elle montre ensuite les espèces observées autour, dans un rayon de 5, 25 ou 100 km, sur une carte locale dessinée sur notre propre fond et dans une liste des plus observées. Plus aucun journal des requêtes, ni cache pour les pages avec un lieu. Prochain lot : « Identifier une plante ».
@@ -216,7 +229,8 @@ Fin du cadrage : le projet est défini, aucune ligne de code encore.
 - Coffre Obsidian dans `docs/`.
 - Licence MIT.
 
-[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.12.0...HEAD
+[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.9.0...v0.10.0

@@ -2,8 +2,7 @@
 // Page d'accueil (lot 7, QUE-34 ; Figma, direction E « Accueil ordinateur » 45:2 et « Accueil
 // téléphone » 44:2) : surtitre, titre, recherche, carte du monde dans son cadre (lot 6), espèces
 // menacées près du visiteur (pays de la connexion, décision du 27.11.2026, ou pays choisi) et
-// groupes. Bouton « Autour de moi » depuis le lot 8 (QUE-35) ; « Identifier une plante » arrivera
-// avec le lot 9. Une « vue » contient la page ; src/pages/fr/… et src/pages/en/… l'appellent avec leur langue.
+// groupes. Boutons « Autour de moi » (lot 8, QUE-35) et « Identifier une plante » (lot 9, QUE-38). Une « vue » contient la page ; src/pages/fr/… et src/pages/en/… l'appellent avec leur langue.
 import BarreDeRecherche from "../components/BarreDeRecherche.astro";
 import Bouton from "../components/Bouton.astro";
 import CarteEspece from "../components/CarteEspece.astro";
@@ -50,6 +49,7 @@ const prechargement = premiere ? { src: premiere.src, srcset: premiere.srcsetCar
     <BarreDeRecherche langue={langue} taille="compact" class="tel-flex" id="recherche-telephone" indicatif={textes.indicatifCourt} />
     <div class="boutons">
       <Bouton icone="position" taille="compact" href={lien("autourDeMoi", langue)}>{t(langue).menu.autourDeMoi}</Bouton>
+      <Bouton icone="appareil-photo" taille="compact" variante="secondaire" href={lien("identifier", langue)}>{t(langue).menu.identifier}</Bouton>
     </div>
   </section>
 
@@ -175,10 +175,22 @@ const prechargement = premiere ? { src: premiere.src, srcset: premiere.srcsetCar
   .entete :global(.barre.ordi-flex) {
     display: none;
   }
+  /* Téléphone : les deux boutons l'un sous l'autre, en pleine largeur. Côte à côte, le second
+     passait à la ligne quand la police arrivait (plus large que celle de secours) et toute la page
+     sautait (décalage de 0,13 dans Lighthouse). */
   .boutons {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: var(--space-3);
+  }
+  .boutons :global(.bouton) {
+    justify-content: center;
+  }
+  @media (min-width: 600px) {
+    .boutons {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
   }
 
   /* La carte dans son cadre (maquette) ; sur téléphone, l'aide sous la carte suffit. */
