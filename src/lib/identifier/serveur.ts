@@ -6,9 +6,13 @@
 // réponse. Sans clé : « Bientôt disponible » ; en local sans clé, des réponses d'essai (tests).
 import { env } from "cloudflare:workers";
 import type { Langue } from "../../i18n/langues.ts";
+import { adresseEspece } from "../especes/adresse.ts";
+import { nomAffiche } from "../especes/affichage.ts";
+import { lireFiche } from "../especes/serveur.ts";
 import {
   adresseIdentification,
   corpsIdentification,
+  deBase64,
   DELAI,
   jourUtc,
   LIMITE_VISITEUR,
@@ -30,7 +34,27 @@ export type ResultatIdentification =
   | { etat: "limite"; raison: "visiteur" | "quota" }
   | { etat: "non-reconnue" }
   | { etat: "indisponible" }
-  | { etat: "resultats"; propositions: Proposition[]; photos: PhotoEnvoyee[] };
+  | { etat: "resultats"; propositions: PropositionAffichee[]; photos: PhotoEnvoyee[] };
+
+/** Proposition de Pl@ntNet reliée à notre fiche, si on en a une (QUE-40). */
+export interface PropositionAffichee extends Proposition {
+  fiche?: { adresse: string; nom: string; groupe: string; famille: string; uicn: string } | undefined;
+}
+
+/** Notre fiche de chaque proposition (adresse tirée du nom latin), pour son nom, son groupe et son statut. */
+async function relierAuxFiches(propositions: Proposition[], langue: Langue, origine: URL): Promise<PropositionAffichee[]> {
+  return Promise.all(
+    propositions.map(async (p) => {
+      const trouvee = await lireFiche(adresseEspece(p.nomLatin), origine).catch(() => undefined);
+      if (!trouvee) return p;
+      const { fiche } = trouvee;
+      return {
+        ...p,
+        fiche: { adresse: fiche.adresse, nom: nomAffiche(fiche, langue), groupe: fiche.groupe, famille: fiche.famille, uicn: fiche.uicn || "NE" },
+      };
+    }),
+  );
+}
 
 /** Empreinte du visiteur pour la journée : HMAC-SHA-256 de son adresse IP et du jour (rien de lisible). */
 export async function empreinte(ip: string, jour: string, secret: string): Promise<string> {
@@ -48,8 +72,14 @@ async function lireEnvoi(requete: Request): Promise<PhotoEnvoyee[] | ErreurEnvoi
   } catch {
     return "aucune";
   }
+  // Photos déjà envoyées, renvoyées par la page des résultats (QUE-40), puis les nouvelles.
+  const gardees = donnees
+    .getAll("photo_gardee")
+    .filter((g): g is string => typeof g === "string")
+    .map((g, i) => ({ nom: donnees.getAll("photo_gardee_nom")[i]?.toString() || `photo-${i + 1}.jpg`, octets: deBase64(g) ?? new Uint8Array() }));
   const fichiers = donnees.getAll("photo").filter((f): f is File => typeof f !== "string");
-  const photos = await Promise.all(fichiers.map(async (f) => ({ nom: f.name || "photo", octets: new Uint8Array(await f.arrayBuffer()) })));
+  const nouvelles = await Promise.all(fichiers.map(async (f) => ({ nom: f.name || "photo", octets: new Uint8Array(await f.arrayBuffer()) })));
+  const photos = [...gardees, ...nouvelles];
   return verifierPhotos(
     photos,
     donnees.getAll("partie").filter((p): p is string => typeof p === "string"),
@@ -82,11 +112,12 @@ export async function identifier(requete: Request, langue: Langue): Promise<Resu
 
   const photos = await lireEnvoi(requete);
   if (typeof photos === "string") return { etat: "invalide", erreur: photos };
-  const conclure = (issue: IssuePlantnet): ResultatIdentification =>
+  const origine = new URL(requete.url);
+  const conclure = async (issue: IssuePlantnet): Promise<ResultatIdentification> =>
     issue.etat === "quota"
       ? { etat: "limite", raison: "quota" }
       : issue.etat === "resultats"
-        ? { etat: "resultats", propositions: issue.propositions, photos }
+        ? { etat: "resultats", propositions: await relierAuxFiches(issue.propositions, langue, origine), photos }
         : issue;
 
   if (essai || !cle || !compteurs) {

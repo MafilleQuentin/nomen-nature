@@ -22,7 +22,7 @@ Le septième lot, les **listes et l'accueil**, est terminé (v0.11.0) : l'accuei
 
 Le huitième lot, **Autour de moi**, est terminé (v0.12.0) : la page `/fr/autour-de-moi` demande la position (arrondie à environ 1 km, jamais enregistrée) ou laisse choisir un lieu sur la carte ou par le nom d'une ville, puis montre les espèces observées autour (5, 25 ou 100 km), sur une carte locale et dans une liste.
 
-Le neuvième lot, **Identifier une plante**, est en cours : la page `/fr/identifier` permet de prendre ou de choisir une photo, réduite dans le téléphone avant l'envoi ; l'identification par Pl@ntNet arrive ensuite.
+Le neuvième lot, **Identifier une plante**, est en cours : la page `/fr/identifier` permet de prendre ou de choisir une photo, réduite dans le téléphone avant l'envoi ; notre serveur l'envoie à Pl@ntNet (20 identifications par jour et par visiteur) et la page montre les trois espèces les plus probables, reliées à leur fiche. La clé Pl@ntNet reste à mettre en place.
 
 Le sixième lot, la **carte**, est terminé (v0.10.0) : la carte du monde est sur l'accueil, et chaque continent a sa page avec ses pays (`/fr/continent/europe`), zoomable à la souris, aux doigts et au clavier, et un panneau d'espèces (toutes, menacées, par groupe) pour le continent ou le pays choisi. Les courbes de niveau montrent où l'on a observé le plus d'espèces (GBIF).
 

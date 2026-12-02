@@ -6,28 +6,39 @@
 // image » (ou un glisser-déposer), jusqu'à 5 photos réduites dans le navigateur (1 280 px sur le
 // petit côté, JPEG de qualité 90) puis envoyées tout de suite ; la partie se choisit ensuite sur la
 // page des résultats (QUE-40).
+//
+// Variante « ajout » (page des résultats, QUE-40) : un seul bouton « Ajouter une photo » ; les photos
+// déjà envoyées repartent avec la nouvelle (champs cachés en base64), avec leur partie. Sans
+// connexion au moment de l'envoi, l'écran « Pas de connexion » ([data-hors-ligne]) s'affiche avec
+// « Réessayer ».
 import type { Langue } from "../../i18n/langues";
 import { t } from "../../i18n/textes";
-import { MAX_OCTETS, MAX_PHOTOS, PARTIES, PETIT_COTE, QUALITE_JPEG } from "../../lib/identifier/photos";
+import { MAX_OCTETS, MAX_PHOTOS, PARTIES, PETIT_COTE, QUALITE_JPEG, type Partie } from "../../lib/identifier/photos";
 import { lien } from "../../lib/liens";
 import Bouton from "../Bouton.astro";
 import Icone from "../Icone.astro";
 
 interface Props {
   langue: Langue;
+  /** « depot » : la zone de la page de départ ; « ajout » : le bouton « Ajouter une photo » des résultats. */
+  variante?: "depot" | "ajout";
+  /** Photos déjà envoyées, renvoyées avec la nouvelle (variante « ajout »). */
+  gardees?: { base64: string; nom: string; partie: Partie }[];
 }
 
-const { langue } = Astro.props;
+const { langue, variante = "depot", gardees = [] } = Astro.props;
 const textes = t(langue).identifier;
+const prefixe = variante === "ajout" ? "ajout" : "photo";
+const reste = MAX_PHOTOS - gardees.length;
 ---
 
 <form
-  class="depot"
+  class:list={["depot", { "depot--ajout": variante === "ajout" }]}
   method="post"
   enctype="multipart/form-data"
   action={lien("identifier", langue)}
   data-depot
-  data-max-photos={MAX_PHOTOS}
+  data-max-photos={reste}
   data-max-octets={MAX_OCTETS}
   data-petit-cote={PETIT_COTE}
   data-qualite={QUALITE_JPEG}
@@ -38,31 +49,63 @@ const textes = t(langue).identifier;
   data-trop-lourde={textes.tropLourde}
   data-illisible={textes.illisible}
 >
-  <span class="depot__icone" aria-hidden="true"><Icone nom="appareil-photo" taille={32} /></span>
-  <p class="depot__titre ordi-block">{textes.depot}</p>
-  <p class="depot__formats t-mono-legende ordi-block">{textes.formats}</p>
-  <div class="depot__actions">
-    <input class="entree" type="file" id="photo-appareil" name="photo" accept="image/*" capture="environment" data-entree />
-    <Bouton pour="photo-appareil" icone="appareil-photo" class="choix">{textes.prendre}</Bouton>
-    <input class="entree" type="file" id="photo-galerie" name="photo" accept="image/jpeg,image/png,image/heic,image/heif" multiple data-entree />
-    <Bouton pour="photo-galerie" variante="secondaire" icone="plus" class="choix">
-      <span class="ordi-inline">{textes.choisir}</span><span class="tel-inline">{textes.choisirGalerie}</span>
-    </Bouton>
-  </div>
+  {
+    gardees.map((g) => (
+      <>
+        <input type="hidden" name="photo_gardee" value={g.base64} />
+        <input type="hidden" name="photo_gardee_nom" value={g.nom} />
+        <input type="hidden" name="partie" value={g.partie} data-partie-gardee />
+      </>
+    ))
+  }
+  {
+    variante === "depot" ? (
+      <>
+        <span class="depot__icone" aria-hidden="true">
+          <Icone nom="appareil-photo" taille={32} />
+        </span>
+        <p class="depot__titre ordi-block">{textes.depot}</p>
+        <p class="depot__formats t-mono-legende ordi-block">{textes.formats}</p>
+        <div class="depot__actions">
+          <input class="entree" type="file" id="photo-appareil" name="photo" accept="image/*" capture="environment" data-entree />
+          <Bouton pour="photo-appareil" icone="appareil-photo" class="choix">
+            {textes.prendre}
+          </Bouton>
+          <input class="entree" type="file" id="photo-galerie" name="photo" accept="image/jpeg,image/png,image/heic,image/heif" multiple data-entree />
+          <Bouton pour="photo-galerie" variante="secondaire" icone="plus" class="choix">
+            <span class="ordi-inline">{textes.choisir}</span>
+            <span class="tel-inline">{textes.choisirGalerie}</span>
+          </Bouton>
+        </div>
+      </>
+    ) : (
+      <div class="depot__actions">
+        <input class="entree" type="file" id={`${prefixe}-galerie`} name="photo" accept="image/*" multiple data-entree />
+        <Bouton pour={`${prefixe}-galerie`} variante="secondaire" icone="plus" class="choix">
+          {textes.ajouter}
+        </Bouton>
+      </div>
+    )
+  }
   {/* Sans JavaScript : la partie de la plante (pour toutes les photos) et l'envoi. */}
   <fieldset class="sans-js">
-    <legend class="t-libelle-normal">{textes.partie}</legend>
-    <div class="parties">
-      {
-        PARTIES.map((partie) => (
-          <label class="t-libelle-petit">
-            <input type="radio" name="partie" value={partie} checked={partie === "auto"} />
-            {textes[`partie_${partie}`]}
-          </label>
-        ))
-      }
-    </div>
-    <Bouton type="submit">{textes.identifierBouton}</Bouton>
+    {
+      variante === "depot" && (
+        <>
+          <legend class="t-libelle-normal">{textes.partie}</legend>
+          <div class="parties">
+            {PARTIES.map((partie) => (
+              <label class="t-libelle-petit">
+                <input type="radio" name="partie" value={partie} checked={partie === "auto"} />
+                {textes[`partie_${partie}`]}
+              </label>
+            ))}
+          </div>
+        </>
+      )
+    }
+    {/* Sur la page des résultats, le seul bouton ambre est « Voir la fiche ». */}
+    <Bouton type="submit" variante={variante === "ajout" ? "secondaire" : "principal"}>{textes.identifierBouton}</Bouton>
   </fieldset>
   <p class="depot__etat t-texte-petit" role="status" data-etat></p>
 </form>
@@ -70,10 +113,6 @@ const textes = t(langue).identifier;
 <script>
   import { dimensionsReduites, estImage } from "../../lib/identifier/photos";
   import { remplir } from "../../lib/especes/affichage";
-
-  const formulaire = document.querySelector<HTMLFormElement>("[data-depot]");
-  const etat = formulaire?.querySelector<HTMLElement>("[data-etat]");
-  const entrees = [...(formulaire?.querySelectorAll<HTMLInputElement>("[data-entree]") ?? [])];
 
   /** Photo réduite (JPEG), ou un message si elle ne convient pas. */
   async function reduire(fichier: File, d: DOMStringMap): Promise<File | string> {
@@ -96,9 +135,35 @@ const textes = t(langue).identifier;
     return new File([blob], fichier.name.replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" });
   }
 
+  /**
+   * Envoie le formulaire, ou, sans connexion, montre « Pas de connexion » : « Réessayer » le renvoie
+   * dès que la connexion revient.
+   */
+  function soumettre(formulaire: HTMLFormElement) {
+    const horsLigne = document.querySelector<HTMLElement>("[data-hors-ligne]");
+    if (navigator.onLine || !horsLigne) {
+      formulaire.submit();
+      return;
+    }
+    horsLigne.hidden = false;
+    const titre = horsLigne.querySelector<HTMLElement>("h2");
+    titre?.setAttribute("tabindex", "-1");
+    titre?.focus();
+    horsLigne.querySelector("[data-reessayer]")?.addEventListener(
+      "click",
+      () => {
+        horsLigne.hidden = true;
+        soumettre(formulaire);
+      },
+      { once: true },
+    );
+  }
+
   /** Réduit les photos choisies, puis envoie le formulaire avec elles seules. */
-  async function envoyer(fichiers: File[]) {
-    if (!formulaire || !etat || fichiers.length === 0) return;
+  async function envoyer(formulaire: HTMLFormElement, fichiers: File[]) {
+    const etat = formulaire.querySelector<HTMLElement>("[data-etat]");
+    const entrees = [...formulaire.querySelectorAll<HTMLInputElement>("[data-entree]")];
+    if (!etat || fichiers.length === 0) return;
     const d = formulaire.dataset;
     const max = Number(d["maxPhotos"]);
     const messages: string[] = fichiers.length > max ? [d["trop"] ?? ""] : [];
@@ -126,7 +191,7 @@ const textes = t(langue).identifier;
     envoi.hidden = true;
     envoi.files = transfert.files;
     formulaire.append(envoi);
-    for (const radio of formulaire.querySelectorAll<HTMLInputElement>('input[name="partie"]')) radio.disabled = true;
+    for (const radio of formulaire.querySelectorAll<HTMLInputElement>('input[type="radio"][name="partie"]')) radio.disabled = true;
     for (const _ of reduites) {
       const partie = document.createElement("input");
       partie.type = "hidden";
@@ -136,23 +201,27 @@ const textes = t(langue).identifier;
     }
     etat.textContent = [d["enCours"] ?? "", ...messages].join(" ");
     formulaire.setAttribute("aria-busy", "true");
-    formulaire.submit();
+    soumettre(formulaire);
   }
 
-  if (formulaire && "DataTransfer" in window && "createImageBitmap" in window) {
-    formulaire.dataset["js"] = "";
-    for (const entree of entrees) entree.addEventListener("change", () => envoyer([...(entree.files ?? [])]));
-    // Glisser-déposer sur ordinateur.
-    formulaire.addEventListener("dragover", (evenement) => {
-      evenement.preventDefault();
-      formulaire.classList.add("depot--survol");
-    });
-    formulaire.addEventListener("dragleave", () => formulaire.classList.remove("depot--survol"));
-    formulaire.addEventListener("drop", (evenement) => {
-      evenement.preventDefault();
-      formulaire.classList.remove("depot--survol");
-      envoyer([...(evenement.dataTransfer?.files ?? [])]);
-    });
+  if ("DataTransfer" in window && "createImageBitmap" in window) {
+    for (const formulaire of document.querySelectorAll<HTMLFormElement>("[data-depot]")) {
+      formulaire.dataset["js"] = "";
+      for (const entree of formulaire.querySelectorAll<HTMLInputElement>("[data-entree]")) {
+        entree.addEventListener("change", () => envoyer(formulaire, [...(entree.files ?? [])]));
+      }
+      // Glisser-déposer sur ordinateur.
+      formulaire.addEventListener("dragover", (evenement) => {
+        evenement.preventDefault();
+        formulaire.classList.add("depot--survol");
+      });
+      formulaire.addEventListener("dragleave", () => formulaire.classList.remove("depot--survol"));
+      formulaire.addEventListener("drop", (evenement) => {
+        evenement.preventDefault();
+        formulaire.classList.remove("depot--survol");
+        envoyer(formulaire, [...(evenement.dataTransfer?.files ?? [])]);
+      });
+    }
     // Retour arrière vers une page déjà envoyée : le formulaire redevient utilisable.
     window.addEventListener("pageshow", (evenement) => {
       if (evenement.persisted) location.reload();
@@ -176,6 +245,16 @@ const textes = t(langue).identifier;
   }
   .depot--survol {
     border-color: var(--color-border-accent);
+  }
+  /* Variante « ajout » : un bouton seul, sans cadre (page des résultats). */
+  .depot--ajout {
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .depot--ajout .depot__actions {
+    width: 100%;
   }
   .depot__icone {
     color: var(--color-icon-highlight);
@@ -252,7 +331,7 @@ const textes = t(langue).identifier;
   }
 
   @media (min-width: 900px) {
-    .depot {
+    .depot:not(.depot--ajout) {
       min-height: 420px;
     }
     .ordi-block {

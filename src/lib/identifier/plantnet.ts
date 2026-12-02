@@ -176,3 +176,33 @@ export function reponseEssai(nomPremierePhoto: string): { statut: number; corps?
     },
   };
 }
+
+// ——— Photos renvoyées dans la page des résultats (QUE-40) ———
+// La page montre les photos envoyées (« Ta photo ») et les garde dans le formulaire pour une
+// nouvelle identification (autre partie de la plante, photo ajoutée), sans rien garder sur le
+// serveur : elles font l'aller-retour dans la page, en base64.
+
+/** Poids d'une photo renvoyée dans la page, au plus (une photo réduite pèse 100 à 400 Ko). */
+export const MAX_RENVOI = 1.5 * 1024 * 1024;
+
+/** Octets en base64 (par morceaux, pour les grandes photos). */
+export function enBase64(octets: Uint8Array): string {
+  let binaire = "";
+  for (let i = 0; i < octets.length; i += 0x8000) binaire += String.fromCharCode(...octets.subarray(i, i + 0x8000));
+  return btoa(binaire);
+}
+
+/** Base64 en octets, ou undefined si le texte n'en est pas. */
+export function deBase64(texte: string): Uint8Array | undefined {
+  try {
+    const binaire = atob(texte.trim());
+    const octets = new Uint8Array(binaire.length);
+    for (let i = 0; i < binaire.length; i++) octets[i] = binaire.charCodeAt(i);
+    return octets;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Seuil sous lequel la première proposition est incertaine (conseil « Pas sûr ? »). */
+export const SEUIL_INCERTAIN = 0.5;
