@@ -25,7 +25,7 @@ Découpés le 18.11.2026 dans le projet Linear [Nomen Nature — V1](https://lin
 | 6 | **Carte** : monde → continent → pays en d3, panneau d'espèces, courbes de niveau réelles | QUE-29 à QUE-31 | v0.10.0 | ✅ Terminé (27.11.2026) |
 | 7 | **Listes et accueil** : page pays, liste d'un groupe, espèces menacées, accueil | QUE-32 à QUE-34 | v0.11.0 | ✅ Terminé (30.11.2026) |
 | 8 | **Autour de moi** : demande de position ou choix d'un lieu, rayon 5/25/100 km, carte et liste | QUE-35, QUE-36 | v0.12.0 | ✅ Terminé (02.12.2026) |
-| 9 | **Identifier une plante** : clé Pl@ntNet, photo, Worker avec limite, résultats et erreurs | QUE-37 à QUE-40 | v0.13.0 | ⏳ En cours (tickets détaillés le 02.12.2026 ; clé Pl@ntNet à créer) |
+| 9 | **Identifier une plante** : clé Pl@ntNet, photo, Worker avec limite, résultats et erreurs | QUE-37 à QUE-40 | v0.13.0 | ⏳ En cours (code livré : QUE-38 à QUE-40 ; clé Pl@ntNet à créer, puis release) |
 | 10 | **Finitions avant ouverture** : logo et favicon, pages légales, plan du site, DOI GBIF, checklist complète | QUE-41 à QUE-45 | v0.14.0 | ⬜ |
 
 L'ouverture au public (étape 6) sera la **v1.0.0**.
