@@ -6,6 +6,7 @@ const fr = {
   general: {
     allerAuContenu: "Aller au contenu",
     logo: "Nomen Nature, accueil",
+    apercu: "Logo de Nomen Nature : « Nomen » entre guillemets, sur des courbes de niveau",
   },
   enTete: {
     navigation: "Navigation principale",
@@ -415,6 +416,7 @@ const en: Textes = {
   general: {
     allerAuContenu: "Skip to content",
     logo: "Nomen Nature, home",
+    apercu: "Nomen Nature logo: “Nomen” between quotation marks, over contour lines",
   },
   enTete: {
     navigation: "Main navigation",
