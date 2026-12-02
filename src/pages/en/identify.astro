@@ -1,0 +1,14 @@
+---
+// « Identifier une plante » en anglais (/en/identify), rendue par le Worker (lot 9, QUE-38) : choix de la photo.
+// Le formulaire est envoyé à cette même adresse (POST) ; l'appel à Pl@ntNet arrive avec QUE-39.
+// Ni cache ni « referrer » pour un envoi : la page peut montrer la photo de la personne.
+import Identifier from "../../vues/Identifier.astro";
+
+export const prerender = false;
+
+const envoi = Astro.request.method === "POST";
+Astro.response.headers.set("Cache-Control", envoi ? "no-store" : "public, max-age=300");
+if (envoi) Astro.response.headers.set("Referrer-Policy", "no-referrer");
+---
+
+<Identifier langue="en" envoi={envoi} />

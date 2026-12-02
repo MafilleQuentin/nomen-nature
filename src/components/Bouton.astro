@@ -1,6 +1,7 @@
 ---
 // Bouton (Figma « Bouton », 75:27) : Principal (fond ambre, une seule fois par écran) ou
-// Secondaire (contour crème), en taille Grand ou Compact. Lien si `href`, sinon <button>.
+// Secondaire (contour crème), en taille Grand ou Compact. Lien si `href`, étiquette d'un champ si
+// `pour` (choix d'une photo, lot 9 : le champ caché est juste avant), sinon <button>.
 import Icone, { type NomIcone } from "./Icone.astro";
 
 interface Props {
@@ -8,20 +9,23 @@ interface Props {
   taille?: "grand" | "compact";
   icone?: NomIcone;
   href?: string;
+  /** Identifiant du champ dont ce bouton est l'étiquette (<label for>). */
+  pour?: string;
   type?: "button" | "submit";
   class?: string;
   [attribut: string]: unknown;
 }
 
-const { variante = "principal", taille = "grand", icone, href, type = "button", class: classe, ...reste } = Astro.props;
-const Balise = href ? "a" : "button";
+const { variante = "principal", taille = "grand", icone, href, pour, type = "button", class: classe, ...reste } = Astro.props;
+const Balise = pour ? "label" : href ? "a" : "button";
 const tailleIcone = taille === "grand" ? 20 : 18;
 ---
 
 <Balise
   class:list={["bouton", `bouton--${variante}`, `bouton--${taille}`, taille === "grand" ? "t-libelle-normal" : "t-libelle-petit", classe]}
   href={href}
-  type={href ? undefined : type}
+  type={href || pour ? undefined : type}
+  for={pour}
   {...reste}
 >
   {icone && <Icone nom={icone} taille={tailleIcone} />}
@@ -61,5 +65,10 @@ const tailleIcone = taille === "grand" ? 20 : 18;
   }
   .bouton--secondaire:hover {
     background: var(--color-bg-surface);
+  }
+  /* Étiquette d'un champ caché (juste avant) : le contour de focus du champ passe sur le bouton. */
+  :global(input:focus-visible) + label.bouton {
+    outline: 2px solid var(--color-border-accent);
+    outline-offset: 2px;
   }
 </style>
