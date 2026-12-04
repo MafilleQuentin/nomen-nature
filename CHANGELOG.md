@@ -15,6 +15,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 ### Modifié
 - Fiche espèce : « Le savais-tu ? » au lieu de « Sais-tu ? ». Les liens vers d'autres sites (Wikipédia, GBIF, source et licence de la photo) s'ouvrent dans un nouvel onglet, sans transmettre la page d'origine ; une petite flèche oblique le montre et les lecteurs d'écran entendent « nouvel onglet » (QUE-46).
 - Confidentialité : Pl@ntNet note seulement la date et l'heure de chaque demande, pour compter notre quota (d'après ses conditions, relues le 4 décembre 2026) (QUE-45).
+- Vérification de la vitesse (Lighthouse) : 5 mesures par page au lieu de 3, et la médiane de chaque valeur. Un pic isolé de la machine de GitHub ne fait plus échouer une pull request ; les seuils ne changent pas.
 
 ### Corrigé
 - Citation de la World Checklist of Vascular Plants (WCVP) : son DOI n'existait pas ; elle renvoie désormais à l'article de référence (*Scientific Data*, 2021). Elle s'affichera corrigée sur « Sources et crédits » après le prochain import (QUE-45).
