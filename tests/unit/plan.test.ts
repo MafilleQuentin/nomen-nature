@@ -74,8 +74,25 @@ describe("pages du site hors fiches", () => {
   const pages = pagesDuSite(["fr", "ch"], "2026-11-23");
   const adresses = pages.flatMap((p) => Object.values(p.versions));
 
-  it("accueil, identifier, autour de moi et espèces menacées, dans les deux langues", () => {
-    for (const a of ["/fr", "/en", "/fr/identifier", "/en/identify", "/fr/autour-de-moi", "/en/near-me", "/fr/especes-menacees", "/en/threatened-species"]) {
+  it("accueil, identifier, autour de moi, espèces menacées et pages de texte, dans les deux langues", () => {
+    for (const a of [
+      "/fr",
+      "/en",
+      "/fr/identifier",
+      "/en/identify",
+      "/fr/autour-de-moi",
+      "/en/near-me",
+      "/fr/especes-menacees",
+      "/en/threatened-species",
+      "/fr/a-propos",
+      "/en/about",
+      "/fr/sources-et-credits",
+      "/en/sources-and-credits",
+      "/fr/confidentialite",
+      "/en/privacy",
+      "/fr/mentions-legales",
+      "/en/legal-notice",
+    ]) {
       expect(adresses).toContain(a);
     }
   });

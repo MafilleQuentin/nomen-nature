@@ -1,0 +1,261 @@
+---
+// Gabarit des pages de texte (lot 10, QUE-42) : à propos, sources et crédits, confidentialité,
+// mentions légales. Figma « Écrans secondaires » : 97:620 (ordinateur) et 97:681 (téléphone) pour
+// la confidentialité, 97:725 (sources), 97:794 (à propos) ; les mentions légales reprennent le
+// gabarit. Fil d'Ariane, bandeau « texte provisoire » (tant que les textes ne sont pas relus),
+// surtitre, titre, chapô, sections, date de mise à jour et, sur ordinateur, « Sur cette page ».
+import TexteRiche from "../components/TexteRiche.astro";
+import type { Langue } from "../i18n/langues";
+import { TEXTES_PROVISOIRES, type PageTexte as Cle } from "../i18n/pages-texte";
+import { t } from "../i18n/textes";
+import Base from "../layouts/Base.astro";
+import { lien } from "../lib/liens";
+import { dateLisible, type ContenuPageTexte } from "../lib/pages-texte";
+
+interface Props {
+  langue: Langue;
+  page: Cle;
+  contenu: ContenuPageTexte;
+}
+
+const { langue, page, contenu } = Astro.props;
+const textes = t(langue);
+---
+
+<Base titre={contenu.titrePage} description={contenu.description} langue={langue} page={page}>
+  <div class:list={["page-texte", { "page-texte--sommaire": contenu.sommaire }]}>
+    <article class="article">
+      <nav class="fil t-mono-surtitre" aria-label={textes.carte.filAriane}>
+        <ol>
+          <li class="fil__accueil"><a href={lien("accueil", langue)}>Nomen</a></li>
+          <li aria-current="page">{contenu.nom}</li>
+        </ol>
+      </nav>
+      {TEXTES_PROVISOIRES && <p class="provisoire t-mono-legende">{textes.pagesTexte.provisoire}</p>}
+      <div class="tete">
+        <p class="surtitre t-mono-surtitre">{contenu.nom}</p>
+        <h1 class="titre">{contenu.titre}</h1>
+        <p class="chapo">{contenu.chapo}</p>
+      </div>
+      {
+        contenu.sections.map((section) => (
+          <section class="section" id={section.id} aria-labelledby={`titre-${section.id}`}>
+            <h2 class="t-titre-section-compact" id={`titre-${section.id}`}>
+              {section.titre}
+            </h2>
+            {section.paragraphes.map((p) => (
+              <p class="t-texte-normal">
+                <TexteRiche texte={p} langue={langue} />
+              </p>
+            ))}
+            {section.liste && (
+              <ul class="t-texte-normal">
+                {section.liste.map((element) => (
+                  <li>
+                    <TexteRiche texte={element} langue={langue} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))
+      }
+      <p class="mise-a-jour t-mono-legende">
+        {textes.pagesTexte.miseAJour} <time datetime={contenu.miseAJour}>{dateLisible(contenu.miseAJour, langue)}</time>
+      </p>
+    </article>
+    {
+      contenu.sommaire && (
+        <nav class="sommaire" aria-labelledby="titre-sommaire">
+          <p class="t-mono-surtitre sommaire__titre" id="titre-sommaire">
+            {textes.pagesTexte.surCettePage}
+          </p>
+          <ul>
+            {contenu.sections.map((section) => (
+              <li>
+                <a class="t-libelle-petit" href={`#${section.id}`}>
+                  {section.titre}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+  </div>
+</Base>
+
+<style>
+  /* Fond de courbes de niveau sur toute la page (maquette), comme l'accueil. */
+  :global(html body) {
+    background:
+      url("../assets/motifs/courbes-telephone.svg") top left / max(100%, 390px) auto no-repeat,
+      var(--color-bg-page);
+  }
+  @media (min-width: 600px) {
+    :global(html body) {
+      background:
+        url("../assets/motifs/courbes-ordinateur.svg") top left / max(100%, 1440px) auto no-repeat,
+        var(--color-bg-page);
+    }
+  }
+
+  .page-texte {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: var(--space-6) var(--space-5) var(--space-14);
+  }
+  .article {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-6);
+    min-width: 0;
+  }
+
+  /* Fil d'Ariane : « Nomen › Confidentialité » ; sur téléphone, seulement la page (maquette). */
+  .fil ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .fil__accueil {
+    display: none;
+  }
+  .fil li + li::before {
+    content: "›";
+    margin-right: var(--space-2);
+    color: var(--color-text-secondary);
+  }
+  .fil .fil__accueil + li::before {
+    content: none;
+  }
+  .fil a {
+    color: var(--color-text-highlight);
+    text-decoration: none;
+  }
+  .fil a:hover {
+    text-decoration: underline;
+  }
+
+  .provisoire {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border-accent);
+    border-radius: var(--radius-lg);
+    background: var(--color-bg-surface);
+    color: var(--color-text-accent);
+  }
+
+  .tete {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+  .tete > * {
+    margin: 0;
+  }
+  .surtitre {
+    color: var(--color-text-highlight);
+  }
+  .titre {
+    font: 700 34px / 1.08 var(--font-titre);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+  .chapo {
+    font: 400 16px / 1.5 var(--font-texte);
+    color: var(--color-text-secondary);
+  }
+
+  .section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    scroll-margin-top: var(--space-6);
+  }
+  .section > * {
+    margin: 0;
+  }
+  .section ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-left: var(--space-5);
+  }
+  .section :global(a) {
+    color: var(--color-text-highlight);
+    overflow-wrap: anywhere;
+  }
+
+  .mise-a-jour {
+    margin: 0;
+    color: var(--color-text-secondary);
+  }
+
+  /* « Sur cette page » : seulement sur ordinateur (maquette téléphone sans encadré). */
+  .sommaire {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .page-texte {
+      padding: var(--space-8) var(--space-20) var(--space-20);
+    }
+    .page-texte--sommaire {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-14);
+    }
+    .article {
+      flex: 1;
+    }
+    .fil__accueil {
+      display: list-item;
+    }
+    .fil .fil__accueil + li::before {
+      content: "›";
+    }
+    .titre {
+      font-size: 58px;
+      line-height: 1.05;
+    }
+    .chapo {
+      font-size: 19px;
+    }
+    .sommaire {
+      position: sticky;
+      top: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      flex: 0 0 340px;
+      padding: var(--space-5);
+      border: 1px solid var(--color-border-subtle);
+      border-radius: var(--radius-xl);
+      background: var(--color-bg-surface);
+    }
+    .sommaire__titre {
+      margin: 0;
+      color: var(--color-text-highlight);
+    }
+    .sommaire ul {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .sommaire a {
+      color: var(--color-text-primary);
+      text-decoration: none;
+    }
+    .sommaire a:hover {
+      text-decoration: underline;
+    }
+  }
+</style>

@@ -36,6 +36,12 @@ const fr = {
     confidentialite: "Confidentialité",
     mentionsLegales: "Mentions légales",
   },
+  // Pages à propos, sources, confidentialité et mentions légales (QUE-42) ; leurs textes : pages-texte.ts.
+  pagesTexte: {
+    provisoire: "Texte provisoire — à faire relire avant la mise en ligne",
+    surCettePage: "Sur cette page",
+    miseAJour: "Dernière mise à jour :",
+  },
   piedDePage: {
     mention: "Nomen Nature · gratuit et sans publicité · données GBIF, Wikipédia, UICN, Pl@ntNet",
     mentionCourte: "Gratuit et sans publicité",
@@ -445,6 +451,11 @@ const en: Textes = {
     sources: "Sources and credits",
     confidentialite: "Privacy",
     mentionsLegales: "Legal notice",
+  },
+  pagesTexte: {
+    provisoire: "Draft text — to be reviewed before going live",
+    surCettePage: "On this page",
+    miseAJour: "Last updated:",
   },
   piedDePage: {
     mention: "Nomen Nature · free and ad-free · data from GBIF, Wikipedia, IUCN, Pl@ntNet",

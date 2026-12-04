@@ -78,3 +78,5 @@
 | **Homonyme** | Même nom latin donné à deux espèces de règnes différents (*Morus* est un mûrier et un fou de Bassan). Leurs fiches sont départagées par l'identifiant du Catalogue of Life à la fin de l'adresse. |
 | **Zones d'une espèce** | Pays et continents où une espèce a été observée au moins 5 fois (GBIF) ; servent au filtre « Où » de la page de résultats. |
 | **Shapefile** | Format de fichier courant pour les cartes (formes et attributs dans plusieurs fichiers). Natural Earth publie ses pays dans ce format ; notre outil de carte le lit lui-même. |
+| **nLPD / RGPD** | Lois sur la protection des données : la nouvelle loi suisse (nLPD, depuis septembre 2023) et le règlement européen (RGPD), qui s'applique aux visiteurs de l'Union européenne. Elles demandent de dire qui traite quelles données, pourquoi, avec quels services, et comment exercer ses droits : c'est la page « Confidentialité ». |
+| **Mentions légales** | Page qui dit qui publie le site (nom, canton, contact) et qui l'héberge, sous quelles licences sont le code et les contenus, et les limites des informations données. |

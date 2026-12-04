@@ -1,0 +1,17 @@
+---
+// Texte avec liens écrits [texte](adresse) (pages de texte, QUE-42 ; src/lib/pages-texte.ts) :
+// un lien vers un autre site s'ouvre dans un nouvel onglet et l'annonce (LienExterne), un lien
+// interne ou mailto reste dans l'onglet.
+import type { Langue } from "../i18n/langues";
+import { estExterne, segments } from "../lib/pages-texte";
+import LienExterne from "./LienExterne.astro";
+
+interface Props {
+  texte: string;
+  langue: Langue;
+}
+
+const { texte, langue } = Astro.props;
+---
+
+{segments(texte).map((s) => ("href" in s ? estExterne(s.href) ? <LienExterne href={s.href} langue={langue}>{s.texte}</LienExterne> : <a href={s.href}>{s.texte}</a> : s.texte))}

@@ -1,0 +1,17 @@
+---
+// Sources et crédits en anglais (lot 10, QUE-42 et QUE-44) : page de texte rendue à la demande, pour
+// citer les données du mois avec leurs DOI (/donnees/sources.json, écrit par l'import mensuel).
+import { contenuPageTexte, textesCitations } from "../../i18n/pages-texte";
+import { lireJson } from "../../lib/carte/serveur";
+import { sectionCitations, type FichierSources } from "../../lib/sources";
+import PageTexte from "../../vues/PageTexte.astro";
+
+export const prerender = false;
+
+const sources = await lireJson<FichierSources>("/donnees/sources.json", Astro.url);
+const contenu = contenuPageTexte("sources", "en");
+const avecCitations = { ...contenu, sections: [...contenu.sections, sectionCitations(sources, "en", textesCitations.en)] };
+Astro.response.headers.set("Cache-Control", "public, max-age=3600");
+---
+
+<PageTexte langue="en" page="sources" contenu={avecCitations} />
