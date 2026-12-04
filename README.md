@@ -24,7 +24,7 @@ Le huitième lot, **Autour de moi**, est terminé (v0.12.0) : la page `/fr/autou
 
 Le neuvième lot, **Identifier une plante**, est terminé (v0.13.0) : la page `/fr/identifier` permet de prendre ou de choisir une photo, réduite dans le téléphone avant l'envoi ; notre serveur l'envoie à Pl@ntNet (20 identifications par jour et par visiteur) et la page montre les trois espèces les plus probables, reliées à leur fiche.
 
-Le dixième lot, les **finitions avant l'ouverture**, est en cours : logo et favicon, plan du site pour les moteurs de recherche, pages « À propos », « Sources et crédits » (avec les DOI des données du mois), « Confidentialité » et « Mentions légales » (textes provisoires, à faire relire avant l'ouverture).
+Le dixième lot, les **finitions avant l'ouverture**, est terminé : logo et favicon, plan du site pour les moteurs de recherche, pages « À propos », « Sources et crédits » (avec les DOI des données du mois), « Confidentialité » et « Mentions légales » (textes relus).
 
 Le sixième lot, la **carte**, est terminé (v0.10.0) : la carte du monde est sur l'accueil, et chaque continent a sa page avec ses pays (`/fr/continent/europe`), zoomable à la souris, aux doigts et au clavier, et un panneau d'espèces (toutes, menacées, par groupe) pour le continent ou le pays choisi. Les courbes de niveau montrent où l'on a observé le plus d'espèces (GBIF).
 
