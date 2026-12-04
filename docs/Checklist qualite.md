@@ -36,4 +36,33 @@
 
 Rien : toutes les règles servent, certaines sous une forme adaptée.
 
+## Vérification avant l'ouverture (4 décembre 2026, QUE-45)
+
+Sur le site de test (`test.nomenature.org`, données de novembre) : les 562 adresses du plan des pages plus des fiches, des recherches et des pages d'erreur ; Lighthouse en téléphone 4G simulé sur 7 pages types ; liens internes et externes de ces pages.
+
+| # | Règle | Résultat |
+|---|---|---|
+| 1 | Confidentialité | ✅ En ligne en français et en anglais, d'après le code. ⏳ Relecture par une personne compétente, puis retrait du bandeau « texte provisoire » (Quentin). |
+| 2 | Mentions légales | ✅ En ligne (éditeur, contact, hébergeur, licences, limites). ⏳ Même relecture. |
+| 3 | Aucun secret côté navigateur | ✅ Clés Pl@ntNet et Sentry dans les secrets Cloudflare ; `.env` et `.dev.vars` ignorés (`.env.essai`, versionné, ne contient que le nom de l'environnement). |
+| 4 | HTTPS | ✅ HTTP redirigé vers HTTPS (301). Ajouté : en-têtes de sécurité sur toutes les réponses (HSTS, nosniff, politique de référent, permissions, cadres interdits). |
+| 5 | Pas de bannière de cookies | ✅ Aucun cookie, aucun script de statistiques ni de traceur. |
+| 6 | Titres et descriptions | ✅ Chaque page en a ; seuls doublons : les noms de pays identiques en français et en anglais (pages de langues différentes, reliées par hreflang). |
+| 7 | Image d'aperçu | ✅ Photo de l'espèce sur les fiches, image générique ailleurs, avec texte alternatif. |
+| 8 | Favicon | ✅ Sur chaque page (QUE-41). |
+| 9 | Plan du site et robots.txt | ✅ (QUE-43). Le site de test reste « noindex » et interdit aux robots, comme prévu. |
+| 10 | Texte alternatif | ✅ Aucune image sans `alt` ; les photos des cartes ont un `alt` vide parce que le nom de l'espèce est écrit juste dessous, dans le même lien. |
+| 11 | Images compressées | ✅ Relais de photos à la taille d'affichage (330, 500 px…), chargement différé ; Lighthouse ne signale rien. |
+| 12 | Vitesse | ✅ Performance 99 à 100 sur les 7 pages (accueil : affichage principal en 1,8 s, décalage 0,008) ; poids de 96 à 282 Ko. |
+| 13 | Contrastes | ✅ Accessibilité 100 dans Lighthouse, axe sans violation dans les tests. |
+| 14 | Téléphone | ✅ Aucun débordement horizontal à 375 px sur les écrans principaux. |
+| 15 | Page 404 | ✅ Dans le style du site, avec la recherche, « Retour à la carte » et « Autour de moi ». |
+| 16 | Liens cassés | ✅ 8 072 liens internes distincts et 150 fiches tirées au hasard répondent. Corrigé : DOI de WCVP faux dans la citation, vérification hebdomadaire des liens externes en échec depuis le 23.11 (sites qui refusent les robots). |
+| 17 | Formulaires | ✅ Recherche et photos validées dans le navigateur et sur le serveur (tests des lots 5 et 9). |
+| 18 | Limite par visiteur | ✅ 20 identifications par jour (lot 9). |
+| 19 | Statistiques | ✅ Analyses intégrées de Cloudflare, sans script ni cookie. |
+| 20 | Un seul bouton ambre | ✅ Au plus un bouton ambre visible par écran, sur ordinateur et sur téléphone. |
+
+Critères de réussite du brief : 2 (Suisse, menacées d'abord), 3 (carte de répartition sur chaque fiche), 4 (sans compte), 5 (rapide en 4G) et 6 (photographes et sources crédités, jusque sur les cartes des listes) sont vérifiés. ⏳ Le 1 (une photo d'arbre, son nom en moins de 10 secondes) est à essayer en balade par Quentin, sur son téléphone.
+
 Voir aussi : [Brief](01-Cadrage/Brief.md) · [Décisions](Decisions.md) · [Feuille de route](Feuille%20de%20route.md)

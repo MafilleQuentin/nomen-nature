@@ -10,9 +10,18 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 - Plan du site pour les moteurs de recherche : `/sitemap-index.xml` renvoie vers les pages (accueil, identifier, autour de moi, espèces menacées, continents, groupes, pays) et vers les fiches bien documentées, environ 99 000 adresses en 8 fichiers ; chaque adresse annonce sa version dans l'autre langue, aucune fiche courte (« noindex ») n'y figure, et les dates sont celles de l'import mensuel. Les fichiers des fiches sont préparés par l'outil des données (`tools/donnees/plan.ts`, nouvelle étape de l'import, et à l'installation d'un paquet qui n'en a pas). `robots.txt` donne l'adresse du plan ; le site de test continue de tout interdire (QUE-43).
 - Pages « À propos », « Sources et crédits », « Confidentialité » et « Mentions légales », en français et en anglais, d'après les maquettes : fil d'Ariane, titre, chapô, sections, encadré « Sur cette page » sur ordinateur, date de mise à jour, liens du pied de page. La confidentialité explique ce que le site fait vraiment : position arrondie et jamais enregistrée, photos envoyées à Pl@ntNet sans être gardées, limite d'identifications sur une empreinte du jour de l'adresse IP, pays du visiteur pour l'ordre des listes, statistiques sans cookies, erreurs envoyées à Sentry sans données personnelles. Les mentions légales donnent l'éditeur (Quentin Mafille, canton de Berne, Suisse), le contact `contact@nomenature.org`, l'hébergeur et les licences. Textes marqués « provisoires » en attendant une relecture (QUE-42).
 - « Sources et crédits » cite les données du mois avec leurs DOI, lus dans le fichier de l'import (`sources.json`) : édition du Catalogue of Life et chaque téléchargement GBIF (nombre de lignes, licence), puis WCVP, Wikidata et GeoNames ; les citations se mettent à jour seules après chaque import (QUE-44).
+- En-têtes de sécurité sur toutes les réponses, pages du serveur comme fichiers servis tels quels (`public/_headers`) : HTTPS imposé au navigateur pendant un an (HSTS), types de fichiers respectés, aucune page d'origine transmise aux autres sites, caméra et position réservées à nos pages, site impossible à afficher dans le cadre d'un autre (QUE-45).
 
 ### Modifié
 - Fiche espèce : « Le savais-tu ? » au lieu de « Sais-tu ? ». Les liens vers d'autres sites (Wikipédia, GBIF, source et licence de la photo) s'ouvrent dans un nouvel onglet, sans transmettre la page d'origine ; une petite flèche oblique le montre et les lecteurs d'écran entendent « nouvel onglet » (QUE-46).
+- Confidentialité : Pl@ntNet note seulement la date et l'heure de chaque demande, pour compter notre quota (d'après ses conditions, relues le 4 décembre 2026) (QUE-45).
+
+### Corrigé
+- Citation de la World Checklist of Vascular Plants (WCVP) : son DOI n'existait pas ; elle renvoie désormais à l'article de référence (*Scientific Data*, 2021). Elle s'affichera corrigée sur « Sources et crédits » après le prochain import (QUE-45).
+- Vérification hebdomadaire des liens externes, en échec depuis le 23 novembre : GBIF, l'UICN et le Catalogue of Life refusent les robots (réponse 403, la page existe), et une adresse locale de la documentation était testée (QUE-45).
+
+### Sécurité
+- Faille « déni de service » de `ws` (alerte npm « high »), utilisé seulement par les outils de développement de Cloudflare (miniflare) : version 8.23.1 imposée. `npm audit` ne signale plus rien ; l'ancienne alerte sur picomatch avait déjà disparu (QUE-45).
 
 ## [0.13.0] - 2026-12-02
 

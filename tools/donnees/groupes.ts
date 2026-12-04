@@ -80,7 +80,7 @@ export function groupe(t: Classification, formeDeVie = ""): Groupe | undefined {
 const URL_WCVP = "https://sftp.kew.org/pub/data-repositories/WCVP/wcvp.zip";
 
 export const CITATION_WCVP =
-  "Govaerts R (ed.). WCVP: World Checklist of Vascular Plants. Facilitated by the Royal Botanic Gardens, Kew. https://doi.org/10.34885/egs6-cp24";
+  "Govaerts R (ed.). WCVP: World Checklist of Vascular Plants. Facilitated by the Royal Botanic Gardens, Kew. Govaerts R et al. (2021), Scientific Data 8, 215, https://doi.org/10.1038/s41597-021-00997-6";
 
 /** Télécharge WCVP (~88 Mo), sauf si la copie locale a moins de 30 jours (WCVP change rarement). */
 export async function telechargerWcvp(dossier: string): Promise<string> {

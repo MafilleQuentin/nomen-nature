@@ -45,7 +45,7 @@ const fr: Record<PageTexte, ContenuPageTexte> = {
         id: "photos",
         titre: "Tes photos",
         paragraphes: [
-          "Quand tu identifies une plante, tes photos (cinq au plus) sont réduites dans ton appareil, puis envoyées à notre serveur, qui les transmet à Pl@ntNet, le service scientifique qui reconnaît l'espèce. Notre serveur les garde en mémoire le temps de la réponse, puis les oublie : il ne les enregistre pas et ne les publie pas. D'après sa documentation, Pl@ntNet ne garde pas non plus les images reçues par son service d'identification.",
+          "Quand tu identifies une plante, tes photos (cinq au plus) sont réduites dans ton appareil, puis envoyées à notre serveur, qui les transmet à Pl@ntNet, le service scientifique qui reconnaît l'espèce. Notre serveur les garde en mémoire le temps de la réponse, puis les oublie : il ne les enregistre pas et ne les publie pas. D'après sa documentation, Pl@ntNet ne garde pas non plus les images reçues par son service d'identification : il note seulement la date et l'heure de chaque demande, pour compter le quota de Nomen, sans rien qui te concerne.",
         ],
       },
       {
@@ -287,7 +287,7 @@ const en: Record<PageTexte, ContenuPageTexte> = {
         id: "photos",
         titre: "Your photos",
         paragraphes: [
-          "When you identify a plant, your photos (five at most) are resized on your device, then sent to our server, which passes them on to Pl@ntNet, the scientific service that recognises the species. Our server keeps them in memory while waiting for the answer, then forgets them: it does not store or publish them. According to its documentation, Pl@ntNet does not keep the images sent to its identification service either.",
+          "When you identify a plant, your photos (five at most) are resized on your device, then sent to our server, which passes them on to Pl@ntNet, the scientific service that recognises the species. Our server keeps them in memory while waiting for the answer, then forgets them: it does not store or publish them. According to its documentation, Pl@ntNet does not keep the images sent to its identification service either: it only records the date and time of each request, to count Nomen's quota, with nothing about you.",
         ],
       },
       {
