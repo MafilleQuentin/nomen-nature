@@ -1,0 +1,7 @@
+---
+// À propos en anglais (lot 10, QUE-42) : page de texte, construite d'avance (src/vues/PageTexte.astro).
+import { contenuPageTexte } from "../../i18n/pages-texte";
+import PageTexte from "../../vues/PageTexte.astro";
+---
+
+<PageTexte langue="en" page="aPropos" contenu={contenuPageTexte("aPropos", "en")} />

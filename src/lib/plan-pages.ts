@@ -1,8 +1,7 @@
 // Pages du site hors fiches, pour /sitemap-pages.xml (lot 10, QUE-43) : accueil, identifier,
-// autour de moi, espèces menacées, continents, groupes et pays (ceux qui ont des listes ce mois-ci).
-// Les pages de recherche (« noindex ») et les variantes avec un choix (?groupe=…, ?tri=…) n'y sont
-// pas. Les pages légales s'ajouteront ici quand elles existeront (QUE-42) : le test du navigateur
-// vérifie que chaque adresse du plan répond.
+// autour de moi, espèces menacées, pages de texte (QUE-42), continents, groupes et pays (ceux qui
+// ont des listes ce mois-ci). Les pages de recherche (« noindex ») et les variantes avec un choix
+// (?groupe=…, ?tri=…) n'y sont pas. Le test du navigateur vérifie que chaque adresse du plan répond.
 import { langues, type Langue } from "../i18n/langues.ts";
 import { t } from "../i18n/textes.ts";
 import { CONTINENTS } from "./carte/continents.ts";
@@ -13,7 +12,7 @@ import type { PagePlan } from "./plan.ts";
 
 const parLangue = (adresse: (l: Langue) => string) => Object.fromEntries(langues.map((l) => [l, adresse(l)])) as Record<Langue, string>;
 
-/** Pages de la table des adresses : x-default vers la racine (accueil, identifier), sinon vers le français. */
+/** Pages de la table des adresses : x-default vers la racine (accueil, identifier, pages de texte), sinon vers le français. */
 function pageFixe(page: Page, parDefaut: "racine" | "fr", lastmod?: string): PagePlan {
   const versions = traductions(page);
   return { versions, parDefaut: parDefaut === "racine" ? "/" : versions.fr, ...(lastmod ? { lastmod } : {}) };
@@ -35,6 +34,10 @@ export function pagesDuSite(codesPays: readonly string[], date?: string): PagePl
     pageFixe("identifier", "racine"),
     pageFixe("autourDeMoi", "fr"),
     pageFixe("menacees", "fr", date),
+    pageFixe("aPropos", "racine"),
+    pageFixe("sources", "racine", date),
+    pageFixe("confidentialite", "racine"),
+    pageFixe("mentionsLegales", "racine"),
     ...Object.values(CONTINENTS).map((c) => pageTraduite(parLangue((l) => lienContinent(c.adresse, l)), date)),
     ...groupes.map((g) => pageTraduite(parLangue((l) => lienGroupe(adresseGroupe(g, l), l)), date)),
     ...[...codesPays].sort().map((code) => pageTraduite(parLangue((l) => lienPays(adressePays(code, l), l)), date)),
