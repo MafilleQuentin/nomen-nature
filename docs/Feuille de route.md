@@ -26,7 +26,7 @@ Découpés le 18.11.2026 dans le projet Linear [Nomen Nature — V1](https://lin
 | 7 | **Listes et accueil** : page pays, liste d'un groupe, espèces menacées, accueil | QUE-32 à QUE-34 | v0.11.0 | ✅ Terminé (30.11.2026) |
 | 8 | **Autour de moi** : demande de position ou choix d'un lieu, rayon 5/25/100 km, carte et liste | QUE-35, QUE-36 | v0.12.0 | ✅ Terminé (02.12.2026) |
 | 9 | **Identifier une plante** : clé Pl@ntNet, photo, Worker avec limite, résultats et erreurs | QUE-37 à QUE-40 | v0.13.0 | ✅ Terminé (02.12.2026) |
-| 10 | **Finitions avant ouverture** : logo et favicon, pages légales, plan du site, DOI GBIF, retouches de la fiche, checklist complète | QUE-41 à QUE-46, QUE-49 | v0.14.0 | ⏳ En cours (logo, retouches de la fiche, plan du site, adresse de contact, pages légales et DOI faits ; reste la checklist complète, QUE-45) |
+| 10 | **Finitions avant ouverture** : logo et favicon, pages légales, plan du site, DOI GBIF, retouches de la fiche, checklist complète | QUE-41 à QUE-46, QUE-49 | v0.14.0 | ⏳ En cours (logo, retouches de la fiche, plan du site, adresse de contact, pages légales, DOI et vérification de la checklist faits ; restent la relecture des textes légaux et l'essai d'Identifier en balade, QUE-45) |
 
 L'ouverture au public (étape 6) sera la **v1.0.0**.
 
