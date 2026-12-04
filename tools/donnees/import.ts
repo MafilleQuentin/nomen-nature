@@ -12,7 +12,8 @@
 // 8. courbes de niveau de la carte, d'après les espèces par case d'un degré (tools/carte/courbes.ts) ;
 // 9. listes par pays et par continent (listes.ts) ;
 // 10. villes de plus de 15 000 habitants de GeoNames, pour « Autour de moi » (villes.ts) ;
-// 11. sources.json : éditions, DOI, licences et citations, pour la page des crédits.
+// 11. sources.json : éditions, DOI, licences et citations, pour la page des crédits ;
+// 12. plan du site des fiches bien documentées, daté de l'import (plan.ts).
 //
 // Le paquet est le dossier tools/donnees/data/paquet/ : à zipper tel quel (le workflow
 // GitHub le fait), puis à installer dans public/donnees/ avant de construire le site
@@ -27,6 +28,7 @@ import { CITATION_WCVP, classer, telechargerWcvp } from "./groupes.ts";
 import { CITATION_FAITS, construireFiches, FICHIER_COMPLEMENTS } from "./fiches.ts";
 import { construire } from "./index-recherche.ts";
 import { construireListes } from "./listes.ts";
+import { ecrirePlan } from "./plan.ts";
 import { CITATION_WIKIDATA, calculer } from "./score.ts";
 import { CITATION_GEONAMES, construireVilles } from "./villes.ts";
 import { construireZones } from "./zones.ts";
@@ -103,4 +105,7 @@ writeFileSync(join(PAQUET, "sources.json"), JSON.stringify(sources, null, 2) + "
 const mois = sources.construction.slice(0, 7);
 writeFileSync(join(DONNEES, "paquet-nom.txt"), `donnees-${mois}\n`);
 console.log(JSON.parse(readFileSync(join(PAQUET, "sources.json"), "utf8")));
+
+etape("12. Plan du site des fiches");
+console.log(ecrirePlan(PAQUET));
 console.log(`\nPaquet prêt : ${PAQUET} (release « donnees-${mois} »)`);

@@ -4,11 +4,13 @@
 //   du Worker (construction, tests), Sentry n'est pas initialisé et captureException ne fait rien ;
 // - les fiches espèces complètes sont gardées un jour dans le cache de Cloudflare (QUE-26,
 //   src/lib/cache.ts) : une fiche déjà vue est renvoyée sans rien recalculer ni rappeler
-//   Wikipédia, Commons ou GBIF. L'en-tête X-Cache-Fiche dit si elle venait du cache.
+//   Wikipédia, Commons ou GBIF. L'en-tête X-Cache-Fiche dit si elle venait du cache ;
+// - chaque réponse du serveur reçoit les en-têtes de sécurité (src/lib/securite.ts).
 import * as Sentry from "@sentry/cloudflare";
 import { defineMiddleware } from "astro:middleware";
 import { env } from "cloudflare:workers";
 import { cleDeCache, dependDuVisiteur, DUREE_CACHE_PAGE, DUREE_NAVIGATEUR, EN_TETE_CACHE, estPageEnCache } from "./lib/cache";
+import { ajouterEnTetesSecurite, avecEnTetesSecurite } from "./lib/securite";
 
 function cacheCloudflare(): Cache | undefined {
   return typeof caches !== "undefined" && "default" in caches ? (caches as unknown as { default: Cache }).default : undefined;
@@ -18,7 +20,7 @@ export const onRequest = defineMiddleware(async (contexte, suite) => {
   try {
     const { request, url } = contexte;
     const cache = request.method === "GET" && estPageEnCache(url.pathname) ? cacheCloudflare() : undefined;
-    if (!cache) return await suite();
+    if (!cache) return avecEnTetesSecurite(await suite());
 
     // Pays du visiteur (Cloudflare) : seulement dans la clé des pages qui en dépendent (l'accueil).
     const pays = (request as Request & { cf?: { country?: unknown } }).cf?.country;
@@ -29,6 +31,7 @@ export const onRequest = defineMiddleware(async (contexte, suite) => {
       const reponse = new Response(connue.body, connue);
       reponse.headers.set("Cache-Control", `${portee}, max-age=${DUREE_NAVIGATEUR}`);
       reponse.headers.set("X-Cache-Fiche", "HIT");
+      ajouterEnTetesSecurite(reponse.headers);
       return reponse;
     }
 
@@ -37,6 +40,7 @@ export const onRequest = defineMiddleware(async (contexte, suite) => {
     const peutCacher = reponse.status === 200 && entetes.has(EN_TETE_CACHE);
     entetes.delete(EN_TETE_CACHE);
     entetes.set("X-Cache-Fiche", "MISS");
+    ajouterEnTetesSecurite(entetes);
     if (!peutCacher) return new Response(reponse.body, { status: reponse.status, statusText: reponse.statusText, headers: entetes });
 
     const html = await reponse.text();

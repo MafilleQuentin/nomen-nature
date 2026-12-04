@@ -137,13 +137,13 @@ const adresses = {
 
 <style>
   /* Fond de courbes de niveau sur toute la page, comme la page introuvable (maquette). */
-  :global(body) {
+  :global(html body) {
     background:
       url("../assets/motifs/courbes-telephone.svg") top left / max(100%, 390px) auto no-repeat,
       var(--color-bg-page);
   }
   @media (min-width: 600px) {
-    :global(body) {
+    :global(html body) {
       background:
         url("../assets/motifs/courbes-ordinateur.svg") top left / max(100%, 1440px) auto no-repeat,
         var(--color-bg-page);

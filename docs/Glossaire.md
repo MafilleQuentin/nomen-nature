@@ -20,6 +20,7 @@
 | **Pl@ntNet** | Service scientifique gratuit d'identification des plantes par photo. |
 | **CC BY, CC BY-SA, CC BY-NC, CC0** | Licences Creative Commons. BY : créditer l'auteur. SA : partager sous la même licence. NC : pas d'usage commercial. CC0 : aucune condition. |
 | **WCAG AA** | Niveau de référence des règles d'accessibilité du web (contrastes, clavier, lecteurs d'écran…). |
+| **Plan du site (sitemap)** | Fichiers XML qui donnent aux moteurs de recherche la liste des pages à indexer, avec leur version dans l'autre langue. Le nôtre ne liste que les pages indexables : pas de fiche courte, pas de page de recherche. `robots.txt` donne son adresse. |
 | **V1** | Première version publique du site. |
 | **FigJam / Figma** | Outils de conception : FigJam pour les schémas de parcours, Figma pour les maquettes. |
 | **Release** | Version publiée et numérotée du projet (ex. v0.1.0), avec la liste de ses changements. |
@@ -77,3 +78,6 @@
 | **Homonyme** | Même nom latin donné à deux espèces de règnes différents (*Morus* est un mûrier et un fou de Bassan). Leurs fiches sont départagées par l'identifiant du Catalogue of Life à la fin de l'adresse. |
 | **Zones d'une espèce** | Pays et continents où une espèce a été observée au moins 5 fois (GBIF) ; servent au filtre « Où » de la page de résultats. |
 | **Shapefile** | Format de fichier courant pour les cartes (formes et attributs dans plusieurs fichiers). Natural Earth publie ses pays dans ce format ; notre outil de carte le lit lui-même. |
+| **nLPD / RGPD** | Lois sur la protection des données : la nouvelle loi suisse (nLPD, depuis septembre 2023) et le règlement européen (RGPD), qui s'applique aux visiteurs de l'Union européenne. Elles demandent de dire qui traite quelles données, pourquoi, avec quels services, et comment exercer ses droits : c'est la page « Confidentialité ». |
+| **Mentions légales** | Page qui dit qui publie le site (nom, canton, contact) et qui l'héberge, sous quelles licences sont le code et les contenus, et les limites des informations données. |
+| **En-têtes de sécurité (HSTS, CSP)** | Consignes que le serveur envoie au navigateur avec chaque page. HSTS : « utilise toujours HTTPS pour ce site » ; CSP (*Content Security Policy*) : ce que la page a le droit de faire, par exemple ne jamais s'afficher dans le cadre d'un autre site. Nomen les définit dans `src/lib/securite.ts`. |

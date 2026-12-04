@@ -11,6 +11,7 @@ test("fiche du chêne pédonculé en français", async ({ page }) => {
   await expect(page.getByText("Quercus robur", { exact: true })).toBeVisible();
   await expect(page.getByText("LC · Préoccupation mineure").first()).toBeVisible();
   await expect(page.getByText("EN · English oak")).toBeVisible();
+  await expect(page.getByText("Le savais-tu ?", { exact: true })).toBeVisible();
   await expect(page.getByText("Cette espèce peut vivre jusqu'à 929 ans.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Où le trouver ?" })).toBeVisible();
   await expect(page.getByText("Europe", { exact: true })).toBeVisible();
@@ -23,6 +24,7 @@ test("fiche du chêne pédonculé en anglais, avec les liens vers l'autre langue
   await page.goto("/en/species/quercus-robur");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("English oak");
   await expect(page.getByText("FR · Chêne pédonculé")).toBeVisible();
+  await expect(page.getByText("Did you know?", { exact: true })).toBeVisible();
   await expect(page.getByText("This species can live up to 929 years.")).toBeVisible();
   await expect(page.locator('link[rel="alternate"][hreflang="fr"]')).toHaveAttribute("href", "https://nomenature.org/fr/espece/quercus-robur");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://nomenature.org/en/species/quercus-robur");
@@ -37,7 +39,11 @@ test("fiche courte : nom latin en titre, ce qui manque, lien vers GBIF (QUE-23)"
   await expect(page.getByText("Fiche courte")).toBeVisible();
   // La photo vient d'iNaturalist quand il en a une (réseau) : seul le début de la phrase est sûr.
   await expect(page.getByText(/encore peu documentée dans les bases ouvertes : pas de nom français(, pas de description| ni de description)/)).toBeVisible();
-  await expect(page.getByRole("link", { name: /Voir l'espèce sur GBIF/ })).toHaveAttribute("href", /^https:\/\/www\.gbif\.org\/species\//);
+  // Lien vers un autre site : nouvel onglet annoncé, sans transmettre la page d'origine (QUE-46).
+  const gbif = page.getByRole("link", { name: "Voir l'espèce sur GBIF (nouvel onglet)" });
+  await expect(gbif).toHaveAttribute("href", /^https:\/\/www\.gbif\.org\/species\//);
+  await expect(gbif).toHaveAttribute("target", "_blank");
+  await expect(gbif).toHaveAttribute("rel", "noopener noreferrer");
   await expect(page.getByText("aire connue")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Du même genre ou de la même famille" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Où l'a-t-on observé ?" })).toBeVisible();
@@ -54,6 +60,21 @@ test("une fiche complète n'a pas l'encadré « Fiche courte »", async ({ page 
   await page.goto("/fr/espece/quercus-robur");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Chêne pédonculé");
   await expect(page.getByText("Fiche courte")).toHaveCount(0);
+});
+
+test("l'aire principale mène à la page du continent, où l'on choisit un pays (04.12.2026)", async ({ page }) => {
+  await page.goto("/fr/espece/quercus-robur");
+  const aire = page.locator(".statistique", { hasText: "aire principale" }).getByRole("link");
+  await expect(aire).toHaveAttribute("href", /^\/fr\/continent\/[a-z-]+$/);
+  await aire.click();
+  await expect(page).toHaveURL(/\/fr\/continent\//);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+  await page.goto("/en/species/quercus-robur");
+  await expect(page.locator(".statistique", { hasText: "main range" }).getByRole("link")).toHaveAttribute("href", /^\/en\/continent\/[a-z-]+$/);
+
+  await page.goto("/fr/espece/agrilus-obscuricollis");
+  await expect(page.locator(".statistique", { hasText: "aire connue" }).getByRole("link")).toHaveAttribute("href", /^\/fr\/continent\/[a-z-]+$/);
 });
 
 test("une espèce inconnue donne la page introuvable, code 404", async ({ request, page }) => {

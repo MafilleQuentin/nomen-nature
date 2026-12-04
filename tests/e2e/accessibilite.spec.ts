@@ -26,6 +26,10 @@ const pages = [
   { nom: "autour de moi, lieu (fr)", chemin: "/fr/autour-de-moi?lat=46.20&lon=6.15" },
   { nom: "identifier une plante (fr)", chemin: "/fr/identifier" },
   { nom: "identifier une plante (en)", chemin: "/en/identify" },
+  { nom: "confidentialité (fr)", chemin: "/fr/confidentialite" },
+  { nom: "mentions légales (en)", chemin: "/en/legal-notice" },
+  { nom: "à propos (fr)", chemin: "/fr/a-propos" },
+  { nom: "sources et crédits (fr)", chemin: "/fr/sources-et-credits" },
 ];
 
 async function auditer(page: Page) {

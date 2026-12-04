@@ -8,7 +8,7 @@ Bienvenue dans le coffre du projet. Ce coffre est tenu à jour par Claude à cha
 
 **Étape actuelle : 5 — Développement de la V1.** Le cadrage, les parcours, les maquettes et la stack technique sont terminés et validés.
 
-→ [Feuille de route](Feuille%20de%20route.md) · [Dernière note du journal](03-Journal/2026-11-18.md)
+→ [Feuille de route](Feuille%20de%20route.md) · [Dernière note du journal](03-Journal/2026-12-04.md)
 
 ## Les notes
 

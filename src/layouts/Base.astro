@@ -18,7 +18,7 @@ interface Props {
   /** Ou, pour une page hors de la table (fiche espèce), ses adresses dans chaque langue. */
   adresses?: Record<Langue, string>;
   indexer?: boolean;
-  /** Image d'aperçu des partages (adresse sur notre site) ; sans elle, pas d'image pour l'instant (lot 10). */
+  /** Image d'aperçu des partages (adresse sur notre site) ; sans elle, l'image générique du logo. */
   image?: { url: string; alt: string; largeur: number; hauteur: number } | undefined;
   typeOg?: "website" | "article";
   /** Image préchargée dès l'en-tête : la plus grande de l'écran, quand elle vient tard dans la page (accueil). */
@@ -27,6 +27,8 @@ interface Props {
 
 const { titre, description, langue, page, adresses, indexer = true, image, typeOg = "website", prechargement } = Astro.props;
 const textes = t(langue);
+// Image générique (logo sur courbes de niveau) pour les pages sans photo.
+const apercu = image ?? { url: "/og-nomen.png", alt: textes.general.apercu };
 
 // Versions de la page dans chaque langue. Une page sans clé (page de contrôle) renvoie
 // vers l'accueil de l'autre langue et n'annonce pas de version traduite.
@@ -55,10 +57,18 @@ const absolue = (chemin: string) => new URL(chemin, Astro.site).href;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={absolue(traduite ? versions[langue] : Astro.url.pathname)} />
     <meta property="og:locale" content={langue === "fr" ? "fr_FR" : "en_GB"} />
-    {image?.url && <meta property="og:image" content={absolue(image.url)} />}
-    {image?.url && <meta property="og:image:alt" content={image.alt} />}
-    <meta name="twitter:card" content={image?.url ? "summary_large_image" : "summary"} />
+    <meta property="og:image" content={absolue(apercu.url)} />
+    <meta property="og:image:alt" content={apercu.alt} />
+    {/* Dimensions connues seulement pour l'image générique (celles d'une photo sont celles de l'original). */}
+    {!image && <meta property="og:image:width" content="1200" />}
+    {!image && <meta property="og:image:height" content="630" />}
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#0f2a21" />
+    <!-- Icônes : « seul dans l'onglet (lisible à 16 px), ‹N› sur l'écran d'accueil. -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <!-- Préchargement : seulement les polices visibles dès l'arrivée (titres et texte courant). -->
     <Font cssVariable="--font-titre" preload={[{ subset: "latin" }]} />
     <Font cssVariable="--font-texte" preload={[{ subset: "latin", weight: 400, style: "normal" }]} />

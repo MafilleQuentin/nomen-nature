@@ -1,8 +1,11 @@
 // Mise en forme des données d'une fiche espèce (lot 4, QUE-22) : noms, statut, chiffres,
-// phrase « Sais-tu ? », résumé Wikipédia. Fonctions pures, testées dans tests/unit/fiche.test.ts.
+// phrase « Le savais-tu ? », résumé Wikipédia. Fonctions pures, testées dans tests/unit/fiche.test.ts.
 import type { Langue } from "../../i18n/langues.ts";
 import { t } from "../../i18n/textes.ts";
 import type { Faits, Fiche } from "./fiche.ts";
+import type { Manque } from "./manques.ts";
+
+export { manques, type Manque } from "./manques.ts";
 
 export type Statut = keyof ReturnType<typeof t>["statuts"];
 
@@ -99,7 +102,7 @@ function duree(ans: number, langue: Langue): string {
 }
 
 /**
- * Phrase « Sais-tu ? » d'après les faits de Wikidata, ou une chaîne vide s'il n'y en a pas :
+ * Phrase « Le savais-tu ? » d'après les faits de Wikidata, ou une chaîne vide s'il n'y en a pas :
  * « Cette espèce peut vivre jusqu'à 25 ans, peser jusqu'à 4,5 kg et atteindre 2,8 m d'envergure. »
  */
 export function phraseSaisTu(faits: Faits, langue: Langue): string {
@@ -129,22 +132,6 @@ export function couperResume(texte: string, max = 450): string {
   }
   if (resultat.trim()) return resultat.trim();
   return `${propre.slice(0, max).replace(/\s+\S*$/, "")}…`;
-}
-
-export type Manque = "nom" | "description" | "photo";
-
-/**
- * Ce qui manque à une fiche pour être complète (QUE-23) : nom courant dans la langue de la page,
- * description (un article Wikipédia, quelle que soit sa langue), photo libre. Une fiche à laquelle il
- * manque au moins une de ces choses est une « fiche courte ». En français, c'est la règle
- * « bien documentée » du score (photo, nom français, article).
- */
-export function manques(fiche: Pick<Fiche, "nomFr" | "nomEn" | "photo">, langue: Langue, avecArticle: boolean): Manque[] {
-  const liste: Manque[] = [];
-  if (!(langue === "fr" ? fiche.nomFr : fiche.nomEn)) liste.push("nom");
-  if (!avecArticle) liste.push("description");
-  if (!fiche.photo) liste.push("photo");
-  return liste;
 }
 
 /** « pas de nom français, pas de description ni de photo libre » ; « no English name, no description or free photo ». */

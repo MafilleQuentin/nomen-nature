@@ -23,7 +23,7 @@ Le FigJam contient quatre schémas, de gauche à droite :
 - Monde : continents en couleurs. Un clic zoome sur le continent ; le zoom libre reste possible.
 - Continent : les pays apparaissent, un panneau liste les espèces du continent.
 - Pays : panneau des espèces du pays, menacées en premier, filtrable par groupe et par statut.
-- Depuis la fiche, la carte de répartition permet de revenir sur un pays (« Voir ce pays »).
+- Depuis la fiche, l'« aire principale » mène à la page du continent, où l'on choisit un pays (décision du 4 décembre 2026, au lieu de « Voir ce pays »).
 
 ## 3. Identifier une plante
 

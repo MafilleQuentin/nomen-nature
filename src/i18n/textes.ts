@@ -6,6 +6,8 @@ const fr = {
   general: {
     allerAuContenu: "Aller au contenu",
     logo: "Nomen Nature, accueil",
+    nouvelOnglet: "(nouvel onglet)",
+    apercu: "Logo de Nomen Nature : « Nomen » entre guillemets, sur des courbes de niveau",
   },
   enTete: {
     navigation: "Navigation principale",
@@ -33,6 +35,11 @@ const fr = {
     sources: "Sources et crédits",
     confidentialite: "Confidentialité",
     mentionsLegales: "Mentions légales",
+  },
+  // Pages à propos, sources, confidentialité et mentions légales (QUE-42) ; leurs textes : pages-texte.ts.
+  pagesTexte: {
+    surCettePage: "Sur cette page",
+    miseAJour: "Dernière mise à jour :",
   },
   piedDePage: {
     mention: "Nomen Nature · gratuit et sans publicité · données GBIF, Wikipédia, UICN, Pl@ntNet",
@@ -304,7 +311,7 @@ const fr = {
     descriptionLatin: "{latin}, {statut} sur la Liste rouge de l'UICN : où l'a-t-on observé dans le monde, espèces du même genre.",
     filAriane: "Classification",
     autreNom: "EN · {nom}",
-    saisTu: "Sais-tu ?",
+    saisTu: "Le savais-tu ?",
     lireLaSuite: "Lire la suite sur Wikipédia",
     resumeAutreLangue: "Résumé en anglais :",
     sourceResume: "Résumé : Wikipédia (CC BY-SA)",
@@ -415,6 +422,8 @@ const en: Textes = {
   general: {
     allerAuContenu: "Skip to content",
     logo: "Nomen Nature, home",
+    nouvelOnglet: "(opens in a new tab)",
+    apercu: "Nomen Nature logo: “Nomen” between quotation marks, over contour lines",
   },
   enTete: {
     navigation: "Main navigation",
@@ -441,6 +450,10 @@ const en: Textes = {
     sources: "Sources and credits",
     confidentialite: "Privacy",
     mentionsLegales: "Legal notice",
+  },
+  pagesTexte: {
+    surCettePage: "On this page",
+    miseAJour: "Last updated:",
   },
   piedDePage: {
     mention: "Nomen Nature · free and ad-free · data from GBIF, Wikipedia, IUCN, Pl@ntNet",

@@ -13,9 +13,10 @@
         "http://127.0.0.1:8789/fr/groupe/oiseaux",
         "http://127.0.0.1:8789/fr/autour-de-moi",
         "http://127.0.0.1:8789/fr/identifier",
+        "http://127.0.0.1:8789/fr/confidentialite",
         "http://127.0.0.1:8789/fr/recherche?q=chene"
       ],
-      "numberOfRuns": 3,
+      "numberOfRuns": 5,
       "settings": {
         "chromeFlags": "--headless=new --no-sandbox",
         "disableFullPageScreenshot": true
@@ -30,7 +31,7 @@
               "error",
               {
                 "minScore": 0.9,
-                "aggregationMethod": "median-run"
+                "aggregationMethod": "median"
               }
             ],
             "categories:accessibility": [
@@ -55,7 +56,7 @@
               "error",
               {
                 "maxNumericValue": 2500,
-                "aggregationMethod": "median-run"
+                "aggregationMethod": "median"
               }
             ],
             "cumulative-layout-shift": [
@@ -97,7 +98,7 @@
               "error",
               {
                 "minScore": 0.9,
-                "aggregationMethod": "median-run"
+                "aggregationMethod": "median"
               }
             ],
             "categories:accessibility": [
@@ -122,7 +123,7 @@
               "error",
               {
                 "maxNumericValue": 2500,
-                "aggregationMethod": "median-run"
+                "aggregationMethod": "median"
               }
             ],
             "cumulative-layout-shift": [
@@ -164,7 +165,7 @@
               "error",
               {
                 "minScore": 0.9,
-                "aggregationMethod": "median-run"
+                "aggregationMethod": "median"
               }
             ],
             "categories:accessibility": [
@@ -189,7 +190,7 @@
               "error",
               {
                 "maxNumericValue": 3000,
-                "aggregationMethod": "median-run"
+                "aggregationMethod": "median"
               }
             ],
             "cumulative-layout-shift": [
@@ -231,7 +232,7 @@
               "error",
               {
                 "minScore": 0.9,
-                "aggregationMethod": "median-run"
+                "aggregationMethod": "median"
               }
             ],
             "categories:accessibility": [
@@ -250,7 +251,7 @@
               "error",
               {
                 "maxNumericValue": 2500,
-                "aggregationMethod": "median-run"
+                "aggregationMethod": "median"
               }
             ],
             "cumulative-layout-shift": [
