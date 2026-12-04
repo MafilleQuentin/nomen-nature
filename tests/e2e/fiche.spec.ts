@@ -62,6 +62,21 @@ test("une fiche complète n'a pas l'encadré « Fiche courte »", async ({ page 
   await expect(page.getByText("Fiche courte")).toHaveCount(0);
 });
 
+test("l'aire principale mène à la page du continent, où l'on choisit un pays (04.12.2026)", async ({ page }) => {
+  await page.goto("/fr/espece/quercus-robur");
+  const aire = page.locator(".statistique", { hasText: "aire principale" }).getByRole("link");
+  await expect(aire).toHaveAttribute("href", /^\/fr\/continent\/[a-z-]+$/);
+  await aire.click();
+  await expect(page).toHaveURL(/\/fr\/continent\//);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+  await page.goto("/en/species/quercus-robur");
+  await expect(page.locator(".statistique", { hasText: "main range" }).getByRole("link")).toHaveAttribute("href", /^\/en\/continent\/[a-z-]+$/);
+
+  await page.goto("/fr/espece/agrilus-obscuricollis");
+  await expect(page.locator(".statistique", { hasText: "aire connue" }).getByRole("link")).toHaveAttribute("href", /^\/fr\/continent\/[a-z-]+$/);
+});
+
 test("une espèce inconnue donne la page introuvable, code 404", async ({ request, page }) => {
   expect((await request.get("/fr/espece/quercus-inexistant")).status()).toBe(404);
   expect((await request.get("/en/species/pas-une-espece")).status()).toBe(404);
