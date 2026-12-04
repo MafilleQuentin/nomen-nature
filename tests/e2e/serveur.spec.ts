@@ -9,7 +9,7 @@ test("l'erreur volontaire n'existe que sur le site de test", async ({ request })
 test("robots.txt ouvre le site aux moteurs de recherche", async ({ request }) => {
   const reponse = await request.get("/robots.txt");
   expect(reponse.status()).toBe(200);
-  expect(await reponse.text()).toBe("User-agent: *\nAllow: /\n");
+  expect(await reponse.text()).toBe("User-agent: *\nAllow: /\n\nSitemap: https://nomenature.org/sitemap-index.xml\n");
 });
 
 test("les pages publiques ne sont pas marquées « noindex »", async ({ request }) => {
