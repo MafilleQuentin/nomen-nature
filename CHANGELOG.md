@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+## [0.14.0] - 2026-12-04
+
 ### Ajouté
 - Le vrai logo, choisi parmi trois pistes : « Nomen » entre guillemets (nommer le vivant), lettres crème et guillemets menthe, dans l'en-tête. Favicon (un grand « lisible à 16 px), icônes pour l'écran d'accueil du téléphone (‹N›) et manifeste, image d'aperçu générique pour les partages des pages sans photo. Fichiers maîtres dans `docs/02-Conception/logo/` (QUE-41).
 - Plan du site pour les moteurs de recherche : `/sitemap-index.xml` renvoie vers les pages (accueil, identifier, autour de moi, espèces menacées, continents, groupes, pays) et vers les fiches bien documentées, environ 99 000 adresses en 8 fichiers ; chaque adresse annonce sa version dans l'autre langue, aucune fiche courte (« noindex ») n'y figure, et les dates sont celles de l'import mensuel. Les fichiers des fiches sont préparés par l'outil des données (`tools/donnees/plan.ts`, nouvelle étape de l'import, et à l'installation d'un paquet qui n'en a pas). `robots.txt` donne l'adresse du plan ; le site de test continue de tout interdire (QUE-43).
@@ -250,7 +252,8 @@ Fin du cadrage : le projet est défini, aucune ligne de code encore.
 - Coffre Obsidian dans `docs/`.
 - Licence MIT.
 
-[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.13.0...HEAD
+[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.10.0...v0.11.0
