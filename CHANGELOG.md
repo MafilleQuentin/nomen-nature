@@ -16,10 +16,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 - Fiche espèce : « Le savais-tu ? » au lieu de « Sais-tu ? ». Les liens vers d'autres sites (Wikipédia, GBIF, source et licence de la photo) s'ouvrent dans un nouvel onglet, sans transmettre la page d'origine ; une petite flèche oblique le montre et les lecteurs d'écran entendent « nouvel onglet » (QUE-46).
 - Confidentialité : Pl@ntNet note seulement la date et l'heure de chaque demande, pour compter notre quota (d'après ses conditions, relues le 4 décembre 2026) (QUE-45).
 - Vérification de la vitesse (Lighthouse) : 5 mesures par page au lieu de 3, et la médiane de chaque valeur. Un pic isolé de la machine de GitHub ne fait plus échouer une pull request ; les seuils ne changent pas.
+- Fiche espèce : l'« aire principale » (ou l'« aire connue » d'une fiche courte) est un lien vers la page du continent, où l'on choisit un pays.
 
 ### Corrigé
 - Citation de la World Checklist of Vascular Plants (WCVP) : son DOI n'existait pas ; elle renvoie désormais à l'article de référence (*Scientific Data*, 2021). Elle s'affichera corrigée sur « Sources et crédits » après le prochain import (QUE-45).
 - Vérification hebdomadaire des liens externes, en échec depuis le 23 novembre : GBIF, l'UICN et le Catalogue of Life refusent les robots (réponse 403, la page existe), et une adresse locale de la documentation était testée (QUE-45).
+- Fond de courbes de niveau absent de la page introuvable (404) et des résultats de recherche sur le site de test : la règle de la page l'emporte désormais toujours sur celle du gabarit, quel que soit l'ordre des feuilles de style.
 
 ### Sécurité
 - Faille « déni de service » de `ws` (alerte npm « high »), utilisé seulement par les outils de développement de Cloudflare (miniflare) : version 8.23.1 imposée. `npm audit` ne signale plus rien ; l'ancienne alerte sur picomatch avait déjà disparu (QUE-45).

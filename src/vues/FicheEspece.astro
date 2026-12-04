@@ -43,7 +43,8 @@ import {
   statutAffiche,
 } from "../lib/especes/affichage";
 import type { ContenuFiche } from "../lib/especes/contenu";
-import { traductionsEspece } from "../lib/liens";
+import { CONTINENTS, type CodeContinent } from "../lib/carte/continents";
+import { lienContinent, traductionsEspece } from "../lib/liens";
 import Introuvable from "./Introuvable.astro";
 
 interface Props {
@@ -69,6 +70,9 @@ const saisTu = fiche ? phraseSaisTu(fiche.faits, langue) : "";
 const regnes = textes.regnes as Record<string, string>;
 const groupes = textes.groupes as Record<string, string>;
 const continents = textes.continents as Record<string, string>;
+// Aire principale : lien vers la page du continent, où l'on choisit un pays (au lieu de « Voir ce pays »).
+const continentFiche = fiche?.continent ? CONTINENTS[fiche.continent as CodeContinent] : undefined;
+const lienAire = continentFiche ? lienContinent(continentFiche.adresse, langue) : undefined;
 const filAriane = fiche
   ? [regnes[fiche.regne] ?? fiche.regne, groupes[fiche.groupe] ?? "", fiche.famille, fiche.genre].filter(Boolean)
   : [];
@@ -207,7 +211,7 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
             {courte && (
               <div class="chiffres chiffres--en-tete">
                 <Statistique valeur={nombreCourt(fiche.observations, langue)} libelle={textes.fiche.observations} />
-                {fiche.continent && <Statistique valeur={continents[fiche.continent] ?? fiche.continent} libelle={textes.fiche.aireConnue} />}
+                {fiche.continent && <Statistique valeur={continents[fiche.continent] ?? fiche.continent} libelle={textes.fiche.aireConnue} href={lienAire} />}
                 {annee && <Statistique valeur={String(annee)} libelle={textes.fiche.derniereObservation} class="ordi-flex" />}
               </div>
             )}
@@ -238,7 +242,7 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
                 <>
                   <Statistique valeur={nombreCourt(fiche.pays, langue)} libelle={textes.fiche.pays} />
                   <Statistique valeur={nombreCourt(fiche.observations, langue)} libelle={textes.fiche.observations} />
-                  {fiche.continent && <Statistique valeur={continents[fiche.continent] ?? fiche.continent} libelle={textes.fiche.airePrincipale} />}
+                  {fiche.continent && <Statistique valeur={continents[fiche.continent] ?? fiche.continent} libelle={textes.fiche.airePrincipale} href={lienAire} />}
                 </>
               )}
               {points?.length ? (
@@ -271,13 +275,13 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
 
 <style>
   /* Fond de courbes de niveau sur toute la page, comme la maquette (motif téléphone sous 600 px). */
-  :global(body) {
+  :global(html body) {
     background:
       url("../assets/motifs/courbes-telephone.svg") top left / max(100%, 390px) auto no-repeat,
       var(--color-bg-page);
   }
   @media (min-width: 600px) {
-    :global(body) {
+    :global(html body) {
       background:
         url("../assets/motifs/courbes-ordinateur.svg") top left / max(100%, 1440px) auto no-repeat,
         var(--color-bg-page);

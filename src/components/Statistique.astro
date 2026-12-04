@@ -1,18 +1,20 @@
 ---
 // Statistique (Figma « Statistique », 79:46) : un chiffre clé et son libellé.
-// La valeur passe en ambre pour les espèces menacées (`accent`).
+// La valeur passe en ambre pour les espèces menacées (`accent`). Avec `href`, la valeur est un lien
+// (aire principale de la fiche espèce → page du continent, décision du 04.12.2026).
 interface Props {
   valeur: string;
   libelle: string;
   accent?: boolean;
+  href?: string | undefined;
   class?: string;
 }
 
-const { valeur, libelle, accent = false, class: classe } = Astro.props;
+const { valeur, libelle, accent = false, href, class: classe } = Astro.props;
 ---
 
 <div class:list={["statistique", classe]}>
-  <p class:list={["valeur", "t-titre-section-compact", { "valeur--accent": accent }]}>{valeur}</p>
+  <p class:list={["valeur", "t-titre-section-compact", { "valeur--accent": accent }]}>{href ? <a href={href}>{valeur}</a> : valeur}</p>
   <p class="libelle">{libelle}</p>
 </div>
 
