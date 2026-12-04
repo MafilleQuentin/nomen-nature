@@ -40,13 +40,13 @@ const textes = t(langue).introuvable;
   /* Fond de courbes de niveau sur toute la page, en-tête et pied de page compris (maquette). */
   /* Ces styles ne sont chargés que sur cette page. Motif téléphone sous 600 px (étiré au plus
      de 1,5 fois), motif ordinateur au-delà. */
-  :global(body) {
+  :global(html body) {
     background:
       url("../assets/motifs/courbes-telephone.svg") top left / max(100%, 390px) auto no-repeat,
       var(--color-bg-page);
   }
   @media (min-width: 600px) {
-    :global(body) {
+    :global(html body) {
       background:
         url("../assets/motifs/courbes-ordinateur.svg") top left / max(100%, 1440px) auto no-repeat,
         var(--color-bg-page);
