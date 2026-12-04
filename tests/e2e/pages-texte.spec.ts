@@ -1,6 +1,6 @@
 // Pages de texte (lot 10, QUE-42) : à propos, sources et crédits, confidentialité, mentions
 // légales, en français et en anglais ; liens du pied de page, « Sur cette page », adresse de
-// contact, bandeau « texte provisoire ». L'accessibilité est contrôlée dans accessibilite.spec.ts.
+// contact, plus de bandeau « texte provisoire » (textes relus, QUE-45). L'accessibilité est contrôlée dans accessibilite.spec.ts.
 import { expect, test } from "@playwright/test";
 
 const pages = [
@@ -17,7 +17,7 @@ for (const p of pages) {
     await expect(page).toHaveURL(new RegExp(`${p.fr}$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(p.titre);
     await expect(page.locator("html")).toHaveAttribute("lang", "fr");
-    await expect(page.getByText("Texte provisoire — à faire relire avant la mise en ligne")).toBeVisible();
+    await expect(page.getByText("Texte provisoire", { exact: false })).toHaveCount(0);
     await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", `https://nomenature.org${p.en}`);
     await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
 

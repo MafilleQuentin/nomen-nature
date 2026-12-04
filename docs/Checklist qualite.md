@@ -6,7 +6,7 @@
 
 | # | Règle | Comment pour Nomen |
 |---|---|---|
-| 1 | **Page Politique de confidentialité** | Obligatoire (loi suisse nLPD et RGPD pour les visiteurs européens). Expliquer : géolocalisation jamais stockée, photos envoyées à Pl@ntNet pour l'identification, statistiques sans cookies. Fait le 04.12.2026 (QUE-42) : `/fr/confidentialite`, `/en/privacy`, texte provisoire à faire relire (QUE-45). |
+| 1 | **Page Politique de confidentialité** | Obligatoire (loi suisse nLPD et RGPD pour les visiteurs européens). Expliquer : géolocalisation jamais stockée, photos envoyées à Pl@ntNet pour l'identification, statistiques sans cookies. Fait le 04.12.2026 (QUE-42) : `/fr/confidentialite`, `/en/privacy` ; relu le 04.12.2026 (QUE-45). |
 | 3 | **Aucun secret dans le code du navigateur** | Les clés (Pl@ntNet, etc.) restent côté serveur : le site passe par notre propre serveur, qui appelle Pl@ntNet. Le `.env` n'est jamais versionné. |
 | 4 | **HTTPS obligatoire** | Redirection automatique (Cloudflare). Indispensable aussi parce que la géolocalisation et l'appareil photo ne fonctionnent qu'en HTTPS. |
 | 6 | **Titres et descriptions de page** | Uniques pour chaque page et chaque espèce, en français et en anglais (balises de langue alternative). |
@@ -26,7 +26,7 @@
 
 | # | Règle d'origine | Version Nomen |
 |---|---|---|
-| 2 | Page Conditions générales | **Mentions légales et conditions d'utilisation, courtes** : qui édite le site, licences des contenus (CC BY, CC BY-SA, CC BY-NC…), limites de l'identification (« une aide, pas une certitude »). Pas de conditions commerciales : le site est gratuit et sans compte. Fait le 04.12.2026 (QUE-42) : `/fr/mentions-legales`, `/en/legal-notice`, texte provisoire à faire relire (QUE-45). |
+| 2 | Page Conditions générales | **Mentions légales et conditions d'utilisation, courtes** : qui édite le site, licences des contenus (CC BY, CC BY-SA, CC BY-NC…), limites de l'identification (« une aide, pas une certitude »). Pas de conditions commerciales : le site est gratuit et sans compte. Fait le 04.12.2026 (QUE-42) : `/fr/mentions-legales`, `/en/legal-notice` ; relu le 04.12.2026 (QUE-45). |
 | 5 | Bannière de consentement aux cookies | **Faire en sorte de ne pas en avoir besoin** : aucun cookie publicitaire ni de pistage, statistiques sans cookies. Si un jour un cookie non essentiel devient nécessaire, une bannière respectueuse (refuser aussi facile qu'accepter). |
 | 17 | Validation des formulaires | Peu de formulaires en V1 : **valider la recherche et l'envoi de photo** (type et poids du fichier) côté navigateur et côté serveur, avec des messages d'erreur clairs. |
 | 18 | Protection anti-spam | Pas de formulaire de contact ni de contributions en V1, donc pas de spam au sens classique. À la place : **limiter le nombre d'identifications par visiteur** pour protéger le quota Pl@ntNet (500/jour). L'anti-spam deviendra nécessaire avec les comptes et les observations (V2). |
@@ -42,8 +42,8 @@ Sur le site de test (`test.nomenature.org`, données de novembre) : les 562 adre
 
 | # | Règle | Résultat |
 |---|---|---|
-| 1 | Confidentialité | ✅ En ligne en français et en anglais, d'après le code. ⏳ Relecture par une personne compétente, puis retrait du bandeau « texte provisoire » (Quentin). |
-| 2 | Mentions légales | ✅ En ligne (éditeur, contact, hébergeur, licences, limites). ⏳ Même relecture. |
+| 1 | Confidentialité | ✅ En ligne en français et en anglais, d'après le code. ✅ Relue par Quentin le 04.12.2026 ; bandeau « texte provisoire » retiré. |
+| 2 | Mentions légales | ✅ En ligne (éditeur, contact, hébergeur, licences, limites). ✅ Relues le 04.12.2026. |
 | 3 | Aucun secret côté navigateur | ✅ Clés Pl@ntNet et Sentry dans les secrets Cloudflare ; `.env` et `.dev.vars` ignorés (`.env.essai`, versionné, ne contient que le nom de l'environnement). |
 | 4 | HTTPS | ✅ HTTP redirigé vers HTTPS (301). Ajouté : en-têtes de sécurité sur toutes les réponses (HSTS, nosniff, politique de référent, permissions, cadres interdits). |
 | 5 | Pas de bannière de cookies | ✅ Aucun cookie, aucun script de statistiques ni de traceur. |
@@ -63,6 +63,6 @@ Sur le site de test (`test.nomenature.org`, données de novembre) : les 562 adre
 | 19 | Statistiques | ✅ Analyses intégrées de Cloudflare, sans script ni cookie. |
 | 20 | Un seul bouton ambre | ✅ Au plus un bouton ambre visible par écran, sur ordinateur et sur téléphone. |
 
-Critères de réussite du brief : 2 (Suisse, menacées d'abord), 3 (carte de répartition sur chaque fiche), 4 (sans compte), 5 (rapide en 4G) et 6 (photographes et sources crédités, jusque sur les cartes des listes) sont vérifiés. ⏳ Le 1 (une photo d'arbre, son nom en moins de 10 secondes) est à essayer en balade par Quentin, sur son téléphone.
+Critères de réussite du brief : 2 (Suisse, menacées d'abord), 3 (carte de répartition sur chaque fiche), 4 (sans compte), 5 (rapide en 4G) et 6 (photographes et sources crédités, jusque sur les cartes des listes) sont vérifiés. ✅ Le 1 (une photo d'arbre, son nom en moins de 10 secondes) a été essayé en balade par Quentin, sur son téléphone, le 04.12.2026.
 
 Voir aussi : [Brief](01-Cadrage/Brief.md) · [Décisions](Decisions.md) · [Feuille de route](Feuille%20de%20route.md)

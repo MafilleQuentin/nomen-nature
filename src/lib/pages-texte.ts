@@ -1,7 +1,6 @@
 // Pages de texte (lot 10, QUE-42) : à propos, sources et crédits, confidentialité, mentions
 // légales. Même gabarit (Figma « Écrans secondaires », 97:620, 97:681, 97:725, 97:794) : fil
-// d'Ariane, bandeau « texte provisoire », surtitre, titre, chapô, sections, « Sur cette page »,
-// date de mise à jour. Fonctions pures, testées dans tests/unit/pages-texte.test.ts.
+// d'Ariane, surtitre, titre, chapô, sections, « Sur cette page », date de mise à jour. Fonctions pures, testées dans tests/unit/pages-texte.test.ts.
 import type { Langue } from "../i18n/langues.ts";
 
 /** Adresse de contact du site (Cloudflare Email Routing, QUE-49). Jamais une adresse personnelle. */

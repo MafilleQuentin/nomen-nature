@@ -38,7 +38,6 @@ const fr = {
   },
   // Pages à propos, sources, confidentialité et mentions légales (QUE-42) ; leurs textes : pages-texte.ts.
   pagesTexte: {
-    provisoire: "Texte provisoire — à faire relire avant la mise en ligne",
     surCettePage: "Sur cette page",
     miseAJour: "Dernière mise à jour :",
   },
@@ -453,7 +452,6 @@ const en: Textes = {
     mentionsLegales: "Legal notice",
   },
   pagesTexte: {
-    provisoire: "Draft text — to be reviewed before going live",
     surCettePage: "On this page",
     miseAJour: "Last updated:",
   },
