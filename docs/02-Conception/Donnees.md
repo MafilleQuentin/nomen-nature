@@ -73,7 +73,7 @@ La clé phonétique et le tri de la recherche sont réécrits en TypeScript, ave
 
 ## Groupes courants (QUE-19, validé le 23.11.2026)
 
-Chaque espèce observée entre dans un seul des 13 groupes du brief, d'après sa classification dans le Catalogue of Life, et pour « arbres » d'après sa **forme de vie** dans la [World Checklist of Vascular Plants](https://doi.org/10.34885/egs6-cp24) (WCVP, Kew, licence **CC BY 3.0**, à créditer). Code : [`groupes.ts`](../../tools/donnees/groupes.ts).
+Chaque espèce observée entre dans un seul des 13 groupes du brief, d'après sa classification dans le Catalogue of Life, et pour « arbres » d'après sa **forme de vie** dans la [World Checklist of Vascular Plants](https://doi.org/10.1038/s41597-021-00997-6) (WCVP, Kew, licence **CC BY 3.0**, à créditer). Code : [`groupes.ts`](../../tools/donnees/groupes.ts).
 
 | Groupe | Règle | Espèces observées |
 |---|---|---|
