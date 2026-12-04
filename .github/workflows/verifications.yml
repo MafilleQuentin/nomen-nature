@@ -83,7 +83,9 @@ jobs:
       - run: npm run build
       # Lighthouse CI n'est pas dans package.json : il ajoute 300 paquets au projet.
       # Version épinglée ; les rapports restent sur GitHub (pas d'envoi chez un tiers).
-      - name: Lighthouse (3 mesures par page, budget de poids)
+      # 5 mesures par page, médiane de chaque valeur : un pic isolé de la machine ne fait plus
+      # échouer la vérification (décision du 04.12.2026).
+      - name: Lighthouse (5 mesures par page, médiane, budget de poids)
         run: npx --yes @lhci/cli@0.16.0 autorun
       - name: Rapports Lighthouse
         if: always()
