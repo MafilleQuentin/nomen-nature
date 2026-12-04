@@ -22,10 +22,10 @@ exclude_path = [
 exclude = [
   # Le domaine n'est pas encore en ligne (QUE-17) : adresses absolues des balises hreflang.
   '^https://nomenature\.org',
-  # Pages prévues dans la table des adresses mais pas encore construites. À retirer de
-  # cette liste au fur et à mesure qu'elles arrivent (lots 3 à 10).
-  '/fr/(recherche|a-propos|sources-et-credits|confidentialite|mentions-legales)(\.html)?$',
-  '/en/(search|about|sources-and-credits|privacy|legal-notice)(\.html)?$',
+  # Recherche (lot 5) et « Sources et crédits » (lot 10, QUE-44 : citations du mois), rendues par
+  # le serveur : tests/e2e/recherche.spec.ts et tests/e2e/pages-texte.spec.ts.
+  '/(fr/recherche|en/search)(\.html)?(\?.*)?$',
+  '/(fr/sources-et-credits|en/sources-and-credits)(\.html)?$',
   # Pages rendues à la demande par le serveur (pas de fichier dans dist/client) : vérifiées par
   # les tests navigateur (tests/e2e/carte.spec.ts). Pages des continents depuis le lot 6 (QUE-30).
   '/(fr|en)/continent/[a-z-]+(\.html)?$',
@@ -44,4 +44,10 @@ exclude = [
   '^https://(www\.)?linkedin\.com',
   '^https://(www\.)?figma\.com',
   '^https://linear\.app',
+  # Adresses locales citées dans la documentation (serveur de développement).
+  '^https?://(localhost|127\.0\.0\.1)',
 ]
+
+# GBIF, l'UICN et le Catalogue of Life (doi.org/10.48580) répondent 403 aux robots : la page existe
+# (vérifié le 04.12.2026). Un 429 veut dire « trop de demandes », pas un lien cassé.
+accept = ["200..=299", "403", "429"]
