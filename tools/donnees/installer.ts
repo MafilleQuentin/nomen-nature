@@ -4,6 +4,8 @@
 // Par défaut, le paquet de la dernière release GitHub « donnees-AAAA-MM » (le déploiement le
 // fait ainsi) ; avec --local, le paquet construit sur ce poste par npm run donnees:import ;
 // avec --exemple, le petit paquet des tests (tests/fixtures/donnees, intégration continue).
+// Un paquet sans plan du site (d'avant décembre 2026, ou celui des tests) reçoit le sien ici
+// (plan.ts, QUE-43).
 //
 // Utilisation : npm run donnees:installer [-- --local | --exemple]
 import { cpSync, createWriteStream, existsSync, mkdirSync, rmSync } from "node:fs";
@@ -11,6 +13,7 @@ import { dirname, join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream as FluxWeb } from "node:stream/web";
+import { ecrirePlan } from "./plan.ts";
 import { AGENT, entrees, ouvrir, sourceLocale } from "./zip.ts";
 
 const DEPOT = "MafilleQuentin/nomen-nature";
@@ -73,4 +76,5 @@ if (import.meta.main) {
     }
     console.log(`${tag} : ${await extraireTout(archive, DESTINATION)} fichiers installés dans ${DESTINATION}`);
   }
+  if (!existsSync(join(DESTINATION, "plan", "index.json"))) console.log("Plan du site des fiches :", ecrirePlan(DESTINATION));
 }

@@ -20,6 +20,7 @@
 | **Pl@ntNet** | Service scientifique gratuit d'identification des plantes par photo. |
 | **CC BY, CC BY-SA, CC BY-NC, CC0** | Licences Creative Commons. BY : créditer l'auteur. SA : partager sous la même licence. NC : pas d'usage commercial. CC0 : aucune condition. |
 | **WCAG AA** | Niveau de référence des règles d'accessibilité du web (contrastes, clavier, lecteurs d'écran…). |
+| **Plan du site (sitemap)** | Fichiers XML qui donnent aux moteurs de recherche la liste des pages à indexer, avec leur version dans l'autre langue. Le nôtre ne liste que les pages indexables : pas de fiche courte, pas de page de recherche. `robots.txt` donne son adresse. |
 | **V1** | Première version publique du site. |
 | **FigJam / Figma** | Outils de conception : FigJam pour les schémas de parcours, Figma pour les maquettes. |
 | **Release** | Version publiée et numérotée du projet (ex. v0.1.0), avec la liste de ses changements. |

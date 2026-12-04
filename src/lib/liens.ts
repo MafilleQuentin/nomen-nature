@@ -1,7 +1,7 @@
 // Adresses des pages de la V1, en un seul endroit, dans les deux langues.
 // Les adresses sont traduites (/fr/a-propos ↔ /en/about) : on passe d'une langue à l'autre
 // en gardant la même clé de page. La plupart des pages arriveront avec leur lot.
-import { langues, type Langue } from "../i18n/langues";
+import { langues, type Langue } from "../i18n/langues.ts";
 
 const pages = {
   accueil: { fr: "/fr", en: "/en" },

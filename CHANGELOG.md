@@ -7,6 +7,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ### Ajouté
 - Le vrai logo, choisi parmi trois pistes : « Nomen » entre guillemets (nommer le vivant), lettres crème et guillemets menthe, dans l'en-tête. Favicon (un grand « lisible à 16 px), icônes pour l'écran d'accueil du téléphone (‹N›) et manifeste, image d'aperçu générique pour les partages des pages sans photo. Fichiers maîtres dans `docs/02-Conception/logo/` (QUE-41).
+- Plan du site pour les moteurs de recherche : `/sitemap-index.xml` renvoie vers les pages (accueil, identifier, autour de moi, espèces menacées, continents, groupes, pays) et vers les fiches bien documentées, environ 99 000 adresses en 8 fichiers ; chaque adresse annonce sa version dans l'autre langue, aucune fiche courte (« noindex ») n'y figure, et les dates sont celles de l'import mensuel. Les fichiers des fiches sont préparés par l'outil des données (`tools/donnees/plan.ts`, nouvelle étape de l'import, et à l'installation d'un paquet qui n'en a pas). `robots.txt` donne l'adresse du plan ; le site de test continue de tout interdire (QUE-43).
 
 ### Modifié
 - Fiche espèce : « Le savais-tu ? » au lieu de « Sais-tu ? ». Les liens vers d'autres sites (Wikipédia, GBIF, source et licence de la photo) s'ouvrent dans un nouvel onglet, sans transmettre la page d'origine ; une petite flèche oblique le montre et les lecteurs d'écran entendent « nouvel onglet » (QUE-46).
