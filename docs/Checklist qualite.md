@@ -6,7 +6,7 @@
 
 | # | Règle | Comment pour Nomen |
 |---|---|---|
-| 1 | **Page Politique de confidentialité** | Obligatoire (loi suisse nLPD et RGPD pour les visiteurs européens). Expliquer : géolocalisation jamais stockée, photos envoyées à Pl@ntNet pour l'identification, statistiques sans cookies. |
+| 1 | **Page Politique de confidentialité** | Obligatoire (loi suisse nLPD et RGPD pour les visiteurs européens). Expliquer : géolocalisation jamais stockée, photos envoyées à Pl@ntNet pour l'identification, statistiques sans cookies. Fait le 04.12.2026 (QUE-42) : `/fr/confidentialite`, `/en/privacy`, texte provisoire à faire relire (QUE-45). |
 | 3 | **Aucun secret dans le code du navigateur** | Les clés (Pl@ntNet, etc.) restent côté serveur : le site passe par notre propre serveur, qui appelle Pl@ntNet. Le `.env` n'est jamais versionné. |
 | 4 | **HTTPS obligatoire** | Redirection automatique (Cloudflare). Indispensable aussi parce que la géolocalisation et l'appareil photo ne fonctionnent qu'en HTTPS. |
 | 6 | **Titres et descriptions de page** | Uniques pour chaque page et chaque espèce, en français et en anglais (balises de langue alternative). |
@@ -26,7 +26,7 @@
 
 | # | Règle d'origine | Version Nomen |
 |---|---|---|
-| 2 | Page Conditions générales | **Mentions légales et conditions d'utilisation, courtes** : qui édite le site, licences des contenus (CC BY, CC BY-SA, CC BY-NC…), limites de l'identification (« une aide, pas une certitude »). Pas de conditions commerciales : le site est gratuit et sans compte. |
+| 2 | Page Conditions générales | **Mentions légales et conditions d'utilisation, courtes** : qui édite le site, licences des contenus (CC BY, CC BY-SA, CC BY-NC…), limites de l'identification (« une aide, pas une certitude »). Pas de conditions commerciales : le site est gratuit et sans compte. Fait le 04.12.2026 (QUE-42) : `/fr/mentions-legales`, `/en/legal-notice`, texte provisoire à faire relire (QUE-45). |
 | 5 | Bannière de consentement aux cookies | **Faire en sorte de ne pas en avoir besoin** : aucun cookie publicitaire ni de pistage, statistiques sans cookies. Si un jour un cookie non essentiel devient nécessaire, une bannière respectueuse (refuser aussi facile qu'accepter). |
 | 17 | Validation des formulaires | Peu de formulaires en V1 : **valider la recherche et l'envoi de photo** (type et poids du fichier) côté navigateur et côté serveur, avec des messages d'erreur clairs. |
 | 18 | Protection anti-spam | Pas de formulaire de contact ni de contributions en V1, donc pas de spam au sens classique. À la place : **limiter le nombre d'identifications par visiteur** pour protéger le quota Pl@ntNet (500/jour). L'anti-spam deviendra nécessaire avec les comptes et les observations (V2). |
