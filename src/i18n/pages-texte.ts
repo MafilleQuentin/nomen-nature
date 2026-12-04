@@ -1,7 +1,7 @@
 // Textes des pages à propos, sources et crédits, confidentialité et mentions légales (lot 10,
 // QUE-42), en français et en anglais. D'après les maquettes du 17.11.2026, complétées avec ce que
-// le code fait réellement (décembre 2026). Texte provisoire : à faire relire par une personne
-// compétente avant l'ouverture (QUE-45) ; le bandeau reste affiché d'ici là.
+// le code fait réellement (décembre 2026). Relus avant l'ouverture (QUE-45, 4 décembre 2026) :
+// tout changement de ce que fait le site (données, services, cookies) doit s'y retrouver.
 //
 // Écriture : liens [texte](adresse) ; {contact} pour l'adresse de contact (src/lib/pages-texte.ts).
 // Les mentions de « sources » (DOI de l'import) sont ajoutées par la page, depuis sources.json.
@@ -9,9 +9,6 @@ import type { Langue } from "./langues.ts";
 import type { ContenuPageTexte } from "../lib/pages-texte.ts";
 
 export type PageTexte = "aPropos" | "sources" | "confidentialite" | "mentionsLegales";
-
-/** Le bandeau « Texte provisoire » reste tant que les textes n'ont pas été relus (QUE-45). */
-export const TEXTES_PROVISOIRES = true;
 
 const DEPOT = "https://github.com/MafilleQuentin/nomen-nature";
 
