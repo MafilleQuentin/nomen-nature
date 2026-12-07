@@ -13,7 +13,8 @@
 //   et sa taille compressée (gzip et brotli).
 // Une ligne : tri, nom affiché, langue, type, taxon, rang, nom scientifique, genre, famille,
 // notoriété ; pour une espèce (lot 5), aussi adresse de sa fiche, observations, statut UICN,
-// groupe, nom français et nom anglais principaux, pour proposer l'espèce sans lire sa fiche
+// groupe, nom français et nom anglais principaux, fichier Commons de sa photo (QUE-47), pour
+// proposer l'espèce sans lire sa fiche
 // (data/complements-recherche.tsv, écrit par fiches.ts). Les infos du taxon sont recopiées sur chaque ligne : une recherche n'a besoin que
 // d'un fichier, et la compression efface l'essentiel des répétitions.
 //
@@ -115,7 +116,7 @@ export async function construire(dossierCol: string, fichierEspeces: string, sor
   const complements = new Map<string, string>();
   if (fichierComplements && existsSync(fichierComplements)) {
     for await (const c of lignesTsv(createReadStream(fichierComplements))) {
-      complements.set(c["id"] ?? "", [c["adresse"], c["observations"], c["uicn"], c["groupe"], c["nom_fr"], c["nom_en"]].map((v) => v ?? "").join("\t"));
+      complements.set(c["id"] ?? "", [c["adresse"], c["observations"], c["uicn"], c["groupe"], c["nom_fr"], c["nom_en"], c["photo"]].map((v) => v ?? "").join("\t"));
     }
   }
   // 1. Espèces observées (GBIF), puis les genres et familles qui en contiennent au moins une.

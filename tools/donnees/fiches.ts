@@ -26,7 +26,7 @@ export const MAX_PROCHES = 4;
 
 /** Compléments de l'index de la recherche, écrits ici et lus par index-recherche.ts. */
 export const FICHIER_COMPLEMENTS = "complements-recherche.tsv";
-export const COLONNES_COMPLEMENTS = ["id", "adresse", "observations", "uicn", "groupe", "nom_fr", "nom_en"];
+export const COLONNES_COMPLEMENTS = ["id", "adresse", "observations", "uicn", "groupe", "nom_fr", "nom_en", "photo"];
 
 const QLEVER = "https://qlever.dev/api/wikidata";
 const REQUETE_FAITS = `PREFIX wdt: <http://www.wikidata.org/prop/direct/>
@@ -262,11 +262,12 @@ export async function construireFiches(dossierCol: string, donnees: string, sort
   for (const liste of [...parGenre.values(), ...parFamille.values()]) liste.sort(ordre);
 
   // Compléments pour l'index de la recherche (lot 5) : ce qu'il faut pour proposer une espèce
-  // sans lire sa fiche (adresse, observations, statut, groupe, noms principaux).
+  // sans lire sa fiche (adresse, observations, statut, groupe, noms principaux) et, depuis QUE-47,
+  // le fichier Commons de sa photo (aperçu dans les listes).
   const complements = createWriteStream(join(donnees, FICHIER_COMPLEMENTS));
   complements.write(COLONNES_COMPLEMENTS.join("\t") + "\n");
   for (const e of especes.values()) {
-    const ligne = [e.id, e.adresse, e.observations, e.uicn, e.groupe, e.nomFr, e.nomEn].map((v) => String(v).replace(/[\t\n]/g, " "));
+    const ligne = [e.id, e.adresse, e.observations, e.uicn, e.groupe, e.nomFr, e.nomEn, e.photo].map((v) => String(v).replace(/[\t\n]/g, " "));
     if (!complements.write(ligne.join("\t") + "\n")) await new Promise<void>((ok) => complements.once("drain", () => ok()));
   }
   await new Promise<void>((ok) => complements.end(() => ok()));

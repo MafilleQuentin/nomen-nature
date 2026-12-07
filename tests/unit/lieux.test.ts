@@ -47,6 +47,7 @@ describe("filtre « Où » de la page de résultats", () => {
       observations: 0,
       genre: "Genus",
       famille: "",
+      photo: "",
     },
     resultat: { taxon: id, scientifique: `Genus ${id}`, rang: "species", genre: "Genus", famille: "", nomTrouve: "", langue: "fr", score: 50, raisons: [] },
   });

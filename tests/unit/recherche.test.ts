@@ -126,7 +126,7 @@ describe("espèces proposées", () => {
 });
 
 describe("résumé des espèces dans l'index (sans lire les fiches)", () => {
-  const ligne = ["chene pedoncule", "chêne pédonculé", "fr", "courant", "4R5YN", "species", "Quercus robur", "Quercus", "Fagaceae", "12", "quercus-robur", "1606550", "LC", "arbres", "chêne pédonculé", "English oak"];
+  const ligne = ["chene pedoncule", "chêne pédonculé", "fr", "courant", "4R5YN", "species", "Quercus robur", "Quercus", "Fagaceae", "12", "quercus-robur", "1606550", "LC", "arbres", "chêne pédonculé", "English oak", "Quercus robur.jpg"];
 
   it("lit l'adresse, les observations, le statut et les noms principaux", () => {
     expect(resumeDeLigne(ligne)).toEqual({
@@ -140,7 +140,10 @@ describe("résumé des espèces dans l'index (sans lire les fiches)", () => {
       observations: 1606550,
       genre: "Quercus",
       famille: "Fagaceae",
+      photo: "Quercus robur.jpg",
     });
+    // Index d'avant décembre 2026 : pas de colonne photo.
+    expect(resumeDeLigne(ligne.slice(0, 16))?.photo).toBe("");
   });
 
   it("n'en trouve pas dans une ligne ancienne ou une ligne de genre", () => {
