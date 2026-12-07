@@ -101,3 +101,47 @@ test("aucune espèce : aucune violation axe", async ({ page }) => {
   await page.goto("/fr/recherche?q=xqzwvk");
   await sansViolationAxe(page);
 });
+
+// Photo des espèces dans la liste (QUE-47). Auteur et licence viennent de Commons : ces tests
+// dépendent du réseau. Dans l'index d'exemple, l'agrile bleuâtre a une photo, l'autre agrile non.
+test.describe("photo des espèces dans la liste (QUE-47)", () => {
+  test("ordinateur : aperçu chargé au survol seulement, fermé par Échap", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "ordinateur", "L'aperçu au survol n'existe que sur ordinateur.");
+    const photos: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().includes("/photos/commons/")) photos.push(new URL(r.url()).pathname);
+    });
+    await page.goto("/fr/recherche?q=agrilus");
+    const liste = page.getByRole("list", { name: "Espèces trouvées" });
+    const ligne = liste.getByRole("link").filter({ hasText: "Agrile bleuâtre" });
+    const apercu = ligne.locator(".apercu");
+    await expect(apercu).toBeHidden();
+    await expect(ligne.locator(".vignette")).toBeHidden();
+    expect(photos, "aucune photo chargée avant le survol").toEqual([]);
+
+    await ligne.hover();
+    await expect(apercu).toBeVisible();
+    await expect(apercu.locator("img")).toHaveAttribute("src", /^\/photos\/commons\/250\//);
+    await expect(apercu).toContainText("Photo :");
+    await page.keyboard.press("Escape");
+    await expect(apercu).toBeHidden();
+
+    await expect(liste.getByRole("link").filter({ hasText: "Agrilus obscuricollis" }).locator(".apercu")).toHaveCount(0);
+  });
+
+  test("téléphone : petite photo et crédit dans la ligne, courbes sans photo", async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== "telephone", "La petite photo n'est affichée que sur téléphone.");
+    await page.goto("/fr/recherche?q=agrilus");
+    const liste = page.getByRole("list", { name: "Espèces trouvées" });
+    const ligne = liste.getByRole("link").filter({ hasText: "Agrile bleuâtre" });
+    const photo = ligne.locator(".vignette img.photo");
+    await expect(photo).toBeVisible();
+    await expect(photo).toHaveAttribute("src", /^\/photos\/commons\/120\//);
+    await expect(ligne.locator(".credit-ligne")).toContainText("Photo :");
+    await expect(ligne.locator(".apercu")).toBeHidden();
+
+    const sansPhoto = liste.getByRole("link").filter({ hasText: "Agrilus obscuricollis" });
+    await expect(sansPhoto.locator(".vignette img.photo")).toHaveCount(0);
+    await expect(sansPhoto.locator(".vignette img")).toBeVisible();
+  });
+});
