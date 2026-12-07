@@ -38,6 +38,9 @@
 | **Projection Equal Earth** | Façon d'aplatir la Terre sur une carte qui respecte la surface des continents. |
 | **EPSG:4326** | Code d'une façon simple de placer des points sur la Terre (latitude et longitude). Les tuiles GBIF sont disponibles dans ce format. |
 | **Tuile vectorielle (MVT)** | Morceau de carte envoyé sous forme de données (points, formes) plutôt que d'image. GBIF en fournit pour les observations de chaque espèce ; notre serveur les lit et les redessine en Equal Earth. |
+| **OpenStreetMap (OSM)** | Carte du monde libre faite par des bénévoles (rues, chemins, rivières, forêts, noms de lieux), sous licence ODbL : on doit la créditer. |
+| **OpenFreeMap** | Service gratuit, sans clé ni cookies, qui fournit les tuiles vectorielles d'OpenStreetMap selon le schéma **OpenMapTiles**. Notre futur fond de carte d'« Autour de moi », avec son accord. |
+| **Zone floue** | Sur la carte d'« Autour de moi », tache qui remplace le point exact d'une espèce menacée (VU, EN, CR) : on montre le lieu à 1 km près, pour ne guider personne vers elle. |
 | **Natural Earth** | Cartes du monde libres (domaine public) : côtes, terres, pays. Le fond de nos cartes en vient (échelle 1:110 m). |
 | **d3** | Bibliothèque JavaScript de dessin de données ; d3-geo dessine les cartes, d3-zoom gère le zoom. |
 | **Recherche phonétique** | Recherche par le son plutôt que l'orthographe : « boulot » retrouve « bouleau ». |
