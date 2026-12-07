@@ -4,7 +4,7 @@
 import type { Langue } from "../../i18n/langues.ts";
 import { t } from "../../i18n/textes.ts";
 import type { Photo } from "../especes/photos.ts";
-import { lireFichierDuSite, photosCommons } from "../especes/serveur.ts";
+import { avecImages, lireFichierDuSite, photosCommons } from "../especes/serveur.ts";
 import { lienContinent, lienPays } from "../liens.ts";
 import type { LigneResultat, Puce } from "../recherche/resultats.ts";
 import { CONTINENTS, coordonnees, type CodeContinent } from "./continents.ts";
@@ -110,7 +110,7 @@ export async function chargerPanneau(url: URL, langue: Langue, code: CodeContine
     onglets: onglets(choix, base, langue),
     groupes: choix.onglet === "groupes" ? pucesGroupes(resume, choix, base, langue) : [],
     nomListe,
-    lignes: liste ? lignesPanneau(liste, langue) : [],
+    lignes: liste ? await avecImages(lignesPanneau(liste, langue), langue) : [],
   };
 }
 

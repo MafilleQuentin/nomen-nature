@@ -54,12 +54,14 @@ describe("lignes du panneau", () => {
     const fichier = {
       colonnes: ["id", "nom", "nom_fr", "nom_en", "uicn", "score", "observations", "photo", "adresse", "groupe"],
       lignes: [
-        ["1", "Anguilla anguilla", "anguille européenne", "European eel", "CR", 9, 1000, "", "anguilla-anguilla", "poissons"],
+        ["1", "Anguilla anguilla", "anguille européenne", "European eel", "CR", 9, 1000, "Anguilla anguilla.jpg", "anguilla-anguilla", "poissons"],
+        ["3", "Conger conger", "congre", "European conger", "LC", 9, 900, "", "conger-conger", "poissons"],
         ["2", "Sans fiche", "", "", "EN", 9, 10, "", "", "poissons"],
       ],
     };
     expect(lignesPanneau(fichier, "en")).toEqual([
-      { nom: "European eel", latin: "Anguilla anguilla", meta: "Fish", uicn: "CR", lien: "/en/species/anguilla-anguilla" },
+      { nom: "European eel", latin: "Anguilla anguilla", meta: "Fish", uicn: "CR", lien: "/en/species/anguilla-anguilla", photo: "Anguilla anguilla.jpg" },
+      { nom: "European conger", latin: "Conger conger", meta: "Fish", uicn: "LC", lien: "/en/species/conger-conger" },
     ]);
   });
 });
