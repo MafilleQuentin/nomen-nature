@@ -366,7 +366,7 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
         image.removeAttribute("data-galerie-vignette");
       });
     const quandLibre = () =>
-      "requestIdleCallback" in window ? window.requestIdleCallback(chargerVignettes, { timeout: 2000 }) : window.setTimeout(chargerVignettes, 300);
+      "requestIdleCallback" in window ? window.requestIdleCallback(chargerVignettes, { timeout: 2000 }) : setTimeout(chargerVignettes, 300);
     if (document.readyState === "complete") quandLibre();
     else window.addEventListener("load", quandLibre, { once: true });
     boutons.forEach((bouton, rang) => bouton.addEventListener("click", () => afficher(rang)));
