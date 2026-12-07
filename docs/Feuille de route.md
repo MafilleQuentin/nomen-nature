@@ -9,7 +9,7 @@
 | 3 | Maquettes Figma | ✅ Terminé (17.11.2026) | [Style visuel](02-Conception/Style%20visuel.md), [design system](02-Conception/Design%20system.md), [écrans clés](02-Conception/Ecrans%20cles.md) et [écrans secondaires](02-Conception/Ecrans%20secondaires.md) validés |
 | 4 | Stack technique | ✅ Terminé (18.11.2026) | [Stack technique](02-Conception/Stack%20technique.md) : Astro + Cloudflare, consignée dans les [décisions](Decisions.md) |
 | 5 | Développement V1 | ✅ Terminé (04.12.2026, lots 1 à 10) | Livré lot par lot, chaque lot testé et publié en release |
-| 6 | Mise en ligne | ⏳ **En cours** (QUE-50 à QUE-52) | Site public sur `nomenature.org` |
+| 6 | Mise en ligne | ✅ Terminé (07.12.2026, v1.0.0) | Site public sur `nomenature.org` |
 
 ## Lots de l'étape 5
 
@@ -28,7 +28,7 @@ Découpés le 18.11.2026 dans le projet Linear [Nomen Nature — V1](https://lin
 | 9 | **Identifier une plante** : clé Pl@ntNet, photo, Worker avec limite, résultats et erreurs | QUE-37 à QUE-40 | v0.13.0 | ✅ Terminé (02.12.2026) |
 | 10 | **Finitions avant ouverture** : logo et favicon, pages légales, plan du site, DOI GBIF, retouches de la fiche, checklist complète | QUE-41 à QUE-46, QUE-49 | v0.14.0 | ✅ Terminé (04.12.2026) |
 
-L'ouverture au public (étape 6) sera la **v1.0.0**.
+L'ouverture au public (étape 6) est la **v1.0.0**, publiée le 7 décembre 2026 sur `nomenature.org`.
 
 ## À faire hors développement
 

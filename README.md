@@ -8,15 +8,23 @@
 
 ## État du projet
 
-🟡 **Développement de la V1 commencé.** Le site lui-même n'existe pas encore : le projet avance étape par étape, lot par lot.
+🟢 **La V1 est en ligne sur <https://nomenature.org>** (v1.0.0, 7 décembre 2026), en français et en anglais. Les données (Catalogue of Life, GBIF, UICN, Wikidata) sont mises à jour chaque mois. Les nouvelles versions passent d'abord par le site de test, <https://test.nomenature.org>.
 
-Le site sera construit avec [Astro](https://astro.build) et TypeScript, et hébergé sur [Cloudflare Workers](https://workers.cloudflare.com). Détail : [stack technique](docs/02-Conception/Stack%20technique.md).
+Le site est construit avec [Astro](https://astro.build) et TypeScript, et hébergé sur [Cloudflare Workers](https://workers.cloudflare.com). Détail : [stack technique](docs/02-Conception/Stack%20technique.md).
+
+Les dix lots de la V1, dans l'ordre où ils ont été livrés :
 
 Le premier lot de développement, un **essai de la recherche**, est terminé : la recherche tolérante aux fautes (« boulot » trouve le bouleau) fonctionnera avec un index en fichiers statiques. Outils et résultats : [`tools/essai-recherche/`](tools/essai-recherche/README.md).
 
+Le deuxième lot, le **socle du site**, est terminé (v0.6.0) : gabarit bilingue (français et anglais) fidèle aux maquettes, page 404, tests automatiques sur GitHub, et un site de test en ligne sur <https://test.nomenature.org> (non indexé).
+
 Le troisième lot, les **données**, est terminé (v0.7.0) : un import mensuel automatique prépare l'index de la recherche, les groupes, les statuts UICN, le score « bien documentée » et les listes par pays et par continent ([`tools/donnees/`](tools/donnees/README.md)).
 
-Le deuxième lot, le **socle du site**, est terminé (v0.6.0) : gabarit bilingue (français et anglais) fidèle aux maquettes, page 404, tests automatiques sur GitHub, et un site de test en ligne sur <https://test.nomenature.org> (non indexé).
+Le quatrième lot, la **fiche espèce**, est terminé (v0.8.0) : chaque espèce observée a sa page, en français (`/fr/espece/quercus-robur`) et en anglais (`/en/species/quercus-robur`), avec son statut, ses noms, le résumé Wikipédia, ses chiffres et des espèces proches ; les espèces peu documentées ont une « fiche courte » qui dit ce qui manque et renvoie vers GBIF. Les photos (Wikimedia Commons, sinon iNaturalist) sont créditées et servies par notre serveur, et la carte de répartition (observations GBIF en Equal Earth) est dessinée par notre serveur, sans JavaScript. Les fiches complètes sont gardées en cache et seules elles sont proposées aux moteurs de recherche.
+
+Le cinquième lot, la **recherche**, est terminé (v0.9.0) : la barre de recherche propose les espèces pendant la frappe, en français, anglais et latin, même avec des fautes (« boulot » → bouleaux), et mène à une page de résultats (`/fr/recherche?q=boulot`) avec « Tu voulais dire… » et des filtres par groupe, par statut et par lieu (Monde, ton pays, ton continent), qui marche sans JavaScript.
+
+Le sixième lot, la **carte**, est terminé (v0.10.0) : la carte du monde est sur l'accueil, et chaque continent a sa page avec ses pays (`/fr/continent/europe`), zoomable à la souris, aux doigts et au clavier, et un panneau d'espèces (toutes, menacées, par groupe) pour le continent ou le pays choisi. Les courbes de niveau montrent où l'on a observé le plus d'espèces (GBIF).
 
 Le septième lot, les **listes et l'accueil**, est terminé (v0.11.0) : l'accueil propose la recherche, la carte du monde, les espèces menacées près de chez toi et les groupes ; chaque pays a sa page (`/fr/pays/suisse`), avec ses chiffres, une carte de situation et ses espèces, les menacées d'abord ; chaque groupe a sa liste (`/fr/groupe/oiseaux`), près de chez toi, sur ton continent ou dans le monde, et la page des espèces menacées les réunit toutes (`/fr/especes-menacees`).
 
@@ -26,23 +34,18 @@ Le neuvième lot, **Identifier une plante**, est terminé (v0.13.0) : la page `/
 
 Le dixième lot, les **finitions avant l'ouverture**, est terminé (v0.14.0) : logo et favicon, plan du site pour les moteurs de recherche, pages « À propos », « Sources et crédits » (avec les DOI des données du mois), « Confidentialité » et « Mentions légales » (textes relus).
 
-Le sixième lot, la **carte**, est terminé (v0.10.0) : la carte du monde est sur l'accueil, et chaque continent a sa page avec ses pays (`/fr/continent/europe`), zoomable à la souris, aux doigts et au clavier, et un panneau d'espèces (toutes, menacées, par groupe) pour le continent ou le pays choisi. Les courbes de niveau montrent où l'on a observé le plus d'espèces (GBIF).
-
-Le cinquième lot, la **recherche**, est terminé (v0.9.0) : la barre de recherche propose les espèces pendant la frappe, en français, anglais et latin, même avec des fautes (« boulot » → bouleaux), et mène à une page de résultats (`/fr/recherche?q=boulot`) avec « Tu voulais dire… » et des filtres par groupe, par statut et par lieu (Monde, ton pays, ton continent), qui marche sans JavaScript.
-
-Le quatrième lot, la **fiche espèce**, est terminé (v0.8.0) : chaque espèce observée a sa page, en français (`/fr/espece/quercus-robur`) et en anglais (`/en/species/quercus-robur`), avec son statut, ses noms, le résumé Wikipédia, ses chiffres et des espèces proches ; les espèces peu documentées ont une « fiche courte » qui dit ce qui manque et renvoie vers GBIF. Les photos (Wikimedia Commons, sinon iNaturalist) sont créditées et servies par notre serveur, et la carte de répartition (observations GBIF en Equal Earth) est dessinée par notre serveur, sans JavaScript. Les fiches complètes sont gardées en cache et seules elles sont proposées aux moteurs de recherche.
-
 | Étape | État |
 |---|---|
 | 1. Cadrage et brief | ✅ Terminé |
 | 2. Parcours utilisateurs (FigJam) | ✅ Terminé |
 | 3. Maquettes Figma (mobile et ordinateur) | ✅ Terminé |
 | 4. Choix de la stack technique | ✅ Terminé |
-| 5. Développement de la V1, lot par lot | ⏳ En cours (lots 1 à 9 sur 10 terminés) |
+| 5. Développement de la V1, lot par lot | ✅ Terminé (10 lots) |
+| 6. Mise en ligne sur nomenature.org | ✅ Terminé (v1.0.0) |
 
 Détail : [feuille de route](docs/Feuille%20de%20route.md).
 
-## Ce que fera la première version
+## Ce que fait la première version
 
 - 🗺️ **Carte interactive** : le monde par continents, puis les pays et leurs espèces, avec zoom libre.
 - 🔎 **Recherche** en français, en anglais ou en latin, avec suggestions et tolérance aux fautes.
