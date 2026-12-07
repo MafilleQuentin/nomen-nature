@@ -3,6 +3,8 @@
 //   Wikimedia ; sinon iNaturalist (photo par défaut du taxon), en JPEG, seulement sous licence
 //   libre (CC0, CC BY, CC BY-SA, CC BY-NC, CC BY-NC-SA ; ni « tous droits réservés » ni « ND »,
 //   car la fiche recadre la photo) ;
+// - galerie (QUE-48, 07.12.2026) : jusqu'à 6 photos, la photo principale puis les photos choisies
+//   pour l'espèce sur iNaturalist (« taxon photos »), avec les mêmes règles de licence ;
 // - les images passent par notre serveur (/photos/…) : le navigateur du visiteur ne contacte ni
 //   Wikimedia ni iNaturalist ;
 // - auteur, licence et lien vers la page d'origine sont affichés avec chaque photo.
@@ -17,8 +19,12 @@ export const LARGEURS_COMMONS = [330, 500, 960] as const;
  * affichés) et 250 px (aperçu de 240 px). Tailles standard de Wikimedia, vérifiées le 07.12.2026.
  */
 export const LARGEURS_LISTES = [120, 250] as const;
-/** Tailles des photos iNaturalist et leur largeur maximale. */
-export const TAILLES_INATURALIST = { medium: 500, large: 1024 } as const;
+/**
+ * Tailles des photos iNaturalist et leur largeur maximale. square (75 × 75, environ 10 Ko) :
+ * vignettes de la galerie (QUE-48) ; small (240 px) pèse 4 à 5 fois plus et dépassait le budget de
+ * poids de la fiche (300 Ko).
+ */
+export const TAILLES_INATURALIST = { square: 75, medium: 500, large: 1024 } as const;
 export type TailleInaturalist = keyof typeof TAILLES_INATURALIST;
 
 /** Largeur affichée de la photo d'une carte espèce, pour choisir la bonne taille dans son srcset. */
@@ -34,6 +40,8 @@ export interface Photo {
   srcsetOrdinateur?: string;
   /** Tailles pour une carte d'espèce (302 px au plus). */
   srcsetCarte: string;
+  /** Petite image pour la rangée de vignettes de la galerie (64 px affichés, QUE-48). */
+  vignette: string;
   /** Image d'aperçu des partages (JPEG ou PNG : les réseaux ne lisent pas tous le WebP). */
   apercu: string;
   largeur: number;
@@ -123,4 +131,59 @@ export function texteBrut(html: string, max = 80): string {
 export function srcsetCommons(fichier: string, largeurOriginale: number, max = 960): string {
   const largeurs = LARGEURS_COMMONS.filter((l, i) => i === 0 || (l <= largeurOriginale && l <= max));
   return largeurs.map((l) => `${relaisCommons(fichier, l)} ${l}w`).join(", ");
+}
+
+/** Photo d'iNaturalist telle que donnée par son API (photo par défaut ou photos du taxon). */
+export interface PhotoApiInaturalist {
+  id: number;
+  license_code: string | null;
+  attribution: string;
+  attribution_name?: string | null;
+  medium_url?: string;
+  url?: string;
+  original_dimensions?: { width: number; height: number };
+}
+
+/** Photo iNaturalist relayée par notre serveur, si sa licence est acceptée (voir plus haut), sinon undefined. */
+export function photoInaturalistRelayee(photo: PhotoApiInaturalist): Photo | undefined {
+  const licence = licenceInaturalist(photo.license_code);
+  const extension = /\.(jpe?g|png)(?:\?|$)/i.exec(photo.medium_url ?? photo.url ?? "")?.[1]?.toLowerCase();
+  if (!licence || !extension || !Number.isSafeInteger(photo.id) || photo.id <= 0) return undefined;
+  const largeur = photo.original_dimensions?.width ?? TAILLES_INATURALIST.medium;
+  const hauteur = photo.original_dimensions?.height ?? Math.round((largeur * 3) / 4);
+  return {
+    source: "inaturalist",
+    src: relaisInaturalist(photo.id, "medium", extension),
+    // 1024 px (~300 Ko) seulement sur ordinateur : sur téléphone, 500 px.
+    srcset: `${relaisInaturalist(photo.id, "medium", extension)} ${TAILLES_INATURALIST.medium}w`,
+    srcsetOrdinateur: `${relaisInaturalist(photo.id, "large", extension)} ${TAILLES_INATURALIST.large}w`,
+    srcsetCarte: `${relaisInaturalist(photo.id, "medium", extension)} ${TAILLES_INATURALIST.medium}w`,
+    vignette: relaisInaturalist(photo.id, "square", extension),
+    apercu: relaisInaturalist(photo.id, "large", extension),
+    largeur,
+    hauteur,
+    auteur: texteBrut(photo.attribution_name ?? "") || texteBrut(photo.attribution),
+    licence: licence.nom,
+    lienLicence: licence.lien,
+    page: `https://www.inaturalist.org/photos/${photo.id}`,
+  };
+}
+
+/** Nombre maximal de photos de la galerie d'une fiche (QUE-48). */
+export const MAX_GALERIE = 6;
+
+/**
+ * Photos de la galerie d'une fiche (QUE-48) : la photo principale d'abord, puis les autres, sans
+ * doublon (même page d'origine), 6 au plus. Moins de deux photos : pas de galerie (liste vide).
+ */
+export function galerie(principale: Photo | undefined, autres: Photo[]): Photo[] {
+  const vues = new Set<string>();
+  const photos: Photo[] = [];
+  for (const photo of [principale, ...autres]) {
+    if (!photo || vues.has(photo.page)) continue;
+    vues.add(photo.page);
+    photos.push(photo);
+    if (photos.length === MAX_GALERIE) break;
+  }
+  return photos.length > 1 ? photos : [];
 }

@@ -33,7 +33,7 @@ L'ouverture au public (étape 6) est la **v1.0.0**, publiée le 7 décembre 2026
 ## Après l'ouverture
 
 - [x] **Photo des espèces dans les listes** (QUE-47) : aperçu au survol sur ordinateur, petite photo sur téléphone ; codée le 07.12.2026 (photos de la recherche après l'import du 20.12.2026)
-- [ ] **Galerie de photos sur la fiche espèce** (QUE-48)
+- [x] **Galerie de photos sur la fiche espèce** (QUE-48) : jusqu'à 6 photos créditées (photos choisies d'iNaturalist) ; codée le 07.12.2026
 
 ## À faire hors développement
 

@@ -3,7 +3,9 @@
 import { describe, expect, it } from "vitest";
 import {
   estLargeurCommons,
+  galerie,
   licenceInaturalist,
+  photoInaturalistRelayee,
   nomCommons,
   relaisCommons,
   relaisInaturalist,
@@ -66,6 +68,7 @@ describe("photo d'une ligne d'espèce (QUE-47)", () => {
     src: "",
     srcset: "",
     srcsetCarte: "",
+    vignette: "",
     apercu: "",
     largeur: 3000,
     hauteur: 2000,
@@ -87,5 +90,53 @@ describe("photo d'une ligne d'espèce (QUE-47)", () => {
   it("pas d'aperçu de 500 px pour une photo plus petite", () => {
     expect(imageLigne("A.jpg", { ...photo, largeur: 400 }, "en").srcsetApercu).toBe("/photos/commons/250/A.jpg 250w");
     expect(imageLigne("A.jpg", photo, "en").credit).toBe("Photo: Willow, CC BY-SA 3.0");
+  });
+});
+
+describe("galerie de photos d'une fiche (QUE-48)", () => {
+  const photoApi = (id: number, licence: string | null, extension = "jpeg") => ({
+    id,
+    license_code: licence,
+    attribution: `(c) Auteur ${id}, some rights reserved`,
+    attribution_name: `Auteur ${id}`,
+    medium_url: `https://inaturalist-open-data.s3.amazonaws.com/photos/${id}/medium.${extension}`,
+    original_dimensions: { width: 1920, height: 1440 },
+  });
+
+  it("relaie une photo iNaturalist sous licence libre, avec sa vignette et son crédit", () => {
+    expect(photoInaturalistRelayee(photoApi(110607739, "cc-by-nc"))).toEqual({
+      source: "inaturalist",
+      src: "/photos/inaturalist/110607739/medium.jpeg",
+      srcset: "/photos/inaturalist/110607739/medium.jpeg 500w",
+      srcsetOrdinateur: "/photos/inaturalist/110607739/large.jpeg 1024w",
+      srcsetCarte: "/photos/inaturalist/110607739/medium.jpeg 500w",
+      vignette: "/photos/inaturalist/110607739/square.jpeg",
+      apercu: "/photos/inaturalist/110607739/large.jpeg",
+      largeur: 1920,
+      hauteur: 1440,
+      auteur: "Auteur 110607739",
+      licence: "CC BY-NC 4.0",
+      lienLicence: "https://creativecommons.org/licenses/by-nc/4.0/",
+      page: "https://www.inaturalist.org/photos/110607739",
+    });
+  });
+
+  it("écarte « tous droits réservés », « ND » et les formats inconnus", () => {
+    expect(photoInaturalistRelayee(photoApi(1, null))).toBeUndefined();
+    expect(photoInaturalistRelayee(photoApi(2, "cc-by-nc-nd"))).toBeUndefined();
+    expect(photoInaturalistRelayee(photoApi(3, "cc-by", "gif"))).toBeUndefined();
+  });
+
+  it("la photo de la fiche d'abord, sans doublon, 6 au plus", () => {
+    const photos = [1, 2, 3, 4, 5, 6, 7].map((id) => photoInaturalistRelayee(photoApi(id, "cc-by"))!);
+    const resultat = galerie(photos[1], photos);
+    expect(resultat.map((p) => p.page.split("/").pop())).toEqual(["2", "1", "3", "4", "5", "6"]);
+  });
+
+  it("moins de deux photos : pas de galerie", () => {
+    const seule = photoInaturalistRelayee(photoApi(1, "cc0"))!;
+    expect(galerie(seule, [seule])).toEqual([]);
+    expect(galerie(undefined, [])).toEqual([]);
+    expect(galerie(undefined, [seule, photoInaturalistRelayee(photoApi(2, "cc0"))!])).toHaveLength(2);
   });
 });

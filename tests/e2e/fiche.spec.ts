@@ -108,8 +108,61 @@ test("la photo du chêne est servie par notre serveur, avec son crédit (QUE-24)
   const photo = page.getByRole("img", { name: "Chêne pédonculé (Quercus robur)" });
   await expect(photo).toHaveAttribute("src", /^\/photos\/commons\/500\//);
   const credit = page.locator("figcaption");
-  await expect(credit).toContainText("Photo :");
+  await expect(credit).toContainText(/Photo( 1 sur \d)? :/);
   await expect(credit.getByRole("link", { name: "Wikimedia Commons" })).toHaveAttribute("href", /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+});
+
+// La galerie vient d'iNaturalist (réseau) : les photos choisies pour l'espèce, sous licence libre.
+test.describe("galerie de photos sur la fiche (QUE-48)", () => {
+  test("une vignette affiche sa photo et son crédit ; flèches au clavier", async ({ page }) => {
+    const grandes: string[] = [];
+    page.on("request", (r) => {
+      if (/\/photos\/inaturalist\/\d+\/(medium|large)\./.test(r.url())) grandes.push(r.url());
+    });
+    await page.goto("/fr/espece/quercus-robur");
+    const vignettes = page.getByRole("group", { name: "Photos de l'espèce" }).getByRole("button");
+    await expect(vignettes.first()).toBeVisible();
+    const total = await vignettes.count();
+    expect(total).toBeGreaterThanOrEqual(2);
+    expect(total).toBeLessThanOrEqual(6);
+    await expect(vignettes.first()).toHaveAttribute("aria-pressed", "true");
+    // Les vignettes arrivent après la page : chacune finit par avoir son image.
+    await expect(vignettes.locator("img[data-galerie-vignette]")).toHaveCount(0);
+    await expect(vignettes.last().locator("img")).toHaveAttribute("src", /^\/photos\//);
+    // Le crédit affiché : les autres sont dans la page, cachés.
+    const credit = page.locator("figcaption [data-galerie-credit]:visible");
+    await expect(credit).toHaveCount(1);
+    await expect(credit).toContainText(`Photo 1 sur ${total} :`);
+    // Seule la première photo est chargée d'avance (ici celle de Commons).
+    expect(grandes).toEqual([]);
+
+    await vignettes.nth(1).click();
+    await expect(vignettes.nth(1)).toHaveAttribute("aria-pressed", "true");
+    await expect(vignettes.first()).toHaveAttribute("aria-pressed", "false");
+    await expect(credit).toContainText(`Photo 2 sur ${total} :`);
+    const photo = page.getByRole("img", { name: `Chêne pédonculé (Quercus robur), photo 2 sur ${total}` });
+    await expect(photo).toBeVisible();
+    await expect(photo).toHaveJSProperty("complete", true);
+    expect(await photo.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+    expect(grandes.length).toBeGreaterThan(0);
+
+    await page.keyboard.press("ArrowRight");
+    await expect(vignettes.nth(2)).toBeFocused();
+    await expect(vignettes.nth(2)).toHaveAttribute("aria-pressed", "true");
+    await expect(credit).toContainText(`Photo 3 sur ${total} :`);
+    await page.keyboard.press("Home");
+    await expect(vignettes.first()).toBeFocused();
+    await expect(credit).toContainText(`Photo 1 sur ${total} :`);
+  });
+
+  test("sans JavaScript, la fiche garde sa seule photo, sans vignettes", async ({ browser }) => {
+    const contexte = await browser.newContext({ javaScriptEnabled: false });
+    const page = await contexte.newPage();
+    await page.goto("/fr/espece/quercus-robur");
+    await expect(page.getByRole("img", { name: /^Chêne pédonculé \(Quercus robur\)/ })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Photos de l'espèce" })).toBeHidden();
+    await contexte.close();
+  });
 });
 
 // Les points viennent des tuiles de GBIF (réseau) : s'il ne répond pas, la carte le dit.

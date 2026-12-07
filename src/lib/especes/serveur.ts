@@ -12,6 +12,7 @@
 // - Photos des listes d'espèces (QUE-47) : même appel à Commons, pour toute la liste (avecImages).
 // - Photos (QUE-24) : auteur et licence demandés à l'API de Commons (un seul appel pour la fiche
 //   et ses espèces proches) ; sinon, photo par défaut du taxon sur iNaturalist.
+// - Galerie (QUE-48) : photos choisies pour l'espèce sur iNaturalist, sous licence libre.
 // - Cache (QUE-26) : chaque réponse réussie est gardée dans le cache de Cloudflare : Commons,
 //   iNaturalist (qui demande 60 requêtes par minute au plus) et la page GBIF 30 jours, Wikipédia
 //   7 jours, la carte et la dernière observation un jour.
@@ -22,14 +23,13 @@ import { cheminDuFichier, trouverFiche, type FichierFiches } from "./fiche.ts";
 import { imageLigne } from "./image-ligne.ts";
 import {
   apercuCommons,
-  licenceInaturalist,
   nomCommons,
+  photoInaturalistRelayee,
   relaisCommons,
-  relaisInaturalist,
   srcsetCommons,
-  TAILLES_INATURALIST,
   texteBrut,
   type Photo,
+  type PhotoApiInaturalist,
 } from "./photos.ts";
 
 export const AGENT = "NomenNature/0.8 (+https://nomenature.org)";
@@ -197,6 +197,7 @@ export async function photosCommons(fichiers: string[]): Promise<Map<string, Pho
       src: relaisCommons(fichier, moyenne),
       srcset: srcsetCommons(fichier, info.width),
       srcsetCarte: srcsetCommons(fichier, info.width, 500),
+      vignette: relaisCommons(fichier, 120),
       apercu: apercuCommons(fichier, info.width),
       largeur: info.width,
       hauteur: info.height,
@@ -223,43 +224,36 @@ export async function avecImages(lignes: LigneResultat[], langue: Langue): Promi
 }
 
 interface ReponseInaturalist {
-  results?: {
-    name: string;
-    default_photo?: {
-      id: number;
-      license_code: string | null;
-      attribution: string;
-      attribution_name?: string | null;
-      medium_url?: string;
-      original_dimensions?: { width: number; height: number };
-    } | null;
-  }[];
+  results?: { id: number; name: string; default_photo?: PhotoApiInaturalist | null }[];
 }
 
-/** Photo par défaut d'une espèce sur iNaturalist (nom exact, licence libre), ou undefined. */
-export async function photoInaturalist(nomLatin: string): Promise<Photo | undefined> {
+interface ReponseTaxonInaturalist {
+  results?: { id: number; taxon_photos?: { photo?: PhotoApiInaturalist }[] }[];
+}
+
+export interface PhotosInaturalist {
+  /** Photo par défaut du taxon, si sa licence est acceptée. */
+  defaut: Photo | undefined;
+  /** Photos choisies pour le taxon (galerie, QUE-48), sous licence acceptée, dans l'ordre d'iNaturalist. */
+  photos: Photo[];
+}
+
+/**
+ * Photos d'une espèce sur iNaturalist (nom exact, licence libre) : la photo par défaut (QUE-24) et
+ * les photos choisies pour l'espèce (QUE-48), en deux appels gardés 30 jours dans le cache.
+ * undefined si iNaturalist n'a pas répondu (la fiche n'est alors pas gardée en cache).
+ */
+export async function photosInaturalist(nomLatin: string): Promise<PhotosInaturalist | undefined> {
   const parametres = new URLSearchParams({ q: nomLatin, rank: "species", is_active: "true", per_page: "1" });
-  const reponse = await jsonEnCache<ReponseInaturalist>(`https://api.inaturalist.org/v1/taxa?${parametres}`);
-  const taxon = reponse?.results?.[0];
-  const photo = taxon?.default_photo;
-  const licence = licenceInaturalist(photo?.license_code);
-  const extension = /\.(jpe?g|png)(?:\?|$)/i.exec(photo?.medium_url ?? "")?.[1]?.toLowerCase();
-  if (!taxon || taxon.name !== nomLatin || !photo || !licence || !extension) return undefined;
-  const largeur = photo.original_dimensions?.width ?? TAILLES_INATURALIST.medium;
-  const hauteur = photo.original_dimensions?.height ?? Math.round((largeur * 3) / 4);
-  return {
-    source: "inaturalist",
-    src: relaisInaturalist(photo.id, "medium", extension),
-    // 1024 px (~300 Ko) seulement sur ordinateur : sur téléphone, 500 px.
-    srcset: `${relaisInaturalist(photo.id, "medium", extension)} ${TAILLES_INATURALIST.medium}w`,
-    srcsetOrdinateur: `${relaisInaturalist(photo.id, "large", extension)} ${TAILLES_INATURALIST.large}w`,
-    srcsetCarte: `${relaisInaturalist(photo.id, "medium", extension)} ${TAILLES_INATURALIST.medium}w`,
-    apercu: relaisInaturalist(photo.id, "large", extension),
-    largeur,
-    hauteur,
-    auteur: texteBrut(photo.attribution_name ?? "") || texteBrut(photo.attribution),
-    licence: licence.nom,
-    lienLicence: licence.lien,
-    page: `https://www.inaturalist.org/photos/${photo.id}`,
-  };
+  const recherche = await jsonEnCache<ReponseInaturalist>(`https://api.inaturalist.org/v1/taxa?${parametres}`);
+  if (!recherche) return undefined;
+  const taxon = recherche.results?.[0];
+  if (!taxon || taxon.name !== nomLatin || !Number.isSafeInteger(taxon.id)) return { defaut: undefined, photos: [] };
+  const defaut = taxon.default_photo ? photoInaturalistRelayee(taxon.default_photo) : undefined;
+  const detail = await jsonEnCache<ReponseTaxonInaturalist>(`https://api.inaturalist.org/v1/taxa/${taxon.id}`);
+  if (!detail) return undefined;
+  const photos = (detail.results?.[0]?.taxon_photos ?? [])
+    .map((t) => (t.photo ? photoInaturalistRelayee(t.photo) : undefined))
+    .filter((p): p is Photo => p !== undefined);
+  return { defaut, photos };
 }
