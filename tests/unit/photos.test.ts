@@ -110,7 +110,7 @@ describe("galerie de photos d'une fiche (QUE-48)", () => {
       srcset: "/photos/inaturalist/110607739/medium.jpeg 500w",
       srcsetOrdinateur: "/photos/inaturalist/110607739/large.jpeg 1024w",
       srcsetCarte: "/photos/inaturalist/110607739/medium.jpeg 500w",
-      vignette: "/photos/inaturalist/110607739/small.jpeg",
+      vignette: "/photos/inaturalist/110607739/square.jpeg",
       apercu: "/photos/inaturalist/110607739/large.jpeg",
       largeur: 1920,
       hauteur: 1440,

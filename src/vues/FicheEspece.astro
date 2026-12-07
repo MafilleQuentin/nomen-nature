@@ -210,7 +210,7 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
                       aria-pressed={rang === 0 ? "true" : "false"}
                       aria-label={remplir(textes.fiche.voirPhoto, { n: String(rang + 1), total: String(galerie.length) })}
                     >
-                      <img src={p.vignette} alt="" width="64" height="64" loading="lazy" decoding="async" />
+                      <img src={p.vignette} alt="" width="64" height="64" loading="lazy" decoding="async" fetchpriority="low" />
                     </button>
                   ))}
                 </div>

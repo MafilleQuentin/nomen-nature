@@ -19,8 +19,12 @@ export const LARGEURS_COMMONS = [330, 500, 960] as const;
  * affichés) et 250 px (aperçu de 240 px). Tailles standard de Wikimedia, vérifiées le 07.12.2026.
  */
 export const LARGEURS_LISTES = [120, 250] as const;
-/** Tailles des photos iNaturalist et leur largeur maximale (small : vignettes de la galerie, QUE-48). */
-export const TAILLES_INATURALIST = { small: 240, medium: 500, large: 1024 } as const;
+/**
+ * Tailles des photos iNaturalist et leur largeur maximale. square (75 × 75, environ 10 Ko) :
+ * vignettes de la galerie (QUE-48) ; small (240 px) pèse 4 à 5 fois plus et dépassait le budget de
+ * poids de la fiche (300 Ko).
+ */
+export const TAILLES_INATURALIST = { square: 75, medium: 500, large: 1024 } as const;
 export type TailleInaturalist = keyof typeof TAILLES_INATURALIST;
 
 /** Largeur affichée de la photo d'une carte espèce, pour choisir la bonne taille dans son srcset. */
@@ -154,7 +158,7 @@ export function photoInaturalistRelayee(photo: PhotoApiInaturalist): Photo | und
     srcset: `${relaisInaturalist(photo.id, "medium", extension)} ${TAILLES_INATURALIST.medium}w`,
     srcsetOrdinateur: `${relaisInaturalist(photo.id, "large", extension)} ${TAILLES_INATURALIST.large}w`,
     srcsetCarte: `${relaisInaturalist(photo.id, "medium", extension)} ${TAILLES_INATURALIST.medium}w`,
-    vignette: relaisInaturalist(photo.id, "small", extension),
+    vignette: relaisInaturalist(photo.id, "square", extension),
     apercu: relaisInaturalist(photo.id, "large", extension),
     largeur,
     hauteur,
