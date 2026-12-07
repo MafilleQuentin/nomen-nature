@@ -357,15 +357,18 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
       credits.forEach((c, i) => (c.hidden = i !== rang));
       boutons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === rang)));
     };
-    // Vignettes : chargées une fois la page chargée (grande photo comprise), pour ne pas lui prendre
-    // de bande passante (Lighthouse, temps d'affichage du plus grand élément).
+    // Vignettes : chargées quand le navigateur est libre après le chargement de la page, donc après
+    // l'affichage de la grande photo. Lancées dès « load », Lighthouse les comptait encore dans le
+    // temps d'affichage de la grande photo (2 200 ms avant la galerie, jusqu'à 2 600 ms avec).
     const chargerVignettes = () =>
       rangee.querySelectorAll<HTMLImageElement>("img[data-galerie-vignette]").forEach((image) => {
         image.src = image.dataset["galerieVignette"] ?? image.src;
         image.removeAttribute("data-galerie-vignette");
       });
-    if (document.readyState === "complete") chargerVignettes();
-    else window.addEventListener("load", chargerVignettes, { once: true });
+    const quandLibre = () =>
+      "requestIdleCallback" in window ? window.requestIdleCallback(chargerVignettes, { timeout: 2000 }) : window.setTimeout(chargerVignettes, 300);
+    if (document.readyState === "complete") quandLibre();
+    else window.addEventListener("load", quandLibre, { once: true });
     boutons.forEach((bouton, rang) => bouton.addEventListener("click", () => afficher(rang)));
     rangee.addEventListener("keydown", (evenement) => {
       const actuel = boutons.indexOf(document.activeElement as HTMLButtonElement);
