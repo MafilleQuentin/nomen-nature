@@ -12,6 +12,11 @@
 // notre serveur, avec auteur, licence et lien vers sa page ; les espèces proches ont leur photo
 // Commons (un seul appel pour toutes).
 //
+// Galerie (Figma « Fiche espèce — Chêne pédonculé, galerie de photos », QUE-48) : jusqu'à 6 photos
+// (la photo de la fiche, puis celles choisies pour l'espèce sur iNaturalist), une rangée de
+// vignettes-boutons sous le crédit (flèches gauche et droite au clavier) ; la photo choisie et son
+// crédit remplacent les premiers, à la même place. Seule la première photo est chargée d'avance.
+//
 // Carte de répartition (QUE-25) : dessinée par notre serveur en SVG, sans JavaScript (terres
 // Natural Earth en Equal Earth, un point par hexagone d'observations de GBIF).
 //
@@ -59,11 +64,12 @@ const autreLangue: Langue = langue === "fr" ? "en" : "fr";
 
 const fiche = contenu?.fiche;
 const proches = contenu?.proches ?? [];
-const { resume, photo, photosProches, points, ceQuiManque = [], courte = false, annee, pageGbif } = contenu ?? {};
+const { resume, photo, galerie = [], photosProches, points, ceQuiManque = [], courte = false, annee, pageGbif } = contenu ?? {};
+// Galerie (QUE-48) : toutes ses photos, la première affichée ; sinon la seule photo de la fiche.
+const photos = galerie.length > 1 ? galerie : photo ? [photo] : [];
 const nom = fiche ? nomAffiche(fiche, langue) : "";
 const nomLatinEnTitre = fiche ? nom === fiche.nom : false;
 const autreNom = fiche ? majuscule(langue === "fr" ? fiche.nomEn : fiche.nomFr) : "";
-const sourcePhoto = photo?.source === "inaturalist" ? "iNaturalist" : "Wikimedia Commons";
 const descriptif = fiche ? descripteur(fiche, langue) : "";
 const saisTu = fiche ? phraseSaisTu(fiche.faits, langue) : "";
 
@@ -82,6 +88,9 @@ const titrePage = remplir(textes.fiche.titrePage, { nom });
 // Image vide (SVG d'un octet) en attendant le chargement différé.
 const IMAGE_VIDE = "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'/%3E";
 const textePhoto = fiche ? (nomLatinEnTitre ? fiche.nom : `${nom} (${fiche.nom})`) : "";
+const altPhoto = (rang: number) =>
+  galerie.length > 1 ? remplir(textes.fiche.altNumero, { nom: textePhoto, n: String(rang + 1), total: String(galerie.length) }) : textePhoto;
+const taillesPhoto = courte ? "(min-width: 900px) 44vw, calc(100vw - 40px)" : "(min-width: 900px) 53vw, calc(100vw - 40px)";
 const statut = fiche ? textes.statuts[statutAffiche(fiche.uicn)].toLowerCase() : "";
 const description = fiche
   ? remplir(nomLatinEnTitre ? textes.fiche.descriptionLatin : textes.fiche.descriptionCourant, { nom, latin: fiche.nom, statut })
@@ -113,52 +122,101 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
         </nav>
 
         <div class="en-tete">
-          <figure class:list={["photo-et-credit", { "photo-et-credit--courte": courte }]}>
-            <div class:list={["photo", { "photo--courte": courte }]}>
-              {photo ? (
-                <picture>
-                  {photo.srcsetOrdinateur && <source media="(min-width: 900px)" srcset={photo.srcsetOrdinateur} />}
-                  <img
-                    class="photo__image"
-                    src={photo.src}
-                    srcset={photo.srcset}
-                    sizes={courte ? "(min-width: 900px) 44vw, calc(100vw - 40px)" : "(min-width: 900px) 53vw, calc(100vw - 40px)"}
-                    alt={textePhoto}
-                    width={photo.largeur}
-                    height={photo.hauteur}
-                    fetchpriority="high"
-                    decoding="async"
-                  />
-                </picture>
-              ) : courte ? (
-                <img class="photo__courbes photo__courbes--courte" src={courbesPhotoAbsente} alt="" width="614" height="380" />
-              ) : (
-                <img class="photo__courbes" src={courbesPhoto} alt="" width="725" height="449" />
-              )}
-              {!photo && !fiche.photo && (
-                <div class="mention">
-                  <p class="t-libelle-normal">{textes.fiche.pasDePhoto}</p>
-                  <p class="t-texte-petit mention__texte">{textes.fiche.pasDePhotoTexte}</p>
-                </div>
-              )}
-            </div>
-            {photo && (
-              <figcaption class="t-mono-legende credit">
-                {textes.fiche.photo} {photo.auteur} ·{" "}
-                {photo.lienLicence ? (
-                  <LienExterne href={photo.lienLicence} rel="license" langue={langue}>
-                    {photo.licence}
-                  </LienExterne>
+          <div class:list={["photo-et-credit", { "photo-et-credit--courte": courte }]}>
+            <figure class="photo-et-legende">
+              <div class:list={["photo", { "photo--courte": courte }]}>
+                {photos.length > 0 ? (
+                  photos.map((p, rang) => (
+                    <picture data-galerie-photo={rang} hidden={rang > 0}>
+                      {p.srcsetOrdinateur &&
+                        (rang === 0 ? (
+                          <source media="(min-width: 900px)" srcset={p.srcsetOrdinateur} />
+                        ) : (
+                          <source media="(min-width: 900px)" data-galerie-srcset={p.srcsetOrdinateur} />
+                        ))}
+                      {rang === 0 ? (
+                        <img
+                          class="photo__image"
+                          src={p.src}
+                          srcset={p.srcset}
+                          sizes={taillesPhoto}
+                          alt={altPhoto(rang)}
+                          width={p.largeur}
+                          height={p.hauteur}
+                          fetchpriority="high"
+                          decoding="async"
+                        />
+                      ) : (
+                        // Photo de la galerie : chargée seulement quand on la choisit (script plus bas).
+                        <img
+                          class="photo__image"
+                          src={IMAGE_VIDE}
+                          data-galerie-src={p.src}
+                          data-galerie-srcset={p.srcset}
+                          sizes={taillesPhoto}
+                          alt={altPhoto(rang)}
+                          width={p.largeur}
+                          height={p.hauteur}
+                          decoding="async"
+                        />
+                      )}
+                    </picture>
+                  ))
+                ) : courte ? (
+                  <img class="photo__courbes photo__courbes--courte" src={courbesPhotoAbsente} alt="" width="614" height="380" />
                 ) : (
-                  photo.licence
-                )}{" "}
-                ·{" "}
-                <LienExterne href={photo.page} langue={langue}>
-                  {sourcePhoto}
-                </LienExterne>
-              </figcaption>
+                  <img class="photo__courbes" src={courbesPhoto} alt="" width="725" height="449" />
+                )}
+                {!photo && !fiche.photo && (
+                  <div class="mention">
+                    <p class="t-libelle-normal">{textes.fiche.pasDePhoto}</p>
+                    <p class="t-texte-petit mention__texte">{textes.fiche.pasDePhotoTexte}</p>
+                  </div>
+                )}
+              </div>
+              {photos.length > 0 && (
+                <figcaption class="t-mono-legende credit">
+                  {photos.map((p, rang) => (
+                    <span data-galerie-credit={rang} hidden={rang > 0}>
+                      {galerie.length > 1 ? remplir(textes.fiche.photoNumero, { n: String(rang + 1), total: String(galerie.length) }) : textes.fiche.photo}{" "}
+                      {p.auteur} ·{" "}
+                      {p.lienLicence ? (
+                        <LienExterne href={p.lienLicence} rel="license" langue={langue}>
+                          {p.licence}
+                        </LienExterne>
+                      ) : (
+                        p.licence
+                      )}{" "}
+                      ·{" "}
+                      <LienExterne href={p.page} langue={langue}>
+                        {p.source === "inaturalist" ? "iNaturalist" : "Wikimedia Commons"}
+                      </LienExterne>
+                    </span>
+                  ))}
+                </figcaption>
+              )}
+            </figure>
+            {galerie.length > 1 && (
+              <>
+                {/* Sans JavaScript, les vignettes ne servent à rien : la fiche garde sa seule photo. */}
+                <noscript>
+                  <style is:inline>.galerie-vignettes { display: none !important; }</style>
+                </noscript>
+                <div class="galerie-vignettes" role="group" aria-label={textes.fiche.galerie} data-galerie>
+                  {galerie.map((p, rang) => (
+                    <button
+                      type="button"
+                      class="vignette"
+                      aria-pressed={rang === 0 ? "true" : "false"}
+                      aria-label={remplir(textes.fiche.voirPhoto, { n: String(rang + 1), total: String(galerie.length) })}
+                    >
+                      <img src={p.vignette} alt="" width="64" height="64" loading="lazy" decoding="async" />
+                    </button>
+                  ))}
+                </div>
+              </>
             )}
-          </figure>
+          </div>
 
           <div class="identite">
             <BadgeStatut uicn={fiche.uicn} langue={langue} />
@@ -273,6 +331,46 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
   )
 }
 
+<script>
+  // Galerie (QUE-48) : une vignette affiche sa photo et son crédit à la place des précédents. La
+  // photo n'est chargée qu'au premier choix. Flèches gauche et droite (et Début, Fin) : photo
+  // voisine, comme dans un groupe de boutons.
+  const rangee = document.querySelector<HTMLElement>("[data-galerie]");
+  if (rangee) {
+    const boutons = [...rangee.querySelectorAll<HTMLButtonElement>(".vignette")];
+    const photos = [...document.querySelectorAll<HTMLElement>("[data-galerie-photo]")];
+    const credits = [...document.querySelectorAll<HTMLElement>("[data-galerie-credit]")];
+    const afficher = (rang: number) => {
+      const photo = photos[rang];
+      if (!photo) return;
+      photo.querySelectorAll<HTMLElement>("[data-galerie-srcset]").forEach((element) => {
+        element.setAttribute("srcset", element.dataset["galerieSrcset"] ?? "");
+        element.removeAttribute("data-galerie-srcset");
+      });
+      const image = photo.querySelector<HTMLImageElement>("img[data-galerie-src]");
+      if (image) {
+        image.src = image.dataset["galerieSrc"] ?? image.src;
+        image.removeAttribute("data-galerie-src");
+      }
+      photos.forEach((p, i) => (p.hidden = i !== rang));
+      credits.forEach((c, i) => (c.hidden = i !== rang));
+      boutons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === rang)));
+    };
+    boutons.forEach((bouton, rang) => bouton.addEventListener("click", () => afficher(rang)));
+    rangee.addEventListener("keydown", (evenement) => {
+      const actuel = boutons.indexOf(document.activeElement as HTMLButtonElement);
+      if (actuel < 0) return;
+      const n = boutons.length;
+      const voisins: Record<string, number> = { ArrowRight: (actuel + 1) % n, ArrowLeft: (actuel - 1 + n) % n, Home: 0, End: n - 1 };
+      const rang = voisins[evenement.key];
+      if (rang === undefined) return;
+      evenement.preventDefault();
+      afficher(rang);
+      boutons[rang]?.focus();
+    });
+  }
+</script>
+
 <style>
   /* Fond de courbes de niveau sur toute la page, comme la maquette (motif téléphone sous 600 px). */
   :global(html body) {
@@ -335,12 +433,55 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
   .photo-et-credit {
     display: flex;
     flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .photo-et-legende {
+    display: flex;
+    flex-direction: column;
     gap: var(--space-2);
     margin: 0;
     min-width: 0;
   }
   .photo picture {
     display: contents;
+  }
+  .photo picture[hidden] {
+    display: none;
+  }
+  /* Galerie (QUE-48) : vignettes de 56 px qui défilent de côté sur téléphone, 64 px sur ordinateur. */
+  .galerie-vignettes {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    /* Pas de barre de défilement (maquette) : la dernière vignette coupée montre qu'il y en a d'autres. */
+    scrollbar-width: none;
+    /* Place pour le contour du focus, que le défilement couperait. */
+    padding: 4px;
+    margin: -4px;
+  }
+  .vignette {
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-surface-raised);
+    cursor: pointer;
+  }
+  .vignette[aria-pressed="true"] {
+    border: 2px solid var(--color-border-accent);
+  }
+  .vignette:focus-visible {
+    outline-offset: 2px;
+  }
+  .vignette img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   .photo__image {
     width: 100%;
@@ -578,6 +719,11 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
     }
     .photo-et-credit--courte {
       flex-basis: 43.75%;
+    }
+    .vignette {
+      flex-basis: 64px;
+      width: 64px;
+      height: 64px;
     }
     .mention {
       right: auto;
