@@ -124,6 +124,7 @@ export function lignesPanneau(fichier: FichierListe, langue: Langue, nombre = LI
         meta: groupesDe(langue)[texte(l, "groupe")] ?? "",
         uicn: texte(l, "uicn") || "NE",
         lien: lienEspece(texte(l, "adresse"), langue),
+        ...(texte(l, "photo") ? { photo: texte(l, "photo") } : {}),
       };
     });
 }

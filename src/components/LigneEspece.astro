@@ -1,8 +1,15 @@
 ---
-// Ligne espèce (Figma « Ligne espèce », 79:36) : vignette, nom, nom latin, information (groupe,
-// observations) et badge de statut. Toute la ligne est un lien vers la fiche. La vignette garde
-// les courbes de niveau de la maquette : la recherche ne lit pas les photos (elles sont dans
-// les fiches, trop lourdes à ouvrir pour chaque résultat).
+// Ligne espèce (Figma « Ligne espèce », 79:36 ; variantes de vignette depuis QUE-47) : nom, nom
+// latin, information (groupe, observations) et badge de statut. Toute la ligne est un lien vers
+// la fiche. Photo de l'espèce (Commons, relayée par notre serveur), si elle est connue :
+// - sur téléphone (pas de survol), petite photo de 56 px dans la vignette, chargée quand la ligne
+//   arrive à l'écran, avec son crédit court ; sans photo, les courbes de niveau ;
+// - sur ordinateur (souris), pas de vignette : la photo s'affiche en aperçu de 240 px au survol de
+//   la ligne ou quand elle reçoit le focus au clavier. L'aperçu ne cache pas le texte, reste
+//   ouvert quand on le survole et se ferme avec Échap (WCAG 1.4.13).
+// Les photos sont chargées par le script (Chrome charge aussi les images cachées, même en
+// chargement différé) : l'aperçu au premier survol ou focus de sa ligne, dans une place réservée ;
+// les vignettes seulement sur téléphone. Sans JavaScript : la vignette (<noscript>), pas d'aperçu.
 import courbes from "../assets/motifs/courbes-carte.svg?url";
 import type { Langue } from "../i18n/langues";
 import type { LigneResultat } from "../lib/recherche/resultats";
@@ -11,25 +18,97 @@ import BadgeStatut from "./BadgeStatut.astro";
 interface Props {
   ligne: LigneResultat;
   langue: Langue;
+  /**
+   * Côté de l'aperçu : « droite » (à droite du texte, dans une liste large) ou « gauche » (hors de
+   * la liste, pour une colonne étroite comme le panneau du continent, à droite de la carte).
+   */
+  apercu?: "droite" | "gauche";
 }
 
-const { ligne, langue } = Astro.props;
+const { ligne, langue, apercu = "droite" } = Astro.props;
+const image = ligne.image;
 ---
 
-<a class="ligne" href={ligne.lien}>
+<a class:list={["ligne", image && `apercu-${apercu}`]} href={ligne.lien} data-apercu={image ? "" : undefined}>
   <span class="vignette" aria-hidden="true">
     <img src={courbes} alt="" width="302" height="187" loading="lazy" decoding="async" />
+    {
+      image && (
+        <>
+          <img class="photo" data-src={image.vignette} alt="" width="56" height="56" loading="lazy" decoding="async" />
+          <noscript>
+            <img class="photo" src={image.vignette} alt="" width="56" height="56" loading="lazy" decoding="async" />
+          </noscript>
+        </>
+      )
+    }
   </span>
   <span class="texte">
     <span class="t-titre-carte nom">{ligne.nom}</span>
     {ligne.nom !== ligne.latin && <span class="t-texte-latin latin" lang="la">{ligne.latin}</span>}
     {ligne.meta && <span class="t-mono-legende meta">{ligne.meta}</span>}
     <BadgeStatut uicn={ligne.uicn} langue={langue} class="badge" />
+    {
+      image && (
+        <span class="t-mono-legende credit credit-ligne" aria-hidden="true">
+          {image.credit}
+        </span>
+      )
+    }
   </span>
+  {
+    image && (
+      <span class="apercu" aria-hidden="true">
+        <img data-src={image.apercu} data-srcset={image.srcsetApercu} sizes="240px" alt="" width="240" height="180" decoding="async" />
+        <span class="t-mono-legende credit">{image.credit}</span>
+      </span>
+    )
+  }
 </a>
+
+<script>
+  const souris = matchMedia("(hover: hover) and (pointer: fine)");
+
+  function charger(image: HTMLImageElement | null | undefined) {
+    if (!image?.dataset["src"]) return;
+    if (image.dataset["srcset"]) image.srcset = image.dataset["srcset"];
+    image.src = image.dataset["src"];
+    delete image.dataset["src"];
+  }
+
+  // Téléphone : les vignettes (chargement différé du navigateur, elles sont visibles).
+  function vignettes() {
+    if (!souris.matches) for (const image of document.querySelectorAll<HTMLImageElement>(".ligne .vignette img.photo[data-src]")) charger(image);
+  }
+  vignettes();
+  souris.addEventListener("change", vignettes);
+
+  // Ordinateur : l'aperçu d'une ligne au premier survol ou focus.
+  const ouvrir = (e: Event) => {
+    const ligne = e.target instanceof Element ? e.target.closest(".ligne[data-apercu]") : null;
+    if (ligne) charger(ligne.querySelector<HTMLImageElement>(".apercu img"));
+  };
+  document.addEventListener("mouseover", ouvrir);
+  document.addEventListener("focusin", ouvrir);
+
+  // Échap ferme l'aperçu de la ligne survolée ou sélectionnée (WCAG 1.4.13) ; il revient quand la
+  // souris quitte la ligne puis y revient, ou au prochain focus.
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    for (const ligne of document.querySelectorAll(".ligne[data-apercu]:hover, .ligne[data-apercu]:focus-visible")) ligne.classList.add("apercu-ferme");
+  });
+  document.addEventListener("mouseout", (e) => {
+    const ligne = e.target instanceof Element ? e.target.closest(".apercu-ferme") : null;
+    if (ligne && !(e.relatedTarget instanceof Node && ligne.contains(e.relatedTarget))) ligne.classList.remove("apercu-ferme");
+  });
+  document.addEventListener("focusout", (e) => {
+    if (e.target instanceof Element) e.target.closest(".apercu-ferme")?.classList.remove("apercu-ferme");
+  });
+</script>
 
 <style>
   .ligne {
+    position: relative;
     display: flex;
     align-items: center;
     gap: var(--space-3);
@@ -59,6 +138,12 @@ const { ligne, langue } = Astro.props;
     max-width: none;
     height: 187px;
   }
+  .vignette .photo {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
   .texte {
     display: flex;
     flex: 1;
@@ -69,11 +154,62 @@ const { ligne, langue } = Astro.props;
   }
   .nom,
   .latin,
-  .meta {
+  .meta,
+  .credit {
     max-width: 100%;
   }
   .latin,
-  .meta {
+  .meta,
+  .credit {
     color: var(--color-text-secondary);
+  }
+  .apercu {
+    display: none;
+  }
+
+  /* Ordinateur (souris) : pas de vignette, la photo en aperçu au survol ou au focus. */
+  @media (hover: hover) and (pointer: fine) {
+    .vignette,
+    .credit-ligne {
+      display: none;
+    }
+    .ligne:hover,
+    .ligne:focus-visible {
+      z-index: 2;
+    }
+    .apercu {
+      position: absolute;
+      top: var(--space-1);
+      width: 240px;
+      overflow: hidden;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-lg);
+      background: var(--color-bg-surface-raised);
+      box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+    }
+    .apercu-droite .apercu {
+      left: clamp(0px, 22rem, calc(100% - 240px));
+    }
+    .apercu-gauche .apercu {
+      right: calc(100% + var(--space-16));
+    }
+    .apercu img {
+      display: block;
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      background: var(--color-border-subtle);
+    }
+    .apercu .credit {
+      display: block;
+      padding: var(--space-2) var(--space-3);
+    }
+    .ligne[data-apercu]:hover .apercu,
+    .ligne[data-apercu]:focus-visible .apercu {
+      display: block;
+    }
+    .ligne[data-apercu].apercu-ferme .apercu {
+      display: none;
+    }
   }
 </style>

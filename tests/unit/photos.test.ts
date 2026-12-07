@@ -11,7 +11,9 @@ import {
   srcsetCommons,
   texteBrut,
   vignetteCommons,
+  type Photo,
 } from "../../src/lib/especes/photos.ts";
+import { imageLigne } from "../../src/lib/especes/image-ligne.ts";
 
 describe("photos Wikimedia Commons", () => {
   it("calcule l'adresse de la vignette WebP (chemin par l'empreinte MD5)", () => {
@@ -25,6 +27,9 @@ describe("photos Wikimedia Commons", () => {
     expect(relaisCommons("Fulda Buchfinkweibchen (2012).JPG", 330)).toBe("/photos/commons/330/Fulda_Buchfinkweibchen_(2012).JPG");
     expect(estLargeurCommons(500)).toBe(true);
     expect(estLargeurCommons(400)).toBe(false);
+    // Petites vignettes des listes (QUE-47).
+    expect(estLargeurCommons(120)).toBe(true);
+    expect(estLargeurCommons(250)).toBe(true);
   });
 
   it("ne propose pas de vignette plus large que l'original", () => {
@@ -52,5 +57,35 @@ describe("photos iNaturalist", () => {
   it("relaie les photos du seau public d'iNaturalist", () => {
     expect(relaisInaturalist(211669479, "medium", "jpeg")).toBe("/photos/inaturalist/211669479/medium.jpeg");
     expect(sourceInaturalist(211669479, "large", "jpg")).toBe("https://inaturalist-open-data.s3.amazonaws.com/photos/211669479/large.jpg");
+  });
+});
+
+describe("photo d'une ligne d'espèce (QUE-47)", () => {
+  const photo: Photo = {
+    source: "commons",
+    src: "",
+    srcset: "",
+    srcsetCarte: "",
+    apercu: "",
+    largeur: 3000,
+    hauteur: 2000,
+    auteur: '<a href="//commons.wikimedia.org/wiki/User:Willow">Willow</a>',
+    licence: "CC BY-SA 3.0",
+    lienLicence: "",
+    page: "",
+  };
+
+  it("vignette de 120 px, aperçu de 250 et 500 px, crédit court", () => {
+    expect(imageLigne("Betula pubescens.jpg", photo, "fr")).toEqual({
+      vignette: "/photos/commons/120/Betula_pubescens.jpg",
+      apercu: "/photos/commons/250/Betula_pubescens.jpg",
+      srcsetApercu: "/photos/commons/250/Betula_pubescens.jpg 250w, /photos/commons/500/Betula_pubescens.jpg 500w",
+      credit: "Photo : Willow, CC BY-SA 3.0",
+    });
+  });
+
+  it("pas d'aperçu de 500 px pour une photo plus petite", () => {
+    expect(imageLigne("A.jpg", { ...photo, largeur: 400 }, "en").srcsetApercu).toBe("/photos/commons/250/A.jpg 250w");
+    expect(imageLigne("A.jpg", photo, "en").credit).toBe("Photo: Willow, CC BY-SA 3.0");
   });
 });
