@@ -5,6 +5,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+### Ajouté
+- Le vrai site, `nomenature.org` : environnement Cloudflare « production », construit en mode « public » (indexable, `robots.txt` ouvert avec l'adresse du plan du site) par `npm run deploy:prod`. Il est déployé à chaque fusion dans `main` (chaque release) et après l'import mensuel des données, puis vérifié en ligne ; le site de test suit toujours `develop` (QUE-50).
+
 ## [0.14.0] - 2026-12-04
 
 ### Ajouté

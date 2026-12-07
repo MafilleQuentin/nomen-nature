@@ -80,6 +80,7 @@ Les textes de l'interface sont dans `src/i18n/textes.ts` (français et anglais) 
 | `npm run donnees:import` | Import des données : Catalogue of Life, observations GBIF, index de la recherche, listes, fiches (voir [`tools/donnees/`](tools/donnees/README.md)) |
 | `npm run donnees:installer` | Installe le dernier paquet de données publié dans `public/donnees/`, avant la construction (`-- --exemple` : quelques fiches pour les tests, sans téléchargement) |
 | `npm run deploy:test` | Construit et publie le site de test sur <https://test.nomenature.org> (après `npx wrangler login`) |
+| `npm run deploy:prod` | Construit et publie le vrai site sur <https://nomenature.org>. Fait automatiquement à chaque fusion dans `main` ; à la main seulement en cas de besoin |
 
 Avant le premier `npm run test:e2e`, installer le navigateur de test : `npx playwright install chromium`.
 
