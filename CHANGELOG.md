@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+## [1.2.0] - 2026-12-07
+
 ### Ajouté
 - Galerie de photos sur la fiche espèce : jusqu'à 6 photos, la photo de la fiche puis celles choisies pour l'espèce sur iNaturalist (licences libres seulement), chacune avec son crédit. Une rangée de vignettes sous la photo (qui défile de côté sur téléphone) affiche la photo choisie à la même place ; flèches gauche et droite au clavier. Seule la première photo est chargée d'avance ; sans JavaScript, la fiche garde sa seule photo (QUE-48).
 
@@ -275,7 +277,8 @@ Fin du cadrage : le projet est défini, aucune ligne de code encore.
 - Coffre Obsidian dans `docs/`.
 - Licence MIT.
 
-[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.1.0...HEAD
+[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.15.0...v1.0.0
 [0.15.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.14.0...v0.15.0
