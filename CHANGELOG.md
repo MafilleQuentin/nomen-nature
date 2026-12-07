@@ -5,6 +5,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+### Corrigé
+- Déploiement du vrai site : la vérification en ligne réessaie pendant 2 minutes au plus. Au premier déploiement, le nouveau domaine n'était pas encore visible depuis GitHub et la vérification avait échoué alors que le site répondait.
+
 ## [0.15.0] - 2026-12-07
 
 ### Ajouté

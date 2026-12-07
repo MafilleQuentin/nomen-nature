@@ -51,14 +51,17 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Vérification en ligne
+        # Un nouveau domaine peut mettre quelques minutes à être visible (premier déploiement du
+        # 07.12.2026 : adresse introuvable, curl code 6) : chaque requête réessaie jusqu'à 2 minutes.
         run: |
           site=https://nomenature.org
+          lire() { curl -s --retry 8 --retry-delay 15 --retry-all-errors "$@"; }
           for chemin in /fr /en /donnees/recherche/manifeste.json /donnees/sources.json /fr/espece/quercus-robur /en/species/quercus-robur /sitemap-index.xml; do
-            code=$(curl -s -o /dev/null -w "%{http_code}" "$site$chemin")
+            code=$(lire -o /dev/null -w "%{http_code}" "$site$chemin")
             echo "$chemin : $code"
             test "$code" = 200
           done
           # Le vrai site est ouvert aux moteurs de recherche (le site de test, lui, est fermé).
-          curl -s "$site/robots.txt" | grep -qx "Allow: /"
-          ! curl -s "$site/fr" | grep -q 'name="robots" content="noindex"'
+          lire "$site/robots.txt" | grep -qx "Allow: /"
+          ! lire "$site/fr" | grep -q 'name="robots" content="noindex"'
           echo "robots.txt ouvert, accueil indexable"
