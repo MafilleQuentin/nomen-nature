@@ -5,6 +5,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+### Ajouté
+- Photo des espèces dans les listes (résultats de recherche, page d'un continent, Autour de moi) : sur ordinateur, un aperçu de 240 px s'ouvre au survol ou au focus d'une ligne et se ferme avec Échap ; sur téléphone, une petite photo de 56 px dans chaque ligne, avec son crédit, et les courbes de niveau quand l'espèce n'a pas de photo. Les photos ne sont chargées que lorsqu'elles sont affichées (QUE-47).
+
 ## [1.0.0] - 2026-12-07
 
 Ouverture au public de Nomen Nature sur <https://nomenature.org>.

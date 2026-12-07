@@ -30,6 +30,11 @@ Découpés le 18.11.2026 dans le projet Linear [Nomen Nature — V1](https://lin
 
 L'ouverture au public (étape 6) est la **v1.0.0**, publiée le 7 décembre 2026 sur `nomenature.org`.
 
+## Après l'ouverture
+
+- [x] **Photo des espèces dans les listes** (QUE-47) : aperçu au survol sur ordinateur, petite photo sur téléphone ; codée le 07.12.2026 (photos de la recherche après l'import du 20.12.2026)
+- [ ] **Galerie de photos sur la fiche espèce** (QUE-48)
+
 ## À faire hors développement
 
 - [x] Réserver le domaine `nomenature.org` : fait le 17.11.2026 chez Cloudflare Registrar (expire le 17.11.2027, 11,20 $/an)

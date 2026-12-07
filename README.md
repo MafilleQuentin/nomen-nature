@@ -34,6 +34,8 @@ Le neuvième lot, **Identifier une plante**, est terminé (v0.13.0) : la page `/
 
 Le dixième lot, les **finitions avant l'ouverture**, est terminé (v0.14.0) : logo et favicon, plan du site pour les moteurs de recherche, pages « À propos », « Sources et crédits » (avec les DOI des données du mois), « Confidentialité » et « Mentions légales » (textes relus).
 
+Depuis l'ouverture : les listes d'espèces (recherche, continents, Autour de moi) montrent la photo de chaque espèce, en aperçu au survol sur ordinateur et en petite photo sur téléphone (QUE-47).
+
 | Étape | État |
 |---|---|
 | 1. Cadrage et brief | ✅ Terminé |
