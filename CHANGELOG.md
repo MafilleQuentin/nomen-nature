@@ -5,6 +5,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+### Ajouté
+- Galerie de photos sur la fiche espèce : jusqu'à 6 photos, la photo de la fiche puis celles choisies pour l'espèce sur iNaturalist (licences libres seulement), chacune avec son crédit. Une rangée de vignettes sous la photo (qui défile de côté sur téléphone) affiche la photo choisie à la même place ; flèches gauche et droite au clavier. Seule la première photo est chargée d'avance ; sans JavaScript, la fiche garde sa seule photo (QUE-48).
+
 ## [1.1.0] - 2026-12-07
 
 ### Ajouté
