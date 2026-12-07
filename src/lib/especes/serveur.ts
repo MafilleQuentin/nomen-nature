@@ -9,6 +9,7 @@
 // - GBIF (fiche courte, QUE-23) : année de la dernière observation (API des cartes, avec notre
 //   identifiant du Catalogue of Life) et page de l'espèce sur gbif.org (recherche du nom).
 //   Même principe : appelés par notre serveur, et la fiche s'affiche sans eux en cas d'échec.
+// - Photos des listes d'espèces (QUE-47) : même appel à Commons, pour toute la liste (avecImages).
 // - Photos (QUE-24) : auteur et licence demandés à l'API de Commons (un seul appel pour la fiche
 //   et ses espèces proches) ; sinon, photo par défaut du taxon sur iNaturalist.
 // - Cache (QUE-26) : chaque réponse réussie est gardée dans le cache de Cloudflare : Commons,
@@ -16,7 +17,9 @@
 //   7 jours, la carte et la dernière observation un jour.
 import { env } from "cloudflare:workers";
 import type { Langue } from "../../i18n/langues.ts";
+import type { LigneResultat } from "../recherche/resultats.ts";
 import { cheminDuFichier, trouverFiche, type FichierFiches } from "./fiche.ts";
+import { imageLigne } from "./image-ligne.ts";
 import {
   apercuCommons,
   licenceInaturalist,
@@ -204,6 +207,19 @@ export async function photosCommons(fichiers: string[]): Promise<Map<string, Pho
     });
   }
   return photos;
+}
+
+/**
+ * Lignes d'une liste d'espèces avec leur photo Commons (QUE-47) : auteur et licence en un seul
+ * appel à Commons pour toute la liste (50 au plus). Une ligne sans photo connue, ou si Commons ne
+ * répond pas, reste sans image (courbes de niveau sur téléphone, pas d'aperçu sur ordinateur).
+ */
+export async function avecImages(lignes: LigneResultat[], langue: Langue): Promise<LigneResultat[]> {
+  const photos = await photosCommons(lignes.map((l) => l.photo ?? ""));
+  return lignes.map((l) => {
+    const photo = l.photo ? photos.get(l.photo) : undefined;
+    return l.photo && photo ? { ...l, image: imageLigne(l.photo, photo, langue) } : l;
+  });
 }
 
 interface ReponseInaturalist {

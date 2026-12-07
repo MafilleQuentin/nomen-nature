@@ -38,6 +38,9 @@
 | **Projection Equal Earth** | Façon d'aplatir la Terre sur une carte qui respecte la surface des continents. |
 | **EPSG:4326** | Code d'une façon simple de placer des points sur la Terre (latitude et longitude). Les tuiles GBIF sont disponibles dans ce format. |
 | **Tuile vectorielle (MVT)** | Morceau de carte envoyé sous forme de données (points, formes) plutôt que d'image. GBIF en fournit pour les observations de chaque espèce ; notre serveur les lit et les redessine en Equal Earth. |
+| **OpenStreetMap (OSM)** | Carte du monde libre faite par des bénévoles (rues, chemins, rivières, forêts, noms de lieux), sous licence ODbL : on doit la créditer. |
+| **OpenFreeMap** | Service gratuit, sans clé ni cookies, qui fournit les tuiles vectorielles d'OpenStreetMap selon le schéma **OpenMapTiles**. Notre futur fond de carte d'« Autour de moi », avec son accord. |
+| **Zone floue** | Sur la carte d'« Autour de moi », tache qui remplace le point exact d'une espèce menacée (VU, EN, CR) : on montre le lieu à 1 km près, pour ne guider personne vers elle. |
 | **Natural Earth** | Cartes du monde libres (domaine public) : côtes, terres, pays. Le fond de nos cartes en vient (échelle 1:110 m). |
 | **d3** | Bibliothèque JavaScript de dessin de données ; d3-geo dessine les cartes, d3-zoom gère le zoom. |
 | **Recherche phonétique** | Recherche par le son plutôt que l'orthographe : « boulot » retrouve « bouleau ». |
@@ -73,6 +76,7 @@
 | **Essai (spike)** | Petit développement jetable pour vérifier qu'une solution tient la route avant de bâtir dessus. |
 | **Fiche espèce** | Page d'une espèce (`/fr/espece/quercus-robur`) : noms, statut, résumé Wikipédia, chiffres, espèces proches. Construite à la demande par notre serveur à partir des **fichiers de fiches** (3 000 fichiers où chaque genre est rangé en entier). |
 | **Fiche courte** | Version d'une fiche espèce quand il manque le nom courant, l'article Wikipédia ou la photo : un encadré dit ce qui manque et renvoie vers GBIF. C'est le cas de presque toutes les espèces (toutes sauf les 30 224 « bien documentées »). |
+| **Aperçu photo** | Sur ordinateur, la photo d'une espèce qui s'ouvre au survol (ou au focus clavier) d'une ligne de liste, avec son crédit ; Échap la ferme. Sur téléphone, une petite photo est affichée directement dans la ligne. |
 | **Relais de photos** | Notre serveur va chercher la photo chez Wikimedia ou iNaturalist et la renvoie au visiteur, dont le navigateur ne contacte que nomenature.org (rien n'est transmis à ces sites). La photo est gardée un an dans le cache de Cloudflare. |
 | **Open Graph** | Balises qui décrivent une page quand on la partage (titre, description, image) : WhatsApp, réseaux sociaux et messageries les lisent pour afficher l'aperçu. |
 | **noindex** | Consigne qui demande aux moteurs de recherche de ne pas proposer une page dans leurs résultats. Les fiches courtes la portent : on peut les visiter et les partager, mais Google ne les montre pas. |

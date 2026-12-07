@@ -27,6 +27,7 @@ const espece = (resume: Partial<ResumeEspece>): EspeceTrouvee => ({
     observations: 0,
     genre: "Genus",
     famille: "",
+    photo: "",
     ...resume,
   },
   resultat: {
@@ -124,6 +125,9 @@ describe("lignes et titre", () => {
       lien: "/fr/espece/betula-pendula",
     });
     expect(ligneResultat(verruqueux, "en").meta).toBe("Trees · 312,000 observations");
+    // Avec une photo Commons, la ligne garde son fichier (QUE-47) ; sans photo, pas de champ.
+    expect(ligneResultat(espece({ ...verruqueux.fiche, photo: "Betula pendula.jpg" }), "fr").photo).toBe("Betula pendula.jpg");
+    expect(ligneResultat(verruqueux, "fr")).not.toHaveProperty("photo");
     // Sans nom courant : le nom latin ; sans observations : le groupe seul.
     expect(ligneResultat(menace, "fr")).toMatchObject({
       nom: "Betula murrayana",

@@ -5,6 +5,7 @@
 import type { Langue } from "../../i18n/langues.ts";
 import { t } from "../../i18n/textes.ts";
 import { nomAffiche, remplir, statutAffiche, type Statut } from "../especes/affichage.ts";
+import type { ImageLigne } from "../especes/image-ligne.ts";
 import { lienEspece } from "../liens.ts";
 import type { EspeceTrouvee } from "./especes.ts";
 import { estObserveeA, lireLieu, memeLieu, MONDE, valeurLieu, type Lieu, type Zones } from "./lieux.ts";
@@ -36,6 +37,10 @@ export interface LigneResultat {
   meta: string;
   uicn: string;
   lien: string;
+  /** Fichier Commons de la photo, s'il est connu (QUE-47). */
+  photo?: string;
+  /** Photo prête à afficher (vignette, aperçu, crédit), ajoutée par le serveur (avecImages). */
+  image?: ImageLigne;
 }
 
 const groupesDe = (langue: Langue) => t(langue).groupes as Record<string, string>;
@@ -165,6 +170,7 @@ export function ligneResultat({ fiche }: EspeceTrouvee, langue: Langue): LigneRe
     meta,
     uicn: fiche.uicn,
     lien: lienEspece(fiche.adresse, langue),
+    ...(fiche.photo ? { photo: fiche.photo } : {}),
   };
 }
 

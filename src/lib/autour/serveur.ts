@@ -15,7 +15,7 @@ import { nomDuPays } from "../carte/panneau.ts";
 import { continentDuPays } from "../carte/pays.ts";
 import { lireJson, paysDesListes } from "../carte/serveur.ts";
 import { nomAffiche } from "../especes/affichage.ts";
-import { AGENT } from "../especes/serveur.ts";
+import { AGENT, avecImages } from "../especes/serveur.ts";
 import { lienEspece } from "../liens.ts";
 import {
   adresseChoixAutour,
@@ -147,13 +147,17 @@ export async function chargerEspecesProches(
     rayon,
     elargi: !choix.rayon && rayon !== RAYONS[0],
     observees: nombreEspeces(reponse ?? {}),
-    lignes: montrees.map((e) => ({
-      nom: nomAffiche(e, langue),
-      latin: e.nom,
-      meta: informationEspece(e, langue),
-      uicn: e.uicn,
-      lien: lienEspece(e.adresse, langue),
-    })),
+    lignes: await avecImages(
+      montrees.map((e) => ({
+        nom: nomAffiche(e, langue),
+        latin: e.nom,
+        meta: informationEspece(e, langue),
+        uicn: e.uicn,
+        lien: lienEspece(e.adresse, langue),
+        ...(e.photo ? { photo: e.photo } : {}),
+      })),
+      langue,
+    ),
     total: filtrees.length,
     plus:
       reste > 0

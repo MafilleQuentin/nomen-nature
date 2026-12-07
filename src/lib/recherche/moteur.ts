@@ -56,6 +56,8 @@ export interface ResumeEspece {
   observations: number;
   genre: string;
   famille: string;
+  /** Fichier Commons de la photo (QUE-47), ou vide (index d'avant décembre 2026 : pas de photo). */
+  photo: string;
 }
 
 export interface Resultat {
@@ -131,11 +133,11 @@ export async function candidats(source: Source, texte: string): Promise<string[]
   return (await Promise.all(groupes)).flat();
 }
 
-/** Résumé d'une espèce lu dans les colonnes 10 à 15 d'une ligne de l'index, s'il y est. */
+/** Résumé d'une espèce lu dans les colonnes 10 à 16 d'une ligne de l'index, s'il y est. */
 export function resumeDeLigne(ligne: string[]): ResumeEspece | undefined {
-  const [, , , , taxon = "", rang = "", scientifique = "", genre = "", famille = "", , adresse = "", observations = "0", uicn = "", groupe = "", nomFr = "", nomEn = ""] = ligne;
+  const [, , , , taxon = "", rang = "", scientifique = "", genre = "", famille = "", , adresse = "", observations = "0", uicn = "", groupe = "", nomFr = "", nomEn = "", photo = ""] = ligne;
   if (rang !== "species" || !adresse) return undefined;
-  return { id: taxon, adresse, nom: scientifique, nomFr, nomEn, uicn: uicn || "NE", groupe, observations: Number(observations) || 0, genre, famille };
+  return { id: taxon, adresse, nom: scientifique, nomFr, nomEn, uicn: uicn || "NE", groupe, observations: Number(observations) || 0, genre, famille, photo };
 }
 
 /** Score d'un nom pour un texte (même règle que le lot 1). */

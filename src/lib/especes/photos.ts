@@ -12,6 +12,11 @@ import { createHash } from "node:crypto";
 
 /** Largeurs des vignettes Commons (tailles standard de Wikimedia, les seules toujours servies). */
 export const LARGEURS_COMMONS = [330, 500, 960] as const;
+/**
+ * Petites vignettes Commons des listes d'espèces (QUE-47) : 120 px (ligne sur téléphone, 56 px
+ * affichés) et 250 px (aperçu de 240 px). Tailles standard de Wikimedia, vérifiées le 07.12.2026.
+ */
+export const LARGEURS_LISTES = [120, 250] as const;
 /** Tailles des photos iNaturalist et leur largeur maximale. */
 export const TAILLES_INATURALIST = { medium: 500, large: 1024 } as const;
 export type TailleInaturalist = keyof typeof TAILLES_INATURALIST;
@@ -82,8 +87,8 @@ export function sourceInaturalist(id: number, taille: TailleInaturalist, extensi
 export const EXTENSIONS = new Set(["jpg", "jpeg", "png"]);
 
 /** Une largeur de vignette Commons acceptée par le relais. */
-export function estLargeurCommons(n: number): n is (typeof LARGEURS_COMMONS)[number] {
-  return (LARGEURS_COMMONS as readonly number[]).includes(n);
+export function estLargeurCommons(n: number): n is (typeof LARGEURS_COMMONS)[number] | (typeof LARGEURS_LISTES)[number] {
+  return ([...LARGEURS_COMMONS, ...LARGEURS_LISTES] as readonly number[]).includes(n);
 }
 
 const LICENCES_INATURALIST: Record<string, { nom: string; lien: string }> = {

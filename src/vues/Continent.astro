@@ -102,7 +102,7 @@ const nombre = new Intl.NumberFormat(langue === "fr" ? "fr-FR" : "en-US", { useG
                 <ul class="liste" aria-label={panneau.nomListe}>
                   {panneau.lignes.map((ligne) => (
                     <li>
-                      <LigneEspece ligne={ligne} langue={langue} />
+                      <LigneEspece ligne={ligne} langue={langue} apercu="gauche" />
                     </li>
                   ))}
                 </ul>

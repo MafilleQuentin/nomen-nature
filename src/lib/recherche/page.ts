@@ -1,6 +1,7 @@
 // Contenu de la page de résultats (lot 5, QUE-28), calculé par la page avant le rendu : le code
 // de réponse (503 si l'index manque) doit être fixé avant que la page parte vers le navigateur.
 import type { Langue } from "../../i18n/langues.ts";
+import { avecImages } from "../especes/serveur.ts";
 import { lien } from "../liens.ts";
 import type { Lieu } from "./lieux.ts";
 import {
@@ -61,7 +62,10 @@ export async function chargerResultats(url: URL, langue: Langue, visiteur: Lieu[
     correction: trouvees.correction,
     lienCorrection: trouvees.correction ? adresseRecherche(base, trouvees.correction) : "",
     titre: titreResultats(gardees.length, trouvees.correction || texte, langue),
-    lignes: gardees.map((e) => ligneResultat(e, langue)),
+    lignes: await avecImages(
+      gardees.map((e) => ligneResultat(e, langue)),
+      langue,
+    ),
     groupes: pucesGroupes(trouvees.especes, filtres, base, texte, langue),
     statut: pucesStatut(filtres, base, texte, langue),
     lieux: pucesLieu(filtres, visiteur, base, texte, langue),
