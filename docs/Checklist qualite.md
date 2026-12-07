@@ -65,4 +65,21 @@ Sur le site de test (`test.nomenature.org`, données de novembre) : les 562 adre
 
 Critères de réussite du brief : 2 (Suisse, menacées d'abord), 3 (carte de répartition sur chaque fiche), 4 (sans compte), 5 (rapide en 4G) et 6 (photographes et sources crédités, jusque sur les cartes des listes) sont vérifiés. ✅ Le 1 (une photo d'arbre, son nom en moins de 10 secondes) a été essayé en balade par Quentin, sur son téléphone, le 04.12.2026.
 
+## Vérification sur le vrai site (7 décembre 2026, QUE-52)
+
+Sur `nomenature.org` (version 0.15.0, données de décembre), après le premier déploiement.
+
+| Contrôle | Résultat |
+|---|---|
+| Pages du plan du site | ✅ Les 556 pages du plan des pages et 150 fiches tirées au hasard (sur 101 239 dans le plan) répondent en 200, avec titre, description, image d'aperçu, adresse canonique sur `nomenature.org`, favicon, et aucune image sans `alt`. Aucune n'est marquée « noindex » ; aucune ne renvoie au site de test. |
+| Liens internes | ✅ 9 916 liens internes distincts répondent ; une seule redirection, voulue (`/` vers `/fr`). |
+| Moteurs de recherche | ✅ `robots.txt` ouvert avec l'adresse du plan ; liens de langue (`hreflang` fr, en, x-default) sur les fiches. Les pages de recherche restent « noindex », comme prévu. |
+| En-têtes de sécurité | ✅ HSTS, CSP (cadres interdits), nosniff, politique de référent et permissions sur les pages du serveur, les fichiers servis tels quels et la page 404. |
+| Page 404 | ✅ Code 404, page « Page introuvable » du site. |
+| Favicon, icônes, aperçu | ✅ `favicon.ico`, `favicon.svg`, icône de l'écran d'accueil, manifeste et image d'aperçu générique en 200. |
+| `www` | ✅ `www.nomenature.org` redirige en 301 vers `nomenature.org`, en gardant le chemin et les paramètres. |
+| Vitesse (Lighthouse, téléphone 4G simulé) | ✅ 10 pages types : performance 98 à 100, accessibilité, bonnes pratiques et référencement 100 (sauf la recherche, 63 en référencement parce qu'elle est volontairement « noindex »). Accueil : affichage principal en 1,7 s ; poids de 97 à 289 Ko. |
+| Disponibilité | ✅ Surveillance Sentry de `https://nomenature.org/fr` toutes les 5 minutes (alerte après 3 échecs de suite, environnement `production`). |
+| Identifier une plante | ⏳ À essayer sur le vrai site par Quentin (QUE-51) : la clé Pl@ntNet du vrai site n'a pas encore servi. |
+
 Voir aussi : [Brief](01-Cadrage/Brief.md) · [Décisions](Decisions.md) · [Feuille de route](Feuille%20de%20route.md)
