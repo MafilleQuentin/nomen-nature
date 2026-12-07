@@ -8,8 +8,8 @@
 | 2 | Parcours utilisateurs | ✅ Terminé (17.11.2026) | [Parcours utilisateurs](02-Conception/Parcours%20utilisateurs.md) : 4 schémas dans le FigJam |
 | 3 | Maquettes Figma | ✅ Terminé (17.11.2026) | [Style visuel](02-Conception/Style%20visuel.md), [design system](02-Conception/Design%20system.md), [écrans clés](02-Conception/Ecrans%20cles.md) et [écrans secondaires](02-Conception/Ecrans%20secondaires.md) validés |
 | 4 | Stack technique | ✅ Terminé (18.11.2026) | [Stack technique](02-Conception/Stack%20technique.md) : Astro + Cloudflare, consignée dans les [décisions](Decisions.md) |
-| 5 | Développement V1 | ⏳ **En cours** (lots 1 à 9 terminés) | Livré lot par lot, chaque lot testé et publié en release |
-| 6 | Mise en ligne | ⬜ | Site public sur `nomenature.org` |
+| 5 | Développement V1 | ✅ Terminé (04.12.2026, lots 1 à 10) | Livré lot par lot, chaque lot testé et publié en release |
+| 6 | Mise en ligne | ⏳ **En cours** (QUE-50 à QUE-52) | Site public sur `nomenature.org` |
 
 ## Lots de l'étape 5
 

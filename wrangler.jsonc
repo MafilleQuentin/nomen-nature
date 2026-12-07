@@ -48,6 +48,22 @@
       "vars": {
         "ENVIRONNEMENT": "test"
       }
+    },
+    // Vrai site : https://nomenature.org (npm run deploy:prod, à chaque fusion dans main), indexé.
+    // Secrets : wrangler secret put SENTRY_DSN --name nomen-nature-production, puis PLANTNET_CLE.
+    // www.nomenature.org est redirigé vers nomenature.org par une règle de redirection Cloudflare
+    // (réglage du domaine) : les fichiers servis tels quels ne passent pas par le Worker.
+    "production": {
+      "name": "nomen-nature-production",
+      "routes": [{ "pattern": "nomenature.org", "custom_domain": true }],
+      "version_metadata": { "binding": "VERSION" },
+      "durable_objects": {
+        "bindings": [{ "name": "COMPTEUR_IDENTIFICATIONS", "class_name": "CompteurIdentifications" }]
+      },
+      "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CompteurIdentifications"] }],
+      "vars": {
+        "ENVIRONNEMENT": "production"
+      }
     }
   }
 }

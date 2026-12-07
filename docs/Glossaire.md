@@ -64,6 +64,7 @@
 | **DSN (Sentry)** | Adresse qui permet au site d'envoyer ses erreurs à notre projet Sentry. Gardée dans les secrets Cloudflare, jamais dans le dépôt. |
 | **Analyses intégrées de Cloudflare** | Statistiques (requêtes, pages vues, visites, pays) que Cloudflare calcule sur ses serveurs pour chaque domaine, sans rien ajouter dans la page : ni script, ni cookie. |
 | **Site de test** | Copie du site en ligne (`test.nomenature.org`) pour vérifier une version avant de l'ouvrir au public. Les moteurs de recherche ne l'indexent pas. |
+| **Vrai site (production)** | Le site ouvert au public, `nomenature.org`. Il ne reçoit que les versions publiées (fusion dans `main`) et les données du mois ; il est indexé par les moteurs de recherche, contrairement au site de test. |
 | **Compression (gzip, brotli)** | Le serveur réduit les fichiers texte avant de les envoyer, et le navigateur les remet en état : un fichier de 65 Ko n'en pèse plus que 12. |
 | **Catalogue of Life (COL) / COL XR** | Liste mondiale de référence des noms d'espèces. La version « XR » (étendue) est complétée par des milliers d'autres listes ; c'est celle qu'utilise GBIF depuis 2026. |
 | **Genre** | Groupe d'espèces très proches, première partie du nom latin (*Quercus* = les chênes). Beaucoup de noms courants désignent un genre plutôt qu'une espèce (« chêne », « bouleau »). |
