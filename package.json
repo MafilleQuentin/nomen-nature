@@ -1,6 +1,6 @@
 {
   "name": "nomen-nature",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "private": true,
   "description": "Nomen Nature : explorer la biodiversité mondiale, gratuit et non commercial",
   "license": "MIT",
@@ -17,6 +17,7 @@
     "test:e2e": "playwright test",
     "test": "astro check && vitest run && playwright test",
     "deploy:test": "astro build --mode essai && wrangler deploy",
+    "deploy:prod": "astro build --mode public && wrangler deploy",
     "donnees:import": "node --max-old-space-size=6144 tools/donnees/import.ts",
     "donnees:installer": "node tools/donnees/installer.ts"
   },
