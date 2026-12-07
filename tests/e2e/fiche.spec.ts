@@ -126,6 +126,9 @@ test.describe("galerie de photos sur la fiche (QUE-48)", () => {
     expect(total).toBeGreaterThanOrEqual(2);
     expect(total).toBeLessThanOrEqual(6);
     await expect(vignettes.first()).toHaveAttribute("aria-pressed", "true");
+    // Les vignettes arrivent après la page : chacune finit par avoir son image.
+    await expect(vignettes.locator("img[data-galerie-vignette]")).toHaveCount(0);
+    await expect(vignettes.last().locator("img")).toHaveAttribute("src", /^\/photos\//);
     // Le crédit affiché : les autres sont dans la page, cachés.
     const credit = page.locator("figcaption [data-galerie-credit]:visible");
     await expect(credit).toHaveCount(1);

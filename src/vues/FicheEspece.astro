@@ -210,7 +210,8 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
                       aria-pressed={rang === 0 ? "true" : "false"}
                       aria-label={remplir(textes.fiche.voirPhoto, { n: String(rang + 1), total: String(galerie.length) })}
                     >
-                      <img src={p.vignette} alt="" width="64" height="64" loading="lazy" decoding="async" fetchpriority="low" />
+                      {/* Vignette chargée après la page (script plus bas), pour ne pas retarder la grande photo. */}
+                      <img src={IMAGE_VIDE} data-galerie-vignette={p.vignette} alt="" width="64" height="64" decoding="async" />
                     </button>
                   ))}
                 </div>
@@ -333,7 +334,7 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
 
 <script>
   // Galerie (QUE-48) : une vignette affiche sa photo et son crédit à la place des précédents. La
-  // photo n'est chargée qu'au premier choix. Flèches gauche et droite (et Début, Fin) : photo
+  // photo n'est chargée qu'au premier choix ; les vignettes, après la page. Flèches gauche et droite (et Début, Fin) : photo
   // voisine, comme dans un groupe de boutons.
   const rangee = document.querySelector<HTMLElement>("[data-galerie]");
   if (rangee) {
@@ -356,6 +357,15 @@ const apercu = photo ? { url: photo.apercu, alt: textePhoto, largeur: photo.larg
       credits.forEach((c, i) => (c.hidden = i !== rang));
       boutons.forEach((b, i) => b.setAttribute("aria-pressed", String(i === rang)));
     };
+    // Vignettes : chargées une fois la page chargée (grande photo comprise), pour ne pas lui prendre
+    // de bande passante (Lighthouse, temps d'affichage du plus grand élément).
+    const chargerVignettes = () =>
+      rangee.querySelectorAll<HTMLImageElement>("img[data-galerie-vignette]").forEach((image) => {
+        image.src = image.dataset["galerieVignette"] ?? image.src;
+        image.removeAttribute("data-galerie-vignette");
+      });
+    if (document.readyState === "complete") chargerVignettes();
+    else window.addEventListener("load", chargerVignettes, { once: true });
     boutons.forEach((bouton, rang) => bouton.addEventListener("click", () => afficher(rang)));
     rangee.addEventListener("keydown", (evenement) => {
       const actuel = boutons.indexOf(document.activeElement as HTMLButtonElement);
