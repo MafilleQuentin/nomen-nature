@@ -5,6 +5,16 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+## [1.0.0] - 2026-12-07
+
+Ouverture au public de Nomen Nature sur <https://nomenature.org>.
+
+### Ajouté
+- Le vrai site est ouvert : checklist qualité vérifiée sur `nomenature.org` (pages du plan, liens internes, en-têtes de sécurité, Lighthouse 98 à 100 en performance), surveillance de disponibilité toutes les 5 minutes (QUE-52).
+
+### Corrigé
+- Déploiement du vrai site : la vérification en ligne réessaie pendant 2 minutes au plus. Au premier déploiement, le nouveau domaine n'était pas encore visible depuis GitHub et la vérification avait échoué alors que le site répondait.
+
 ## [0.15.0] - 2026-12-07
 
 ### Ajouté
@@ -257,7 +267,8 @@ Fin du cadrage : le projet est défini, aucune ligne de code encore.
 - Coffre Obsidian dans `docs/`.
 - Licence MIT.
 
-[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.15.0...HEAD
+[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.15.0...v1.0.0
 [0.15.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.12.0...v0.13.0
