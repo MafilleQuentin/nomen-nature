@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+## [0.15.0] - 2026-12-07
+
 ### Ajouté
 - Le vrai site, `nomenature.org` : environnement Cloudflare « production », construit en mode « public » (indexable, `robots.txt` ouvert avec l'adresse du plan du site) par `npm run deploy:prod`. Il est déployé à chaque fusion dans `main` (chaque release) et après l'import mensuel des données, puis vérifié en ligne ; le site de test suit toujours `develop` (QUE-50).
 
@@ -255,7 +257,8 @@ Fin du cadrage : le projet est défini, aucune ligne de code encore.
 - Coffre Obsidian dans `docs/`.
 - Licence MIT.
 
-[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.14.0...HEAD
+[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.15.0...HEAD
+[0.15.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.11.0...v0.12.0
