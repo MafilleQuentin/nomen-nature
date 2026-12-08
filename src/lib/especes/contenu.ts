@@ -3,7 +3,7 @@
 // carte bien arrivés) et donc si elle peut être gardée en cache, et si elle est « courte ».
 //
 // Tous les appels partent en même temps : Wikipédia (résumé), Commons (photos de la fiche et
-// des espèces proches), iNaturalist (photo de secours et galerie, QUE-48), GBIF (carte ; dernière
+// des espèces proches), GBIF (photos d'observations d'iNaturalist : photo de secours et galerie ; carte ; dernière
 // observation et page GBIF si la fiche risque d'être courte).
 import type { Langue } from "../../i18n/langues.ts";
 import { pointsDeRepartition, type PointCarte } from "../carte/repartition.ts";
@@ -15,7 +15,7 @@ import {
   lienGbif,
   octetsEnCache,
   photosCommons,
-  photosInaturalist,
+  photosObservations,
   resumeWikipedia,
   type Resume,
 } from "./serveur.ts";
@@ -48,7 +48,7 @@ export async function chargerContenu(trouvee: { fiche: Fiche; proches: CarteEspe
   const avecArticle = Boolean(titres.fr || titres.en);
   const appelResume = (async () => (await resumeWikipedia(titres[langue], langue)) ?? (await resumeWikipedia(titres[autreLangue], autreLangue)))();
   const appelCommons = photosCommons([fiche.photo, ...proches.map((p) => p.photo)]);
-  const appelInaturalist = photosInaturalist(fiche.nom);
+  const appelObservations = photosObservations(fiche.nom, fiche.regne);
   // Fiche courte : décidée d'après nos données (un article existe-t-il ?) et la photo trouvée, pas
   // d'après la réponse de Wikipédia, pour qu'une lenteur ne change pas la page. GBIF est appelé en
   // même temps quand la fiche risque d'être courte.
@@ -58,19 +58,19 @@ export async function chargerContenu(trouvee: { fiche: Fiche; proches: CarteEspe
     : Promise.resolve([undefined, ""]);
   const appelCarte = pointsDeRepartition(fiche.id, (adresse) => octetsEnCache(adresse));
 
-  const [resume, [annee, pageGbif], commons, inaturalist, points] = await Promise.all([appelResume, appelGbif, appelCommons, appelInaturalist, appelCarte]);
-  // Sans photo Commons : la photo par défaut d'iNaturalist, sinon la première des photos choisies.
-  const photo = commons.get(fiche.photo) ?? inaturalist?.defaut ?? inaturalist?.photos[0];
+  const [resume, [annee, pageGbif], commons, observations, points] = await Promise.all([appelResume, appelGbif, appelCommons, appelObservations, appelCarte]);
+  // Sans photo Commons : la première photo des observations d'iNaturalist publiées par GBIF.
+  const photo = commons.get(fiche.photo) ?? observations?.[0];
   const ceQuiManque = manques({ ...fiche, photo: fiche.photo || (photo ? "inaturalist" : "") }, langue, avecArticle);
-  // iNaturalist n'entre pas dans « complet » (v1.2.1) : en ligne, il ne répond pas depuis les
-  // serveurs de Cloudflare, et aucune fiche n'était plus gardée en cache.
+  // Les photos des observations n'entrent pas dans « complet » (v1.2.1) : une fiche sans galerie
+  // reste gardée en cache.
   const complet = !(avecArticle && !resume) && !(fiche.photo && !commons.has(fiche.photo)) && points !== undefined;
   return {
     fiche,
     proches,
     resume,
     photo,
-    galerie: galerie(photo, inaturalist?.photos ?? []),
+    galerie: galerie(photo, observations ?? []),
     photosProches: commons,
     points,
     ceQuiManque,

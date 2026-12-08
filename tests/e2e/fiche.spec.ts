@@ -112,7 +112,7 @@ test("la photo du chêne est servie par notre serveur, avec son crédit (QUE-24)
   await expect(credit.getByRole("link", { name: "Wikimedia Commons" })).toHaveAttribute("href", /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
 });
 
-// La galerie vient d'iNaturalist (réseau) : les photos choisies pour l'espèce, sous licence libre.
+// La galerie vient de GBIF (réseau) : des photos d'observations d'iNaturalist, sous licence libre.
 test.describe("galerie de photos sur la fiche (QUE-48)", () => {
   test("une vignette affiche sa photo et son crédit ; flèches au clavier", async ({ page }) => {
     const grandes: string[] = [];
