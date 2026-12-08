@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+## [1.2.2] - 2026-12-08
+
 ### Corrigé
 - La galerie de photos (QUE-48) et la photo de secours d'iNaturalist (QUE-24) marchent en ligne : l'API d'iNaturalist répond « 429, trop de requêtes » aux serveurs de Cloudflare (relevé dans Sentry). Les photos viennent maintenant des observations d'iNaturalist publiées par GBIF (observations « de recherche », licences libres seulement, une photo par auteur, 6 au plus) ; les images passent toujours par notre serveur et chaque photo garde son crédit et son lien vers iNaturalist.
 
@@ -285,7 +287,8 @@ Fin du cadrage : le projet est défini, aucune ligne de code encore.
 - Coffre Obsidian dans `docs/`.
 - Licence MIT.
 
-[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.1...HEAD
+[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.0.0...v1.1.0
