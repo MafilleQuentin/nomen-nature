@@ -5,6 +5,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+### Corrigé
+- Les fiches espèces sont de nouveau gardées en cache chez Cloudflare quand iNaturalist ne répond pas : en ligne, il ne répond pas aux serveurs de Cloudflare, et depuis la v1.2.0 aucune fiche n'était plus gardée en cache. Chaque échec d'iNaturalist est maintenant signalé à Sentry (au plus un message toutes les 10 minutes par instance du serveur), pour en trouver la cause ; la galerie (QUE-48) et la photo de secours d'iNaturalist (QUE-24) n'apparaissent pas en ligne tant qu'elle n'est pas réglée.
+
 ## [1.2.0] - 2026-12-07
 
 ### Ajouté
