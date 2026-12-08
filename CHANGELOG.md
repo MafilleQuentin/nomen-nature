@@ -5,6 +5,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+### Corrigé
+- Calque « Diversité » : les noms des pays ont un contour fin autour des lettres, et non plus de grosses bulles sombres (le contour était compté dans le plan de la carte, agrandi à l'écran).
+
 ## [1.3.0] - 2026-12-08
 
 ### Ajouté
