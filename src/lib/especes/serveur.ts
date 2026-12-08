@@ -26,11 +26,12 @@ import { imageLigne } from "./image-ligne.ts";
 import {
   apercuCommons,
   nomCommons,
+  observationsUtiles,
   photosDesObservations,
   relaisCommons,
   srcsetCommons,
   texteBrut,
-  type MediaGbif,
+  type ObservationGbif,
   type Photo,
 } from "./photos.ts";
 
@@ -49,18 +50,21 @@ type ResultatJson<T> = { donnees: T; echec?: undefined } | { donnees?: undefined
 
 /**
  * Réponse JSON d'une API, gardée `duree` secondes dans le cache de Cloudflare (seulement les
- * réponses réussies). Délai de 2,5 s.
+ * réponses réussies). Délai de 2,5 s. Avec `reduire`, le cache garde seulement la réponse réduite
+ * (sous une autre clé), pour les grosses réponses dont peu de champs servent.
  */
-async function lireJson<T>(adresse: string, duree: number): Promise<ResultatJson<T>> {
+async function lireJson<T, R = T>(adresse: string, duree: number, reduire?: (donnees: T) => R): Promise<ResultatJson<R>> {
   const cache = cacheCloudflare();
+  const cle = reduire ? `${adresse}&nomen-nature=reduit` : adresse;
   try {
-    const connue = await cache?.match(adresse);
-    if (connue) return { donnees: (await connue.json()) as T };
+    const connue = await cache?.match(cle);
+    if (connue) return { donnees: (await connue.json()) as R };
     const reponse = await fetch(adresse, { headers: { "User-Agent": AGENT, Accept: "application/json" }, signal: AbortSignal.timeout(2500) });
     const texte = await reponse.text();
     if (!reponse.ok) return { echec: `HTTP ${reponse.status} : ${texte.replace(/\s+/g, " ").slice(0, 120)}` };
-    const donnees = JSON.parse(texte) as T;
-    await cache?.put(adresse, new Response(texte, { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${duree}` } }));
+    const donnees = reduire ? reduire(JSON.parse(texte) as T) : (JSON.parse(texte) as R);
+    const garde = reduire ? JSON.stringify(donnees) : texte;
+    await cache?.put(cle, new Response(garde, { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${duree}` } }));
     return { donnees };
   } catch (erreur) {
     const nom = erreur instanceof Error ? erreur.name : "erreur";
@@ -272,14 +276,15 @@ const JEU_INATURALIST = "50c9509d-22c7-4a22-a47d-8c48425ef4a7";
 const LICENCES_GBIF = ["CC0_1_0", "CC_BY_4_0", "CC_BY_NC_4_0"];
 
 interface ReponseObservationsGbif {
-  results?: { media?: MediaGbif[] }[];
+  results?: ObservationGbif[];
 }
 
 /**
  * Photos d'observations d'iNaturalist publiées par GBIF (v1.2.2) : photo de secours (QUE-24) et
  * galerie (QUE-48). L'API d'iNaturalist répond « 429, trop de requêtes » aux serveurs de
  * Cloudflare, celle de GBIF non. Deux appels gardés 30 jours dans le cache : le nom de l'espèce
- * chez GBIF (le même que pour le lien vers GBIF) et ses observations avec photo.
+ * chez GBIF (le même que pour le lien vers GBIF) et 100 de ses observations avec photo (réduites
+ * aux observations montrables, voir observationMontrable : sans animal mort ni simple trace).
  * undefined si GBIF n'a pas répondu (échec signalé à Sentry).
  */
 export async function photosObservations(nom: string, regne: string): Promise<Photo[] | undefined> {
@@ -290,12 +295,16 @@ export async function photosObservations(nom: string, regne: string): Promise<Ph
   }
   const cle = cleEspeceGbif(correspondance.donnees);
   if (!cle) return [];
-  const parametres = new URLSearchParams({ taxonKey: String(cle), datasetKey: JEU_INATURALIST, mediaType: "StillImage", limit: "40" });
+  const parametres = new URLSearchParams({ taxonKey: String(cle), datasetKey: JEU_INATURALIST, mediaType: "StillImage", limit: "100" });
   for (const licence of LICENCES_GBIF) parametres.append("license", licence);
-  const observations = await lireJson<ReponseObservationsGbif>(`https://api.gbif.org/v1/occurrence/search?${parametres}`, TRENTE_JOURS);
+  const observations = await lireJson<ReponseObservationsGbif, ObservationGbif[]>(
+    `https://api.gbif.org/v1/occurrence/search?${parametres}`,
+    TRENTE_JOURS,
+    (reponse) => observationsUtiles(reponse.results ?? []),
+  );
   if (!observations.donnees) {
     signalerEchecPhotos(`observations de ${nom}`, observations.echec ?? "");
     return undefined;
   }
-  return photosDesObservations(observations.donnees.results ?? []);
+  return photosDesObservations(observations.donnees);
 }

@@ -5,6 +5,9 @@ import {
   codeLicence,
   estLargeurCommons,
   galerie,
+  indicesDePresence,
+  observationMontrable,
+  observationsUtiles,
   licenceInaturalist,
   photoGbifRelayee,
   photoInaturalistRelayee,
@@ -187,5 +190,54 @@ describe("photos d'observations d'iNaturalist publiées par GBIF (v1.2.2)", () =
     ];
     const photos = photosDesObservations(observations);
     expect(photos.map((p) => p.page.split("/").pop())).toEqual(["2", "4", "5", "6", "7", "8"]);
+  });
+});
+
+describe("photos sans animal mort ni simple trace (08.12.2026)", () => {
+  const media = (id: number) => ({
+    type: "StillImage",
+    identifier: `https://inaturalist-open-data.s3.amazonaws.com/photos/${id}/original.jpg`,
+    license: "http://creativecommons.org/licenses/by/4.0/",
+    creator: `Auteur ${id}`,
+    rightsHolder: `Auteur ${id}`,
+  });
+  const indice = (i: string | string[]) => JSON.stringify({ evidenceOfPresence: i });
+  const numeros = (photos: Photo[]) => photos.map((p) => Number(p.page.split("/").pop()));
+
+  it("lit ce que montre une observation", () => {
+    expect(indicesDePresence(indice("organism"))).toEqual(["organism"]);
+    expect(indicesDePresence(indice(["Organism", "track"]))).toEqual(["organism", "track"]);
+    expect(indicesDePresence(undefined)).toEqual([]);
+    expect(indicesDePresence("pas du JSON")).toEqual([]);
+  });
+
+  it("écarte les animaux morts et les simples traces", () => {
+    expect(observationMontrable({ vitality: "dead", dynamicProperties: indice("organism") })).toBe(false);
+    expect(observationMontrable({ vitality: "Dead" })).toBe(false);
+    expect(observationMontrable({ dynamicProperties: indice("track") })).toBe(false);
+    expect(observationMontrable({ dynamicProperties: indice("bone") })).toBe(false);
+    expect(observationMontrable({ dynamicProperties: indice(["organism", "scat"]) })).toBe(false);
+    expect(observationMontrable({ vitality: "alive", dynamicProperties: indice("organism") })).toBe(true);
+    expect(observationMontrable({})).toBe(true);
+  });
+
+  it("met les animaux notés vivants d'abord et retire les photos exclues ou mortes", () => {
+    const photos = photosDesObservations([
+      { media: [media(1)] },
+      { vitality: "dead", media: [media(2)] },
+      { vitality: "alive", media: [media(3)] },
+      { dynamicProperties: indice("track"), media: [media(4)] },
+      { vitality: "alive", media: [media(5)] },
+    ]);
+    expect(numeros(photos)).toEqual([3, 5, 1]);
+  });
+
+  it("réduit la réponse de GBIF aux observations montrables et aux champs utiles", () => {
+    const reduites = observationsUtiles([
+      { vitality: "dead", media: [media(1)] },
+      { vitality: "alive", media: [{ ...media(2), format: "image/jpeg" } as never] },
+    ]);
+    expect(reduites).toHaveLength(1);
+    expect(Object.keys(reduites[0]!.media![0]!).sort()).toEqual(["creator", "identifier", "license", "rightsHolder", "type"]);
   });
 });
