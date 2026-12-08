@@ -5,6 +5,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+### Corrigé
+- La galerie de photos (QUE-48) et la photo de secours d'iNaturalist (QUE-24) marchent en ligne : l'API d'iNaturalist répond « 429, trop de requêtes » aux serveurs de Cloudflare (relevé dans Sentry). Les photos viennent maintenant des observations d'iNaturalist publiées par GBIF (observations « de recherche », licences libres seulement, une photo par auteur, 6 au plus) ; les images passent toujours par notre serveur et chaque photo garde son crédit et son lien vers iNaturalist.
+
 ## [1.2.1] - 2026-12-08
 
 ### Corrigé

@@ -124,7 +124,7 @@ Nomen Nature ne rédige pas sa propre encyclopédie : il met en valeur des bases
 
 - [GBIF](https://www.gbif.org) : espèces, observations, cartes de répartition
 - [Wikipédia](https://www.wikipedia.org) et [Wikimedia Commons](https://commons.wikimedia.org) : descriptions et photos
-- [iNaturalist](https://www.inaturalist.org) : photos
+- [iNaturalist](https://www.inaturalist.org) : photos (observations publiées par GBIF)
 - [Liste rouge de l'UICN](https://www.iucnredlist.org) : statuts de conservation
 - [Pl@ntNet](https://plantnet.org) : identification des plantes
 - [Natural Earth](https://www.naturalearthdata.com) : frontières des pays
