@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+## [1.3.1] - 2026-12-08
+
 ### Corrigé
 - Calque « Diversité » : les noms des pays ont un contour fin autour des lettres, et non plus de grosses bulles sombres (le contour était compté dans le plan de la carte, agrandi à l'écran).
 
@@ -303,7 +305,8 @@ Fin du cadrage : le projet est défini, aucune ligne de code encore.
 - Coffre Obsidian dans `docs/`.
 - Licence MIT.
 
-[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.3.0...HEAD
+[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.3.1...HEAD
+[1.3.1]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.3...v1.3.0
 [1.2.3]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.1...v1.2.2
