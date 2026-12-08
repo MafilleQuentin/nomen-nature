@@ -50,16 +50,16 @@ type ResultatJson<T> = { donnees: T; echec?: undefined } | { donnees?: undefined
 
 /**
  * Réponse JSON d'une API, gardée `duree` secondes dans le cache de Cloudflare (seulement les
- * réponses réussies). Délai de 2,5 s. Avec `reduire`, le cache garde seulement la réponse réduite
+ * réponses réussies). Délai de 2,5 s par défaut (`delai`, en millisecondes). Avec `reduire`, le cache garde seulement la réponse réduite
  * (sous une autre clé), pour les grosses réponses dont peu de champs servent.
  */
-async function lireJson<T, R = T>(adresse: string, duree: number, reduire?: (donnees: T) => R): Promise<ResultatJson<R>> {
+async function lireJson<T, R = T>(adresse: string, duree: number, reduire?: (donnees: T) => R, delai = 2500): Promise<ResultatJson<R>> {
   const cache = cacheCloudflare();
   const cle = reduire ? `${adresse}&nomen-nature=reduit` : adresse;
   try {
     const connue = await cache?.match(cle);
     if (connue) return { donnees: (await connue.json()) as R };
-    const reponse = await fetch(adresse, { headers: { "User-Agent": AGENT, Accept: "application/json" }, signal: AbortSignal.timeout(2500) });
+    const reponse = await fetch(adresse, { headers: { "User-Agent": AGENT, Accept: "application/json" }, signal: AbortSignal.timeout(delai) });
     const texte = await reponse.text();
     if (!reponse.ok) return { echec: `HTTP ${reponse.status} : ${texte.replace(/\s+/g, " ").slice(0, 120)}` };
     const donnees = reduire ? reduire(JSON.parse(texte) as T) : (JSON.parse(texte) as R);
@@ -68,7 +68,7 @@ async function lireJson<T, R = T>(adresse: string, duree: number, reduire?: (don
     return { donnees };
   } catch (erreur) {
     const nom = erreur instanceof Error ? erreur.name : "erreur";
-    return { echec: nom === "TimeoutError" ? "délai de 2,5 s dépassé" : `${nom} : ${erreur instanceof Error ? erreur.message.slice(0, 120) : String(erreur)}` };
+    return { echec: nom === "TimeoutError" ? `délai de ${(delai / 1000).toLocaleString("fr")} s dépassé` : `${nom} : ${erreur instanceof Error ? erreur.message.slice(0, 120) : String(erreur)}` };
   }
 }
 
@@ -275,6 +275,12 @@ const JEU_INATURALIST = "50c9509d-22c7-4a22-a47d-8c48425ef4a7";
 /** Licences des observations demandées à GBIF (la licence de chaque photo est vérifiée ensuite). */
 const LICENCES_GBIF = ["CC0_1_0", "CC_BY_4_0", "CC_BY_NC_4_0"];
 
+/**
+ * Délai de la recherche d'observations : la plus lourde (700 Ko pour 100 observations) ; une
+ * première recherche pour une espèce peut dépasser 2,5 s chez GBIF (Sentry, 08.12.2026).
+ */
+const DELAI_OBSERVATIONS = 5000;
+
 interface ReponseObservationsGbif {
   results?: ObservationGbif[];
 }
@@ -301,6 +307,7 @@ export async function photosObservations(nom: string, regne: string): Promise<Ph
     `https://api.gbif.org/v1/occurrence/search?${parametres}`,
     TRENTE_JOURS,
     (reponse) => observationsUtiles(reponse.results ?? []),
+    DELAI_OBSERVATIONS,
   );
   if (!observations.donnees) {
     signalerEchecPhotos(`observations de ${nom}`, observations.echec ?? "");
