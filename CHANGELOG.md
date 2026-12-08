@@ -5,6 +5,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+## [1.2.1] - 2026-12-08
+
+### Corrigé
+- Les fiches espèces sont de nouveau gardées en cache chez Cloudflare quand iNaturalist ne répond pas : en ligne, il ne répond pas aux serveurs de Cloudflare, et depuis la v1.2.0 aucune fiche n'était plus gardée en cache. Chaque échec d'iNaturalist est maintenant signalé à Sentry (au plus un message toutes les 10 minutes par instance du serveur), pour en trouver la cause ; la galerie (QUE-48) et la photo de secours d'iNaturalist (QUE-24) n'apparaissent pas en ligne tant qu'elle n'est pas réglée.
+
 ## [1.2.0] - 2026-12-07
 
 ### Ajouté
@@ -277,7 +282,8 @@ Fin du cadrage : le projet est défini, aucune ligne de code encore.
 - Coffre Obsidian dans `docs/`.
 - Licence MIT.
 
-[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.0...HEAD
+[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v0.15.0...v1.0.0

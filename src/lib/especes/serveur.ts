@@ -16,6 +16,7 @@
 // - Cache (QUE-26) : chaque réponse réussie est gardée dans le cache de Cloudflare : Commons,
 //   iNaturalist (qui demande 60 requêtes par minute au plus) et la page GBIF 30 jours, Wikipédia
 //   7 jours, la carte et la dernière observation un jour.
+import * as Sentry from "@sentry/cloudflare";
 import { env } from "cloudflare:workers";
 import type { Langue } from "../../i18n/langues.ts";
 import type { LigneResultat } from "../recherche/resultats.ts";
@@ -42,23 +43,49 @@ function cacheCloudflare(): Cache | undefined {
   return typeof caches !== "undefined" && "default" in caches ? (caches as unknown as { default: Cache }).default : undefined;
 }
 
+/** Réponse JSON d'une API, ou la raison de l'échec (code HTTP et début de la réponse, délai, erreur). */
+type ResultatJson<T> = { donnees: T; echec?: undefined } | { donnees?: undefined; echec: string };
+
 /**
  * Réponse JSON d'une API, gardée `duree` secondes dans le cache de Cloudflare (seulement les
- * réponses réussies). Délai de 2,5 s ; undefined en cas d'échec.
+ * réponses réussies). Délai de 2,5 s.
  */
-export async function jsonEnCache<T>(adresse: string, duree = TRENTE_JOURS): Promise<T | undefined> {
+async function lireJson<T>(adresse: string, duree: number): Promise<ResultatJson<T>> {
   const cache = cacheCloudflare();
   try {
     const connue = await cache?.match(adresse);
-    if (connue) return (await connue.json()) as T;
+    if (connue) return { donnees: (await connue.json()) as T };
     const reponse = await fetch(adresse, { headers: { "User-Agent": AGENT, Accept: "application/json" }, signal: AbortSignal.timeout(2500) });
-    if (!reponse.ok) return undefined;
     const texte = await reponse.text();
+    if (!reponse.ok) return { echec: `HTTP ${reponse.status} : ${texte.replace(/\s+/g, " ").slice(0, 120)}` };
+    const donnees = JSON.parse(texte) as T;
     await cache?.put(adresse, new Response(texte, { headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${duree}` } }));
-    return JSON.parse(texte) as T;
-  } catch {
-    return undefined;
+    return { donnees };
+  } catch (erreur) {
+    const nom = erreur instanceof Error ? erreur.name : "erreur";
+    return { echec: nom === "TimeoutError" ? "délai de 2,5 s dépassé" : `${nom} : ${erreur instanceof Error ? erreur.message.slice(0, 120) : String(erreur)}` };
   }
+}
+
+/** Réponse JSON d'une API (voir lireJson), ou undefined en cas d'échec. */
+export async function jsonEnCache<T>(adresse: string, duree = TRENTE_JOURS): Promise<T | undefined> {
+  return (await lireJson<T>(adresse, duree)).donnees;
+}
+
+const DIX_MINUTES = 10 * 60 * 1000;
+let dernierSignalement = 0;
+
+/**
+ * Signale à Sentry un appel à iNaturalist qui a échoué (v1.2.1) : en ligne, iNaturalist ne donne
+ * aucune photo depuis les serveurs de Cloudflare, alors qu'il répond ailleurs. Au plus un message
+ * toutes les 10 minutes par instance du Worker, pour ne pas épuiser le quota de Sentry. Le message
+ * ne contient que l'appel (nom latin d'une espèce) et la réponse d'iNaturalist.
+ */
+function signalerEchecInaturalist(appel: string, echec: string): void {
+  const maintenant = Date.now();
+  if (maintenant - dernierSignalement < DIX_MINUTES) return;
+  dernierSignalement = maintenant;
+  Sentry.captureMessage(`iNaturalist ne répond pas (${appel}) : ${echec}`, "warning");
 }
 const MAX_EN_MEMOIRE = 16;
 const memoire = new Map<string, FichierFiches>();
@@ -241,17 +268,25 @@ export interface PhotosInaturalist {
 /**
  * Photos d'une espèce sur iNaturalist (nom exact, licence libre) : la photo par défaut (QUE-24) et
  * les photos choisies pour l'espèce (QUE-48), en deux appels gardés 30 jours dans le cache.
- * undefined si iNaturalist n'a pas répondu (la fiche n'est alors pas gardée en cache).
+ * undefined si iNaturalist n'a pas répondu (échec signalé à Sentry).
  */
 export async function photosInaturalist(nomLatin: string): Promise<PhotosInaturalist | undefined> {
   const parametres = new URLSearchParams({ q: nomLatin, rank: "species", is_active: "true", per_page: "1" });
-  const recherche = await jsonEnCache<ReponseInaturalist>(`https://api.inaturalist.org/v1/taxa?${parametres}`);
-  if (!recherche) return undefined;
+  const { donnees: recherche, echec } = await lireJson<ReponseInaturalist>(`https://api.inaturalist.org/v1/taxa?${parametres}`, TRENTE_JOURS);
+  if (!recherche) {
+    signalerEchecInaturalist(`recherche de ${nomLatin}`, echec ?? "");
+    return undefined;
+  }
   const taxon = recherche.results?.[0];
   if (!taxon || taxon.name !== nomLatin || !Number.isSafeInteger(taxon.id)) return { defaut: undefined, photos: [] };
   const defaut = taxon.default_photo ? photoInaturalistRelayee(taxon.default_photo) : undefined;
-  const detail = await jsonEnCache<ReponseTaxonInaturalist>(`https://api.inaturalist.org/v1/taxa/${taxon.id}`);
-  if (!detail) return undefined;
+  const reponseDetail = await lireJson<ReponseTaxonInaturalist>(`https://api.inaturalist.org/v1/taxa/${taxon.id}`, TRENTE_JOURS);
+  const detail = reponseDetail.donnees;
+  if (!detail) {
+    signalerEchecInaturalist(`taxon ${taxon.id}`, reponseDetail.echec ?? "");
+    // Le détail manque : la photo par défaut reste utilisable.
+    return defaut ? { defaut, photos: [] } : undefined;
+  }
   const photos = (detail.results?.[0]?.taxon_photos ?? [])
     .map((t) => (t.photo ? photoInaturalistRelayee(t.photo) : undefined))
     .filter((p): p is Photo => p !== undefined);

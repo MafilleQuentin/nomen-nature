@@ -62,7 +62,9 @@ export async function chargerContenu(trouvee: { fiche: Fiche; proches: CarteEspe
   // Sans photo Commons : la photo par défaut d'iNaturalist, sinon la première des photos choisies.
   const photo = commons.get(fiche.photo) ?? inaturalist?.defaut ?? inaturalist?.photos[0];
   const ceQuiManque = manques({ ...fiche, photo: fiche.photo || (photo ? "inaturalist" : "") }, langue, avecArticle);
-  const complet = !(avecArticle && !resume) && !(fiche.photo && !commons.has(fiche.photo)) && inaturalist !== undefined && points !== undefined;
+  // iNaturalist n'entre pas dans « complet » (v1.2.1) : en ligne, il ne répond pas depuis les
+  // serveurs de Cloudflare, et aucune fiche n'était plus gardée en cache.
+  const complet = !(avecArticle && !resume) && !(fiche.photo && !commons.has(fiche.photo)) && points !== undefined;
   return {
     fiche,
     proches,
