@@ -42,7 +42,7 @@ L'ouverture au public (étape 6) est la **v1.0.0**, publiée le 7 décembre 2026
 
 - [x] Réserver le domaine `nomenature.org` : fait le 17.11.2026 chez Cloudflare Registrar (expire le 17.11.2027, 11,20 $/an)
 - [x] Valider l'e-mail de contact du domaine (sinon suspension) : fait le 08.12.2026
-- [ ] Activer le renouvellement automatique du domaine
+- [x] Activer le renouvellement automatique du domaine : fait le 08.12.2026
 - [ ] Optionnel : `nomennature.org` pour rediriger les fautes de frappe
 - [x] Demander une clé Pl@ntNet avant le lot 9 (ticket QUE-37)
 - [x] Demander le plan non-profit de Pl@ntNet : demande envoyée le 08.12.2026 (30 000 identifications par mois), réponse attendue
