@@ -45,8 +45,8 @@ L'ouverture au public (étape 6) est la **v1.0.0**, publiée le 7 décembre 2026
 - [ ] Activer le renouvellement automatique du domaine
 - [ ] Optionnel : `nomennature.org` pour rediriger les fautes de frappe
 - [x] Demander une clé Pl@ntNet avant le lot 9 (ticket QUE-37)
-- [ ] Demander le plan non-profit de Pl@ntNet (en cours le 08.12.2026)
-- [ ] Inscrire le site dans Google Search Console et Bing Webmaster Tools avec le plan du site (en cours le 08.12.2026)
+- [x] Demander le plan non-profit de Pl@ntNet : demande envoyée le 08.12.2026 (30 000 identifications par mois), réponse attendue
+- [x] Inscrire le site dans Google Search Console et Bing Webmaster Tools avec le plan du site : fait le 08.12.2026
 
 ## Plus tard (après la V1)
 
