@@ -36,6 +36,7 @@ L'ouverture au public (étape 6) est la **v1.0.0**, publiée le 7 décembre 2026
 - [x] **Galerie de photos sur la fiche espèce** (QUE-48) : jusqu'à 6 photos créditées (photos d'iNaturalist ; lues chez GBIF depuis la v1.2.2) ; codée le 07.12.2026, publiée en v1.2.0
 - [x] **Galerie et photo de secours d'iNaturalist en ligne** : l'API d'iNaturalist répond « 429 » aux serveurs de Cloudflare (Sentry) ; photos lues chez GBIF (observations d'iNaturalist) le 08.12.2026
 - [x] **Galerie sans animal mort ni simple trace** : animaux notés morts et traces écartés, vivants d'abord, liste de photos exclues à la main (08.12.2026)
+- [x] **Calque « Diversité » sur la carte d'un continent** : pays colorés selon leurs espèces recensées, en 5 paliers, avec légende ; maquette validée et codé le 08.12.2026
 
 ## À faire hors développement
 
@@ -58,7 +59,7 @@ L'ouverture au public (étape 6) est la **v1.0.0**, publiée le 7 décembre 2026
 - Clés de détermination : identifier sans photo, par questions successives
 - « Comment le distinguer d'une espèce qui lui ressemble »
 - Océans cliquables, régions plus fines (cantons, départements)
-- **Calques de carte** (idée du 17.11.2026 ; le calque diversité est en maquette depuis le 08.12.2026) :
+- **Calques de carte** (idée du 17.11.2026 ; le calque diversité est codé depuis le 08.12.2026) :
   - calque **diversité** : colorer la carte selon le nombre d'espèces, du « peu d'espèces » au « beaucoup d'espèces », avec une légende (comme la légende de la variation E2 dans Figma) ;
   - d'autres calques possibles plus tard (à définir ensemble : espèces menacées, groupes, etc.).
 - Allemand, italien, puis d'autres langues

@@ -50,6 +50,12 @@ for (const { nom, chemin } of pages) {
   });
 }
 
+test("calque Diversité de la carte d'un continent : aucune violation axe", async ({ page }) => {
+  await page.goto("/fr/continent/europe");
+  await page.getByRole("group", { name: "Calque de la carte" }).getByText("Diversité").click();
+  await auditer(page);
+});
+
 test("menu sur téléphone ouvert : aucune violation axe", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== "telephone", "Le menu plein écran n'existe que sur téléphone.");
   for (const [chemin, ouvrir] of [["/fr", "Ouvrir le menu"], ["/en", "Open menu"]] as const) {

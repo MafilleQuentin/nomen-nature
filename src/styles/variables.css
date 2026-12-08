@@ -50,6 +50,13 @@
   --color-continent-antarctica: #2e4a47;
   --color-map-neighbor: #123228;
   --color-map-hover: #2b6650;
+  /* Calque « Diversité » (08.12.2026) : 5 paliers d'espèces recensées par pays, du foncé (peu) au
+     clair (beaucoup) ; pas d'ambre, réservé à l'action principale. */
+  --color-diversite-1: #23513f;
+  --color-diversite-2: #2f6b4f;
+  --color-diversite-3: #6aa872;
+  --color-diversite-4: #94c285;
+  --color-diversite-5: #d3e8ae;
 
   /* Couleurs : statuts UICN (couleurs officielles) et texte posé dessus */
   --color-status-cr: #d81e05;

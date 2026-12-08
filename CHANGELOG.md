@@ -5,6 +5,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+### Ajouté
+- Calque « Diversité » sur la carte d'un continent : deux boutons « Relief / Diversité » ; « Diversité » colore chaque pays selon son nombre d'espèces recensées (5 paliers, du foncé au clair), avec une légende sous la carte sur ordinateur et une légende courte sur téléphone. Marche sans JavaScript.
+
 ### Corrigé
 - Une fiche ne perd plus sa galerie quand GBIF met plus de 2,5 s à donner les observations d'une espèce demandée pour la première fois : cette recherche, la plus lourde, a maintenant 5 s (relevé dans Sentry).
 

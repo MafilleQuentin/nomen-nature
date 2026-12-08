@@ -11,6 +11,8 @@
 | **Occurrence / observation** | Une trace qu'une espèce a été vue à un endroit et à une date (photo, spécimen de musée, relevé). C'est ce qui permet de dessiner la carte de répartition. |
 | **Carte de répartition** | Carte des endroits où une espèce a été observée. |
 | **Carte de situation** | Petite carte qui montre où se trouve un pays, entouré de ses voisins (page d'un pays). |
+| **Calque (de carte)** | Une façon de colorer la même carte. Sur la carte d'un continent : « Relief » (courbes de niveau) ou « Diversité » (chaque pays coloré selon son nombre d'espèces recensées). |
+| **Palier** | Tranche de nombres qui partage une même couleur sur une carte : le calque « Diversité » en a 5, de « moins de 2 000 » à « plus de 40 000 » espèces recensées. |
 | **Durable Object** | Petit programme de Cloudflare qui garde un état (ici, un compteur) au même endroit pour tous les serveurs. « Identifier une plante » y compte les identifications de chaque visiteur, sur une empreinte de son adresse effacée chaque nuit. |
 | **GeoNames** | Base géographique libre (CC BY 4.0) des lieux du monde, avec leurs noms dans de nombreuses langues. « Autour de moi » y prend les villes de plus de 15 000 habitants. |
 | **Géolocalisation** | Position de l'appareil, donnée par le navigateur seulement si la personne l'accepte. « Autour de moi » l'arrondit à environ 1 km et ne l'enregistre jamais. |

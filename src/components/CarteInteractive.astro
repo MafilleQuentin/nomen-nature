@@ -80,11 +80,15 @@ const textes = t(langue).carte;
     const choisirEtiquettes = () => {
       if (!("etiquettesLibres" in svg.dataset)) return;
       const cadre = svg.getBoundingClientRect();
-      const gardees: DOMRect[] = [];
+      // Ce qui est posé sur la carte (boutons des calques, légende courte) compte comme déjà pris.
+      const gardees: DOMRect[] = [...(carte.parentElement?.querySelectorAll<HTMLElement>("[data-sur-la-carte]") ?? [])]
+        .map((element) => element.getBoundingClientRect())
+        .filter((boite) => boite.width > 0);
+      const obstacles = gardees.length;
       // 14 noms sans zoom (comme la maquette), 10 de plus par niveau de zoom.
       const maximum = Math.round(14 + (actuel.k - 1) * 10);
       for (const texte of textes) {
-        if (gardees.length >= maximum) {
+        if (gardees.length >= maximum + obstacles) {
           texte.style.display = "none";
           continue;
         }
@@ -127,6 +131,8 @@ const textes = t(langue).carte;
     if (boutons) boutons.hidden = false;
     carte.querySelector("[data-zoom-plus]")?.addEventListener("click", () => zoomer(2));
     carte.querySelector("[data-zoom-moins]")?.addEventListener("click", () => zoomer(0.5));
+    // Changer de calque (CarteContinent) montre ou cache la légende courte : on refait le choix des étiquettes.
+    carte.parentElement?.addEventListener("change", () => choisirEtiquettes());
     carte.addEventListener("keydown", (evenement) => {
       const actions: Record<string, () => unknown> = {
         "+": () => zoomer(2),

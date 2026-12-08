@@ -50,12 +50,13 @@ const nombre = new Intl.NumberFormat(langue === "fr" ? "fr-FR" : "en-US", { useG
       </ol>
     </nav>
     <div class="colonnes">
-      <CarteContinent langue={langue} code={code} liens={panneau?.liensPays ?? {}} courbes={courbes} />
+      <CarteContinent langue={langue} code={code} liens={panneau?.liensPays ?? {}} especes={panneau?.especesPays ?? {}} courbes={courbes} />
       <section class="panneau" aria-labelledby="nom-panneau">
         <span class="poignee" aria-hidden="true"></span>
         <p class="t-mono-surtitre surtitre">{panneau?.surtitre ?? `${textes.carte.continent} · ${coordonnees(continent.centre)}`}</p>
         <h1 class="t-display-compact" id="nom-panneau">{panneau?.titre ?? nom}</h1>
-        {courbes && courbes.length > 0 && <p class="phrase t-texte-petit">{textes.carte.phraseCourbes}</p>}
+        {courbes && courbes.length > 0 && <p class="phrase phrase--relief t-texte-petit">{textes.carte.phraseCourbes}</p>}
+        {panneau && <p class="phrase phrase--diversite t-texte-petit">{textes.carte.phraseDiversite}</p>}
         {
           panneau ? (
             <>
@@ -188,6 +189,14 @@ const nombre = new Intl.NumberFormat(langue === "fr" ? "fr-FR" : "en-US", { useG
   .phrase {
     margin: 0;
     color: var(--color-text-secondary);
+  }
+  /* La phrase suit le calque choisi sur la carte (Relief ou Diversité). */
+  .phrase--diversite,
+  .colonnes:has([data-calque="diversite"]:checked) .phrase--relief {
+    display: none;
+  }
+  .colonnes:has([data-calque="diversite"]:checked) .phrase--diversite {
+    display: block;
   }
   .chiffres {
     display: grid;
