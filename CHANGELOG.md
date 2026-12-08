@@ -5,6 +5,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+### Corrigé
+- La galerie de photos n'affiche plus d'animal mort (une photo qui peut choquer, les enfants en particulier) ni de simple trace (empreinte, os, crottes, nid) : les observations notées ainsi sur iNaturalist sont écartées, et les animaux notés vivants passent d'abord. Une liste de photos exclues à la main couvre les cas que personne n'a notés.
+
 ## [1.2.2] - 2026-12-08
 
 ### Corrigé
