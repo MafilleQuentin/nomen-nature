@@ -34,7 +34,7 @@ Le neuvième lot, **Identifier une plante**, est terminé (v0.13.0) : la page `/
 
 Le dixième lot, les **finitions avant l'ouverture**, est terminé (v0.14.0) : logo et favicon, plan du site pour les moteurs de recherche, pages « À propos », « Sources et crédits » (avec les DOI des données du mois), « Confidentialité » et « Mentions légales » (textes relus).
 
-Depuis l'ouverture : les listes d'espèces (recherche, continents, Autour de moi) montrent la photo de chaque espèce, en aperçu au survol sur ordinateur et en petite photo sur téléphone (QUE-47) ; la fiche espèce montre jusqu'à 6 photos créditées, en galerie (QUE-48).
+Depuis l'ouverture : les listes d'espèces (recherche, continents, Autour de moi) montrent la photo de chaque espèce, en aperçu au survol sur ordinateur et en petite photo sur téléphone (QUE-47) ; la fiche espèce montre jusqu'à 6 photos créditées, en galerie (QUE-48) ; la carte d'un continent a un calque « Diversité » qui colore chaque pays selon son nombre d'espèces recensées.
 
 | Étape | État |
 |---|---|
@@ -49,7 +49,7 @@ Détail : [feuille de route](docs/Feuille%20de%20route.md).
 
 ## Ce que fait la première version
 
-- 🗺️ **Carte interactive** : le monde par continents, puis les pays et leurs espèces, avec zoom libre.
+- 🗺️ **Carte interactive** : le monde par continents, puis les pays et leurs espèces, avec zoom libre et un calque « Diversité » (pays colorés selon leurs espèces).
 - 🔎 **Recherche** en français, en anglais ou en latin, avec suggestions et tolérance aux fautes.
 - 📍 **Autour de moi** : les espèces observées près de toi (la position n'est jamais enregistrée).
 - 📷 **Identifier une plante** à partir d'une photo.

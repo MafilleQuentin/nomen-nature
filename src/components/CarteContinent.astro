@@ -4,12 +4,19 @@
 // src/data/carte/continents/<code>.json), noms des principaux pays en capitales sans
 // chevauchement. Les pays qui ont des espèces sont des liens vers leur panneau (`liens`) ; le pays
 // choisi est entouré d'ambre.
+//
+// Calque « Diversité » (08.12.2026, Figma 141:1221 et 143:1328) : avec `especes`, deux boutons
+// « Relief / Diversité » au-dessus de la carte. « Diversité » colore chaque pays selon son nombre
+// d'espèces recensées (5 paliers fixes, lib/carte/diversite.ts), cache les courbes de niveau et
+// montre la légende (sous la carte sur ordinateur, courte sur la carte sur téléphone). Ce sont des
+// boutons radio et du CSS (:has) : le calque marche sans JavaScript.
 import type { Langue } from "../i18n/langues";
 import { t } from "../i18n/textes";
 import type { CodeContinent } from "../lib/carte/continents";
 import { carteDuContinent } from "../lib/carte/donnees";
 import { choisirEtiquettes } from "../lib/carte/etiquettes";
 import { nomDuPays } from "../lib/carte/panneau";
+import { bornesDuPalier, palier, type Palier } from "../lib/carte/diversite";
 import { remplir } from "../lib/especes/affichage";
 import type { Courbe } from "../lib/carte/courbes";
 import CarteInteractive from "./CarteInteractive.astro";
@@ -22,6 +29,8 @@ interface Props {
   liens?: Record<string, string>;
   /** Pays choisi (code ISO en minuscules). */
   choisi?: string;
+  /** Espèces recensées par pays (code ISO en minuscules) : ajoute le calque « Diversité ». */
+  especes?: Record<string, number>;
   /** Courbes de niveau du continent (QUE-31), si le paquet de données en a. */
   courbes?: Courbe[] | undefined;
   /** Phrase d'aide sous la carte et nom des liens des pays ({nom}), pour un autre usage que le panneau (lot 8). */
@@ -30,7 +39,7 @@ interface Props {
   class?: string;
 }
 
-const { langue, code, liens = {}, choisi = "", courbes, aide, libelleLien, class: classe } = Astro.props;
+const { langue, code, liens = {}, choisi = "", especes = {}, courbes, aide, libelleLien, class: classe } = Astro.props;
 const carte = carteDuContinent(code);
 const textes = t(langue);
 
@@ -49,7 +58,32 @@ const parDefaut = new Set(choisirEtiquettes(candidates, carte.vue, taillePlan).m
 // Le pays choisi est dessiné en dernier : son contour ambre passe au-dessus de ses voisins.
 const membres = carte.pays.filter((p) => p.membre).sort((a, b) => Number(a.code.toLowerCase() === choisi) - Number(b.code.toLowerCase() === choisi));
 const avecLiens = Object.keys(liens).length > 0;
+
+// Calque « Diversité » : seulement si l'on connaît les espèces des pays.
+const avecCalques = Object.values(especes).some((n) => n > 0);
+const nombre = new Intl.NumberFormat(langue === "fr" ? "fr-FR" : "en-US", { useGrouping: "always" });
+const PALIERS: Palier[] = [1, 2, 3, 4, 5];
+const libellePalier = (p: Palier) => {
+  const [min, max] = bornesDuPalier(p);
+  if (p === 1) return remplir(textes.carte.legendeMoins, { n: nombre.format(max ?? 0) });
+  if (max === undefined) return remplir(textes.carte.legendePlus, { n: nombre.format(min) });
+  return remplir(textes.carte.legendeEntre, { a: nombre.format(min), b: nombre.format(max) });
+};
+const nomCalque = `calque-${code.toLowerCase()}`;
 ---
+
+<div class:list={["carte-calques", { "carte-calques--actif": avecCalques }]}>
+{
+  avecCalques && (
+    <fieldset class="calques" data-sur-la-carte>
+      <legend class="visuellement-cache">{textes.carte.calques}</legend>
+      <input class="calques__choix visuellement-cache" type="radio" name={nomCalque} id={`${nomCalque}-relief`} value="relief" data-calque="relief" checked />
+      <label class="calques__puce t-libelle-petit" for={`${nomCalque}-relief`}>{textes.carte.calqueRelief}</label>
+      <input class="calques__choix visuellement-cache" type="radio" name={nomCalque} id={`${nomCalque}-diversite`} value="diversite" data-calque="diversite" />
+      <label class="calques__puce t-libelle-petit" for={`${nomCalque}-diversite`}>{textes.carte.calqueDiversite}</label>
+    </fieldset>
+  )
+}
 
 <CarteInteractive
   langue={langue}
@@ -65,12 +99,13 @@ const avecLiens = Object.keys(liens).length > 0;
     membres.map((p, i) => {
       const lien = liens[p.code.toLowerCase()];
       const classe = { pays: true, "pays--choisi": p.code.toLowerCase() === choisi };
+      const niveau = avecCalques ? palier(especes[p.code.toLowerCase()]) : undefined;
       return lien ? (
         <a href={lien} class="lien-pays" aria-label={remplir(libelleLien ?? textes.panneau.paysCarte, { nom: nomDuPays(p.code, langue) })}>
-          <path class:list={classe} id={`membre-${i}`} d={p.chemin} transform="scale(0.1)" />
+          <path class:list={classe} id={`membre-${i}`} d={p.chemin} transform="scale(0.1)" data-palier={niveau} />
         </a>
       ) : (
-        <path class:list={classe} id={`membre-${i}`} d={p.chemin} transform="scale(0.1)" />
+        <path class:list={classe} id={`membre-${i}`} d={p.chemin} transform="scale(0.1)" data-palier={niveau} />
       );
     })
   }
@@ -99,6 +134,32 @@ const avecLiens = Object.keys(liens).length > 0;
     ))
   }
 </CarteInteractive>
+{
+  avecCalques && (
+    <div class="legende" data-legende-diversite>
+      <p class="legende__titre t-mono-surtitre">{textes.carte.legendeTitre}</p>
+      <ul class="legende__paliers">
+        {PALIERS.map((p) => (
+          <li class="legende__palier t-mono-legende">
+            <span class={`legende__teinte legende__teinte--${p}`} aria-hidden="true" />
+            {libellePalier(p)}
+          </li>
+        ))}
+      </ul>
+      <p class="legende__note t-mono-legende">{textes.carte.legendeNote}</p>
+    </div>
+    <p class="legende-courte t-mono-legende" aria-hidden="true" data-sur-la-carte>
+      {textes.carte.legendePeu}
+      <span class="legende-courte__teintes">
+        {PALIERS.map((p) => (
+          <span class={`legende__teinte legende__teinte--${p}`} />
+        ))}
+      </span>
+      {textes.carte.legendeBeaucoup}
+    </p>
+  )
+}
+</div>
 
 <style>
   path {
@@ -137,10 +198,170 @@ const avecLiens = Object.keys(liens).length > 0;
   }
   .etiquette {
     fill: var(--color-text-primary);
+    paint-order: stroke;
     font-family: var(--font-mono);
     letter-spacing: 0.1em;
     text-anchor: middle;
     dominant-baseline: middle;
     pointer-events: none;
+  }
+
+  /* --- Calque « Diversité » --- */
+  .carte-calques {
+    display: contents;
+  }
+  .carte-calques--actif {
+    position: relative;
+    display: block;
+  }
+  .calques {
+    position: absolute;
+    z-index: 1;
+    top: var(--space-3);
+    left: var(--space-3);
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .calques__puce {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: var(--space-2) var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    background: var(--color-bg-sunken);
+    color: var(--color-text-primary);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .calques__puce:hover {
+    background: var(--color-bg-surface-raised);
+  }
+  .calques__choix:checked + .calques__puce {
+    border-color: var(--color-bg-inverse);
+    background: var(--color-bg-inverse);
+    color: var(--color-text-on-inverse);
+  }
+  .calques__choix:focus-visible + .calques__puce {
+    outline: 2px solid var(--color-border-accent);
+    outline-offset: 2px;
+  }
+  .legende,
+  .legende-courte {
+    display: none;
+  }
+  /* Couleurs des pays : seulement avec « Diversité » coché. */
+  .carte-calques:has([data-calque="diversite"]:checked) .pays[data-palier="1"] {
+    fill: var(--color-diversite-1);
+  }
+  .carte-calques:has([data-calque="diversite"]:checked) .pays[data-palier="2"] {
+    fill: var(--color-diversite-2);
+  }
+  .carte-calques:has([data-calque="diversite"]:checked) .pays[data-palier="3"] {
+    fill: var(--color-diversite-3);
+  }
+  .carte-calques:has([data-calque="diversite"]:checked) .pays[data-palier="4"] {
+    fill: var(--color-diversite-4);
+  }
+  .carte-calques:has([data-calque="diversite"]:checked) .pays[data-palier="5"] {
+    fill: var(--color-diversite-5);
+  }
+  .carte-calques:has([data-calque="diversite"]:checked) .pays {
+    stroke: var(--color-bg-sunken);
+    stroke-opacity: 1;
+  }
+  .carte-calques:has([data-calque="diversite"]:checked) .lien-pays:hover .pays,
+  .carte-calques:has([data-calque="diversite"]:checked) .lien-pays:focus-visible .pays,
+  .carte-calques:has([data-calque="diversite"]:checked) .pays--choisi {
+    stroke: var(--color-border-accent);
+    stroke-width: 2;
+  }
+  /* Noms des pays : un liseré sombre les garde lisibles sur les teintes claires. */
+  .carte-calques:has([data-calque="diversite"]:checked) .etiquette {
+    stroke: var(--color-bg-sunken);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .carte-calques:has([data-calque="diversite"]:checked) :global(.courbes) {
+    display: none;
+  }
+  .legende__teinte {
+    display: block;
+    height: 12px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 2px;
+  }
+  .legende__teinte--1 {
+    background: var(--color-diversite-1);
+  }
+  .legende__teinte--2 {
+    background: var(--color-diversite-2);
+  }
+  .legende__teinte--3 {
+    background: var(--color-diversite-3);
+  }
+  .legende__teinte--4 {
+    background: var(--color-diversite-4);
+  }
+  .legende__teinte--5 {
+    background: var(--color-diversite-5);
+  }
+  /* Téléphone : légende courte posée en bas de la carte. */
+  .carte-calques:has([data-calque="diversite"]:checked) .legende-courte {
+    position: absolute;
+    bottom: var(--space-3);
+    left: var(--space-3);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-sunken);
+    color: var(--color-text-primary);
+    pointer-events: none;
+  }
+  .legende-courte__teintes {
+    display: flex;
+    gap: 3px;
+  }
+  .legende-courte__teintes .legende__teinte {
+    width: 22px;
+  }
+  /* Ordinateur : légende complète sous la carte. */
+  @media (min-width: 600px) {
+    .carte-calques:has([data-calque="diversite"]:checked) .legende-courte {
+      display: none;
+    }
+    .carte-calques:has([data-calque="diversite"]:checked) .legende {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      margin-top: var(--space-4);
+    }
+    .legende__titre,
+    .legende__note {
+      margin: 0;
+    }
+    .legende__note {
+      color: var(--color-text-secondary);
+    }
+    .legende__paliers {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-1);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .legende__palier {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
   }
 </style>

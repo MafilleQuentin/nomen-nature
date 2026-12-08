@@ -5,6 +5,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+## [1.3.0] - 2026-12-08
+
+### Ajouté
+- Calque « Diversité » sur la carte d'un continent : deux boutons « Relief / Diversité » ; « Diversité » colore chaque pays selon son nombre d'espèces recensées (5 paliers, du foncé au clair), avec une légende sous la carte sur ordinateur et une légende courte sur téléphone. Marche sans JavaScript.
+
+### Corrigé
+- Une fiche ne perd plus sa galerie quand GBIF met plus de 2,5 s à donner les observations d'une espèce demandée pour la première fois : cette recherche, la plus lourde, a maintenant 5 s (relevé dans Sentry).
+
 ## [1.2.3] - 2026-12-08
 
 ### Corrigé
@@ -292,7 +300,8 @@ Fin du cadrage : le projet est défini, aucune ligne de code encore.
 - Coffre Obsidian dans `docs/`.
 - Licence MIT.
 
-[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.3...HEAD
+[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.3...v1.3.0
 [1.2.3]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.0...v1.2.1

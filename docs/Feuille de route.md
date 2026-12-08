@@ -36,13 +36,17 @@ L'ouverture au public (étape 6) est la **v1.0.0**, publiée le 7 décembre 2026
 - [x] **Galerie de photos sur la fiche espèce** (QUE-48) : jusqu'à 6 photos créditées (photos d'iNaturalist ; lues chez GBIF depuis la v1.2.2) ; codée le 07.12.2026, publiée en v1.2.0
 - [x] **Galerie et photo de secours d'iNaturalist en ligne** : l'API d'iNaturalist répond « 429 » aux serveurs de Cloudflare (Sentry) ; photos lues chez GBIF (observations d'iNaturalist) le 08.12.2026
 - [x] **Galerie sans animal mort ni simple trace** : animaux notés morts et traces écartés, vivants d'abord, liste de photos exclues à la main (08.12.2026)
+- [x] **Calque « Diversité » sur la carte d'un continent** : pays colorés selon leurs espèces recensées, en 5 paliers, avec légende ; maquette validée et codé le 08.12.2026
 
 ## À faire hors développement
 
 - [x] Réserver le domaine `nomenature.org` : fait le 17.11.2026 chez Cloudflare Registrar (expire le 17.11.2027, 11,20 $/an)
-- [ ] Valider l'e-mail de contact du domaine (sinon suspension) et activer le renouvellement automatique
+- [x] Valider l'e-mail de contact du domaine (sinon suspension) : fait le 08.12.2026
+- [ ] Activer le renouvellement automatique du domaine
 - [ ] Optionnel : `nomennature.org` pour rediriger les fautes de frappe
-- [ ] Demander une clé Pl@ntNet (puis le plan non-profit) avant le lot 9 (ticket QUE-37)
+- [x] Demander une clé Pl@ntNet avant le lot 9 (ticket QUE-37)
+- [ ] Demander le plan non-profit de Pl@ntNet (en cours le 08.12.2026)
+- [ ] Inscrire le site dans Google Search Console et Bing Webmaster Tools avec le plan du site (en cours le 08.12.2026)
 
 ## Plus tard (après la V1)
 
@@ -55,7 +59,7 @@ L'ouverture au public (étape 6) est la **v1.0.0**, publiée le 7 décembre 2026
 - Clés de détermination : identifier sans photo, par questions successives
 - « Comment le distinguer d'une espèce qui lui ressemble »
 - Océans cliquables, régions plus fines (cantons, départements)
-- **Calques de carte** (idée du 17.11.2026, à approfondir le moment venu) :
+- **Calques de carte** (idée du 17.11.2026 ; le calque diversité est codé depuis le 08.12.2026) :
   - calque **diversité** : colorer la carte selon le nombre d'espèces, du « peu d'espèces » au « beaucoup d'espèces », avec une légende (comme la légende de la variation E2 dans Figma) ;
   - d'autres calques possibles plus tard (à définir ensemble : espèces menacées, groupes, etc.).
 - Allemand, italien, puis d'autres langues
