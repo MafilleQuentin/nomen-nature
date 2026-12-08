@@ -5,6 +5,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+### Corrigé
+- Une fiche ne perd plus sa galerie quand GBIF met plus de 2,5 s à donner les observations d'une espèce demandée pour la première fois : cette recherche, la plus lourde, a maintenant 5 s (relevé dans Sentry).
+
 ## [1.2.3] - 2026-12-08
 
 ### Corrigé
