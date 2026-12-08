@@ -1,10 +1,11 @@
 // Photos des fiches espèces (lot 4, QUE-24), décidées le 24.11.2026 (journal des décisions) :
 // - Wikimedia Commons d'abord (photo de Wikidata), en vignettes WebP aux tailles standard de
-//   Wikimedia ; sinon iNaturalist (photo par défaut du taxon), en JPEG, seulement sous licence
+//   Wikimedia ; sinon iNaturalist (photo d'une observation), en JPEG, seulement sous licence
 //   libre (CC0, CC BY, CC BY-SA, CC BY-NC, CC BY-NC-SA ; ni « tous droits réservés » ni « ND »,
 //   car la fiche recadre la photo) ;
-// - galerie (QUE-48, 07.12.2026) : jusqu'à 6 photos, la photo principale puis les photos choisies
-//   pour l'espèce sur iNaturalist (« taxon photos »), avec les mêmes règles de licence ;
+// - galerie (QUE-48, 07.12.2026) : jusqu'à 6 photos, la photo principale puis des photos
+//   d'observations d'iNaturalist publiées par GBIF (v1.2.2 : l'API d'iNaturalist refuse les
+//   serveurs de Cloudflare), une par auteur, avec les mêmes règles de licence ;
 // - les images passent par notre serveur (/photos/…) : le navigateur du visiteur ne contacte ni
 //   Wikimedia ni iNaturalist ;
 // - auteur, licence et lien vers la page d'origine sont affichés avec chaque photo.
@@ -186,4 +187,54 @@ export function galerie(principale: Photo | undefined, autres: Photo[]): Photo[]
     if (photos.length === MAX_GALERIE) break;
   }
   return photos.length > 1 ? photos : [];
+}
+
+/** Photo d'une observation iNaturalist telle que GBIF la publie (champ « media » d'une occurrence). */
+export interface MediaGbif {
+  type?: string;
+  identifier?: string;
+  license?: string;
+  creator?: string;
+  rightsHolder?: string;
+}
+
+/** Code de licence à la façon d'iNaturalist (cc0, cc-by, cc-by-nc…) d'une adresse Creative Commons. */
+export function codeLicence(adresse: string | undefined): string | undefined {
+  if (!adresse) return undefined;
+  if (/creativecommons\.org\/publicdomain\/zero\//.test(adresse)) return "cc0";
+  const morceaux = /creativecommons\.org\/licenses\/([a-z-]+)\//.exec(adresse);
+  return morceaux ? `cc-${morceaux[1]}` : undefined;
+}
+
+/**
+ * Photo iNaturalist d'une observation publiée par GBIF, relayée par notre serveur, si c'est une
+ * image du seau public d'iNaturalist sous licence acceptée (mêmes règles qu'iNaturalist).
+ */
+export function photoGbifRelayee(media: MediaGbif): Photo | undefined {
+  const morceaux = /^https:\/\/inaturalist-open-data\.s3\.amazonaws\.com\/photos\/(\d+)\/original\.(jpe?g|png)$/i.exec(media.identifier ?? "");
+  if (media.type !== "StillImage" || !morceaux) return undefined;
+  return photoInaturalistRelayee({
+    id: Number(morceaux[1]),
+    license_code: codeLicence(media.license) ?? null,
+    attribution: media.rightsHolder ?? "",
+    attribution_name: media.creator ?? null,
+    url: media.identifier ?? "",
+  });
+}
+
+/**
+ * Photos de la galerie tirées des observations publiées par GBIF (v1.2.2) : la première photo
+ * acceptée de chaque observation, un seul auteur une fois, `max` au plus.
+ */
+export function photosDesObservations(observations: { media?: MediaGbif[] }[], max = MAX_GALERIE): Photo[] {
+  const auteurs = new Set<string>();
+  const photos: Photo[] = [];
+  for (const observation of observations) {
+    const photo = (observation.media ?? []).map(photoGbifRelayee).find((p) => p !== undefined);
+    if (!photo || auteurs.has(photo.auteur)) continue;
+    auteurs.add(photo.auteur);
+    photos.push(photo);
+    if (photos.length === max) break;
+  }
+  return photos;
 }

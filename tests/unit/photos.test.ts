@@ -2,10 +2,13 @@
 // iNaturalist acceptées, nettoyage du champ « auteur » de Commons.
 import { describe, expect, it } from "vitest";
 import {
+  codeLicence,
   estLargeurCommons,
   galerie,
   licenceInaturalist,
+  photoGbifRelayee,
   photoInaturalistRelayee,
+  photosDesObservations,
   nomCommons,
   relaisCommons,
   relaisInaturalist,
@@ -138,5 +141,51 @@ describe("galerie de photos d'une fiche (QUE-48)", () => {
     expect(galerie(seule, [seule])).toEqual([]);
     expect(galerie(undefined, [])).toEqual([]);
     expect(galerie(undefined, [seule, photoInaturalistRelayee(photoApi(2, "cc0"))!])).toHaveLength(2);
+  });
+});
+
+describe("photos d'observations d'iNaturalist publiées par GBIF (v1.2.2)", () => {
+  const media = (id: number, licence = "http://creativecommons.org/licenses/by-nc/4.0/", auteur = `Auteur ${id}`) => ({
+    type: "StillImage",
+    identifier: `https://inaturalist-open-data.s3.amazonaws.com/photos/${id}/original.jpg`,
+    license: licence,
+    creator: auteur,
+    rightsHolder: auteur,
+  });
+
+  it("lit le code de licence d'une adresse Creative Commons", () => {
+    expect(codeLicence("http://creativecommons.org/publicdomain/zero/1.0/")).toBe("cc0");
+    expect(codeLicence("http://creativecommons.org/licenses/by/4.0/")).toBe("cc-by");
+    expect(codeLicence("https://creativecommons.org/licenses/by-nc-sa/4.0/")).toBe("cc-by-nc-sa");
+    expect(codeLicence("http://creativecommons.org/licenses/by-nc-nd/4.0/")).toBe("cc-by-nc-nd");
+    expect(codeLicence("Tous droits réservés")).toBeUndefined();
+    expect(codeLicence(undefined)).toBeUndefined();
+  });
+
+  it("relaie une photo du seau public d'iNaturalist sous licence acceptée", () => {
+    const photo = photoGbifRelayee(media(211669479));
+    expect(photo?.src).toBe("/photos/inaturalist/211669479/medium.jpg");
+    expect(photo?.vignette).toBe("/photos/inaturalist/211669479/square.jpg");
+    expect(photo?.auteur).toBe("Auteur 211669479");
+    expect(photo?.licence).toBe("CC BY-NC 4.0");
+    expect(photo?.page).toBe("https://www.inaturalist.org/photos/211669479");
+  });
+
+  it("refuse les licences ND, les autres adresses et les sons", () => {
+    expect(photoGbifRelayee(media(1, "http://creativecommons.org/licenses/by-nd/4.0/"))).toBeUndefined();
+    expect(photoGbifRelayee({ ...media(1), identifier: "https://static.inaturalist.org/photos/1/original.jpg" })).toBeUndefined();
+    expect(photoGbifRelayee({ ...media(1), type: "Sound" })).toBeUndefined();
+  });
+
+  it("garde une photo par observation et par auteur, 6 au plus", () => {
+    const observations = [
+      { media: [media(1, "http://creativecommons.org/licenses/by-nd/4.0/"), media(2)] },
+      { media: [media(3, undefined, "Auteur 2")] },
+      { media: [] },
+      {},
+      ...[4, 5, 6, 7, 8, 9].map((id) => ({ media: [media(id)] })),
+    ];
+    const photos = photosDesObservations(observations);
+    expect(photos.map((p) => p.page.split("/").pop())).toEqual(["2", "4", "5", "6", "7", "8"]);
   });
 });

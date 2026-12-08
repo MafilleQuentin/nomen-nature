@@ -11,8 +11,9 @@
 //   Même principe : appelés par notre serveur, et la fiche s'affiche sans eux en cas d'échec.
 // - Photos des listes d'espèces (QUE-47) : même appel à Commons, pour toute la liste (avecImages).
 // - Photos (QUE-24) : auteur et licence demandés à l'API de Commons (un seul appel pour la fiche
-//   et ses espèces proches) ; sinon, photo par défaut du taxon sur iNaturalist.
-// - Galerie (QUE-48) : photos choisies pour l'espèce sur iNaturalist, sous licence libre.
+//   et ses espèces proches) ; sinon, une photo d'observation d'iNaturalist publiée par GBIF.
+// - Galerie (QUE-48) : photos d'observations d'iNaturalist publiées par GBIF, sous licence libre
+//   (v1.2.2 ; l'API d'iNaturalist répond « 429 » aux serveurs de Cloudflare).
 // - Cache (QUE-26) : chaque réponse réussie est gardée dans le cache de Cloudflare : Commons,
 //   iNaturalist (qui demande 60 requêtes par minute au plus) et la page GBIF 30 jours, Wikipédia
 //   7 jours, la carte et la dernière observation un jour.
@@ -25,12 +26,12 @@ import { imageLigne } from "./image-ligne.ts";
 import {
   apercuCommons,
   nomCommons,
-  photoInaturalistRelayee,
+  photosDesObservations,
   relaisCommons,
   srcsetCommons,
   texteBrut,
+  type MediaGbif,
   type Photo,
-  type PhotoApiInaturalist,
 } from "./photos.ts";
 
 export const AGENT = "NomenNature/0.8 (+https://nomenature.org)";
@@ -76,16 +77,16 @@ const DIX_MINUTES = 10 * 60 * 1000;
 let dernierSignalement = 0;
 
 /**
- * Signale à Sentry un appel à iNaturalist qui a échoué (v1.2.1) : en ligne, iNaturalist ne donne
- * aucune photo depuis les serveurs de Cloudflare, alors qu'il répond ailleurs. Au plus un message
+ * Signale à Sentry un appel qui a échoué pour les photos des observations (v1.2.1 : c'est ainsi
+ * qu'on a vu qu'iNaturalist répondait « 429 » aux serveurs de Cloudflare). Au plus un message
  * toutes les 10 minutes par instance du Worker, pour ne pas épuiser le quota de Sentry. Le message
- * ne contient que l'appel (nom latin d'une espèce) et la réponse d'iNaturalist.
+ * ne contient que l'appel (nom latin d'une espèce) et la réponse reçue.
  */
-function signalerEchecInaturalist(appel: string, echec: string): void {
+function signalerEchecPhotos(appel: string, echec: string): void {
   const maintenant = Date.now();
   if (maintenant - dernierSignalement < DIX_MINUTES) return;
   dernierSignalement = maintenant;
-  Sentry.captureMessage(`iNaturalist ne répond pas (${appel}) : ${echec}`, "warning");
+  Sentry.captureMessage(`GBIF ne répond pas (${appel}) : ${echec}`, "warning");
 }
 const MAX_EN_MEMOIRE = 16;
 const memoire = new Map<string, FichierFiches>();
@@ -146,16 +147,31 @@ export async function derniereObservation(id: string): Promise<number | undefine
   return capacites?.maxYear;
 }
 
+interface CorrespondanceGbif {
+  usageKey?: number;
+  matchType?: string;
+  rank?: string;
+}
+
+/** Recherche du nom exact d'une espèce chez GBIF (même adresse, donc même cache, pour le lien et les photos). */
+function adresseCorrespondanceGbif(nom: string, regne: string): string {
+  const parametres = new URLSearchParams({ name: nom, strict: "true" });
+  if (regne) parametres.set("kingdom", regne);
+  return `https://api.gbif.org/v1/species/match?${parametres}`;
+}
+
+/** Identifiant de l'espèce chez GBIF (différent du nôtre), si son nom exact est connu. */
+function cleEspeceGbif(resultat: CorrespondanceGbif | undefined): number | undefined {
+  return resultat?.usageKey && resultat.matchType === "EXACT" && resultat.rank === "SPECIES" ? resultat.usageKey : undefined;
+}
+
 /**
  * Page de l'espèce sur gbif.org : celle de son nom exact (identifiant de GBIF, différent du
  * nôtre), sinon la recherche de son nom.
  */
 export async function lienGbif(nom: string, regne: string): Promise<string> {
-  const recherche = `https://www.gbif.org/species/search?q=${encodeURIComponent(nom)}`;
-  const parametres = new URLSearchParams({ name: nom, strict: "true" });
-  if (regne) parametres.set("kingdom", regne);
-  const resultat = await jsonEnCache<{ usageKey?: number; matchType?: string; rank?: string }>(`https://api.gbif.org/v1/species/match?${parametres}`);
-  return resultat?.usageKey && resultat.matchType === "EXACT" && resultat.rank === "SPECIES" ? `https://www.gbif.org/species/${resultat.usageKey}` : recherche;
+  const cle = cleEspeceGbif(await jsonEnCache<CorrespondanceGbif>(adresseCorrespondanceGbif(nom, regne)));
+  return cle ? `https://www.gbif.org/species/${cle}` : `https://www.gbif.org/species/search?q=${encodeURIComponent(nom)}`;
 }
 
 /**
@@ -250,45 +266,36 @@ export async function avecImages(lignes: LigneResultat[], langue: Langue): Promi
   });
 }
 
-interface ReponseInaturalist {
-  results?: { id: number; name: string; default_photo?: PhotoApiInaturalist | null }[];
-}
+/** Jeu de données des observations « de recherche » d'iNaturalist sur GBIF. */
+const JEU_INATURALIST = "50c9509d-22c7-4a22-a47d-8c48425ef4a7";
+/** Licences des observations demandées à GBIF (la licence de chaque photo est vérifiée ensuite). */
+const LICENCES_GBIF = ["CC0_1_0", "CC_BY_4_0", "CC_BY_NC_4_0"];
 
-interface ReponseTaxonInaturalist {
-  results?: { id: number; taxon_photos?: { photo?: PhotoApiInaturalist }[] }[];
-}
-
-export interface PhotosInaturalist {
-  /** Photo par défaut du taxon, si sa licence est acceptée. */
-  defaut: Photo | undefined;
-  /** Photos choisies pour le taxon (galerie, QUE-48), sous licence acceptée, dans l'ordre d'iNaturalist. */
-  photos: Photo[];
+interface ReponseObservationsGbif {
+  results?: { media?: MediaGbif[] }[];
 }
 
 /**
- * Photos d'une espèce sur iNaturalist (nom exact, licence libre) : la photo par défaut (QUE-24) et
- * les photos choisies pour l'espèce (QUE-48), en deux appels gardés 30 jours dans le cache.
- * undefined si iNaturalist n'a pas répondu (échec signalé à Sentry).
+ * Photos d'observations d'iNaturalist publiées par GBIF (v1.2.2) : photo de secours (QUE-24) et
+ * galerie (QUE-48). L'API d'iNaturalist répond « 429, trop de requêtes » aux serveurs de
+ * Cloudflare, celle de GBIF non. Deux appels gardés 30 jours dans le cache : le nom de l'espèce
+ * chez GBIF (le même que pour le lien vers GBIF) et ses observations avec photo.
+ * undefined si GBIF n'a pas répondu (échec signalé à Sentry).
  */
-export async function photosInaturalist(nomLatin: string): Promise<PhotosInaturalist | undefined> {
-  const parametres = new URLSearchParams({ q: nomLatin, rank: "species", is_active: "true", per_page: "1" });
-  const { donnees: recherche, echec } = await lireJson<ReponseInaturalist>(`https://api.inaturalist.org/v1/taxa?${parametres}`, TRENTE_JOURS);
-  if (!recherche) {
-    signalerEchecInaturalist(`recherche de ${nomLatin}`, echec ?? "");
+export async function photosObservations(nom: string, regne: string): Promise<Photo[] | undefined> {
+  const correspondance = await lireJson<CorrespondanceGbif>(adresseCorrespondanceGbif(nom, regne), TRENTE_JOURS);
+  if (!correspondance.donnees) {
+    signalerEchecPhotos(`nom de ${nom}`, correspondance.echec ?? "");
     return undefined;
   }
-  const taxon = recherche.results?.[0];
-  if (!taxon || taxon.name !== nomLatin || !Number.isSafeInteger(taxon.id)) return { defaut: undefined, photos: [] };
-  const defaut = taxon.default_photo ? photoInaturalistRelayee(taxon.default_photo) : undefined;
-  const reponseDetail = await lireJson<ReponseTaxonInaturalist>(`https://api.inaturalist.org/v1/taxa/${taxon.id}`, TRENTE_JOURS);
-  const detail = reponseDetail.donnees;
-  if (!detail) {
-    signalerEchecInaturalist(`taxon ${taxon.id}`, reponseDetail.echec ?? "");
-    // Le détail manque : la photo par défaut reste utilisable.
-    return defaut ? { defaut, photos: [] } : undefined;
+  const cle = cleEspeceGbif(correspondance.donnees);
+  if (!cle) return [];
+  const parametres = new URLSearchParams({ taxonKey: String(cle), datasetKey: JEU_INATURALIST, mediaType: "StillImage", limit: "40" });
+  for (const licence of LICENCES_GBIF) parametres.append("license", licence);
+  const observations = await lireJson<ReponseObservationsGbif>(`https://api.gbif.org/v1/occurrence/search?${parametres}`, TRENTE_JOURS);
+  if (!observations.donnees) {
+    signalerEchecPhotos(`observations de ${nom}`, observations.echec ?? "");
+    return undefined;
   }
-  const photos = (detail.results?.[0]?.taxon_photos ?? [])
-    .map((t) => (t.photo ? photoInaturalistRelayee(t.photo) : undefined))
-    .filter((p): p is Photo => p !== undefined);
-  return { defaut, photos };
+  return photosDesObservations(observations.donnees.results ?? []);
 }
