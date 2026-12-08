@@ -5,6 +5,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+## [1.2.3] - 2026-12-08
+
 ### Corrigé
 - La galerie de photos n'affiche plus d'animal mort (une photo qui peut choquer, les enfants en particulier) ni de simple trace (empreinte, os, crottes, nid) : les observations notées ainsi sur iNaturalist sont écartées, et les animaux notés vivants passent d'abord. Une liste de photos exclues à la main couvre les cas que personne n'a notés.
 
@@ -290,7 +292,8 @@ Fin du cadrage : le projet est défini, aucune ligne de code encore.
 - Coffre Obsidian dans `docs/`.
 - Licence MIT.
 
-[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.2...HEAD
+[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.3...HEAD
+[1.2.3]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.1.0...v1.2.0
