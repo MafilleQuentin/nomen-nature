@@ -56,6 +56,28 @@ test.describe("sans JavaScript", () => {
     await expect(page).toHaveURL(/\/fr\/pays\/suisse$/);
   });
 
+  test("calque Diversité : pays colorés selon leurs espèces, légende et phrase du panneau (08.12.2026)", async ({ page }, testInfo) => {
+    await page.goto("/fr/continent/europe");
+    const calques = page.getByRole("group", { name: "Calque de la carte" });
+    await expect(calques.getByRole("radio", { name: "Relief" })).toBeChecked();
+    await expect(page.getByText("Espèces recensées par pays")).toBeHidden();
+    const suisse = page.getByRole("link", { name: "Suisse : voir ses espèces" }).locator("path");
+    await expect(suisse).toHaveAttribute("data-palier", /^[1-5]$/);
+    const avant = await suisse.evaluate((e) => getComputedStyle(e).fill);
+    await calques.getByText("Diversité").click();
+    await expect(calques.getByRole("radio", { name: "Diversité" })).toBeChecked();
+    expect(await suisse.evaluate((e) => getComputedStyle(e).fill)).not.toBe(avant);
+    if (testInfo.project.name === "ordinateur") {
+      await expect(page.getByText("Espèces recensées par pays")).toBeVisible();
+      await expect(page.getByText("plus de 40 000")).toBeVisible();
+    } else {
+      await expect(page.getByText("peu d'espèces")).toBeVisible();
+    }
+    await expect(page.getByText("Plus un pays est clair, plus on y a recensé d'espèces.", { exact: false })).toBeVisible();
+    await expect(page.getByText("Les courbes serrées montrent", { exact: false })).toBeHidden();
+    await expect(page.locator(".courbes")).toBeHidden();
+  });
+
   test("un continent inconnu répond 404", async ({ page }) => {
     const reponse = await page.goto("/fr/continent/atlantide");
     expect(reponse?.status()).toBe(404);

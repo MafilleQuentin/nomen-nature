@@ -63,6 +63,8 @@ export interface ContenuPanneau {
   pays: Puce[];
   /** Lien de chaque pays de la carte (code ISO en minuscules) vers sa page (lot 7). */
   liensPays: Record<string, string>;
+  /** Espèces recensées dans chaque pays du continent (code ISO en minuscules), pour le calque « Diversité ». */
+  especesPays: Record<string, number>;
   onglets: Puce[];
   groupes: Puce[];
   /** Nom de la liste affichée, pour les lecteurs d'écran (« Espèces menacées »). */
@@ -107,6 +109,7 @@ export async function chargerPanneau(url: URL, langue: Langue, code: CodeContine
     ],
     pays: pucesPays(pays, choix, base, langue, (c) => lienDuPays(c, langue)),
     liensPays: Object.fromEntries(pays.filter((p) => estPays(p.code)).map((p) => [p.code, lienDuPays(p.code, langue)])),
+    especesPays: Object.fromEntries(pays.map((p) => [p.code, p.especes])),
     onglets: onglets(choix, base, langue),
     groupes: choix.onglet === "groupes" ? pucesGroupes(resume, choix, base, langue) : [],
     nomListe,
