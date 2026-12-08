@@ -35,6 +35,7 @@ L'ouverture au public (étape 6) est la **v1.0.0**, publiée le 7 décembre 2026
 - [x] **Photo des espèces dans les listes** (QUE-47) : aperçu au survol sur ordinateur, petite photo sur téléphone ; codée le 07.12.2026 (photos de la recherche après l'import du 20.12.2026)
 - [x] **Galerie de photos sur la fiche espèce** (QUE-48) : jusqu'à 6 photos créditées (photos d'iNaturalist ; lues chez GBIF depuis la v1.2.2) ; codée le 07.12.2026, publiée en v1.2.0
 - [x] **Galerie et photo de secours d'iNaturalist en ligne** : l'API d'iNaturalist répond « 429 » aux serveurs de Cloudflare (Sentry) ; photos lues chez GBIF (observations d'iNaturalist) le 08.12.2026
+- [x] **Galerie sans animal mort ni simple trace** : animaux notés morts et traces écartés, vivants d'abord, liste de photos exclues à la main (08.12.2026)
 
 ## À faire hors développement
 

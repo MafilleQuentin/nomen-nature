@@ -5,7 +5,8 @@
 //   car la fiche recadre la photo) ;
 // - galerie (QUE-48, 07.12.2026) : jusqu'à 6 photos, la photo principale puis des photos
 //   d'observations d'iNaturalist publiées par GBIF (v1.2.2 : l'API d'iNaturalist refuse les
-//   serveurs de Cloudflare), une par auteur, avec les mêmes règles de licence ;
+//   serveurs de Cloudflare), une par auteur, avec les mêmes règles de licence ; sans animal mort
+//   ni simple trace (empreinte, os…), les animaux notés vivants d'abord (08.12.2026) ;
 // - les images passent par notre serveur (/photos/…) : le navigateur du visiteur ne contacte ni
 //   Wikimedia ni iNaturalist ;
 // - auteur, licence et lien vers la page d'origine sont affichés avec chaque photo.
@@ -191,11 +192,11 @@ export function galerie(principale: Photo | undefined, autres: Photo[]): Photo[]
 
 /** Photo d'une observation iNaturalist telle que GBIF la publie (champ « media » d'une occurrence). */
 export interface MediaGbif {
-  type?: string;
-  identifier?: string;
-  license?: string;
-  creator?: string;
-  rightsHolder?: string;
+  type?: string | undefined;
+  identifier?: string | undefined;
+  license?: string | undefined;
+  creator?: string | undefined;
+  rightsHolder?: string | undefined;
 }
 
 /** Code de licence à la façon d'iNaturalist (cc0, cc-by, cc-by-nc…) d'une adresse Creative Commons. */
@@ -222,14 +223,78 @@ export function photoGbifRelayee(media: MediaGbif): Photo | undefined {
   });
 }
 
+/** Observation d'iNaturalist telle que GBIF la publie (seulement les champs utiles aux photos). */
+export interface ObservationGbif {
+  media?: MediaGbif[];
+  /** Annotation « vivant ou mort » d'iNaturalist : alive, dead, ou absente. */
+  vitality?: string | undefined;
+  /** Texte JSON ; son champ evidenceOfPresence dit ce que montre l'observation (organism, track, bone…). */
+  dynamicProperties?: string | undefined;
+}
+
+/**
+ * Photos d'iNaturalist retirées à la main (numéro de la photo, celui de son adresse
+ * inaturalist.org/photos/…) : un animal mort que personne n'a noté comme tel, par exemple.
+ * Toute l'observation de la photo est écartée.
+ */
+export const PHOTOS_EXCLUES: ReadonlySet<number> = new Set<number>([]);
+
+/** Ce que montre une observation (« indices de présence ») : organism, track, bone… ; vide si non dit. */
+export function indicesDePresence(dynamicProperties: string | undefined): string[] {
+  if (!dynamicProperties) return [];
+  try {
+    const indice: unknown = (JSON.parse(dynamicProperties) as { evidenceOfPresence?: unknown }).evidenceOfPresence;
+    const indices = Array.isArray(indice) ? indice : [indice];
+    return indices.filter((i): i is string => typeof i === "string").map((i) => i.toLowerCase());
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Une observation peut-elle illustrer la fiche (08.12.2026) ? Non si l'animal est noté mort (photo
+ * choquante pour des enfants) ou si elle ne montre qu'une trace (empreinte, os, crottes, nid…).
+ */
+export function observationMontrable(observation: ObservationGbif): boolean {
+  if (observation.vitality?.toLowerCase() === "dead") return false;
+  return indicesDePresence(observation.dynamicProperties).every((indice) => indice === "organism");
+}
+
+/**
+ * Réponse de GBIF réduite à ce qui sert : les observations montrables et les champs utiles de leurs
+ * photos. Le cache garde ainsi environ 55 Ko au lieu de 800 Ko pour 100 observations, et la fiche
+ * n'analyse plus la réponse entière à chaque affichage.
+ */
+export function observationsUtiles(observations: ObservationGbif[]): ObservationGbif[] {
+  return observations.filter(observationMontrable).map((o) => ({
+    vitality: o.vitality,
+    dynamicProperties: o.dynamicProperties,
+    media: (o.media ?? []).map(({ type, identifier, license, creator, rightsHolder }) => ({ type, identifier, license, creator, rightsHolder })),
+  }));
+}
+
+/** Numéros des photos iNaturalist d'une observation. */
+function numerosDesPhotos(observation: ObservationGbif): number[] {
+  return (observation.media ?? []).flatMap((m) => {
+    const numero = /\/photos\/(\d+)\//.exec(m.identifier ?? "")?.[1];
+    return numero ? [Number(numero)] : [];
+  });
+}
+
 /**
  * Photos de la galerie tirées des observations publiées par GBIF (v1.2.2) : la première photo
- * acceptée de chaque observation, un seul auteur une fois, `max` au plus.
+ * acceptée de chaque observation montrable (voir observationMontrable, sauf PHOTOS_EXCLUES), un
+ * seul auteur une fois, `max` au plus. Les observations notées « vivant » passent d'abord, dans
+ * l'ordre de GBIF, puis celles sans annotation.
  */
-export function photosDesObservations(observations: { media?: MediaGbif[] }[], max = MAX_GALERIE): Photo[] {
+export function photosDesObservations(observations: ObservationGbif[], max = MAX_GALERIE): Photo[] {
+  const vivantes = (o: ObservationGbif) => (o.vitality?.toLowerCase() === "alive" ? 0 : 1);
+  const choisies = observations
+    .filter((o) => observationMontrable(o) && !numerosDesPhotos(o).some((n) => PHOTOS_EXCLUES.has(n)))
+    .sort((a, b) => vivantes(a) - vivantes(b));
   const auteurs = new Set<string>();
   const photos: Photo[] = [];
-  for (const observation of observations) {
+  for (const observation of choisies) {
     const photo = (observation.media ?? []).map(photoGbifRelayee).find((p) => p !== undefined);
     if (!photo || auteurs.has(photo.auteur)) continue;
     auteurs.add(photo.auteur);
