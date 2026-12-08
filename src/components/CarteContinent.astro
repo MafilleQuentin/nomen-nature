@@ -279,10 +279,12 @@ const nomCalque = `calque-${code.toLowerCase()}`;
     stroke: var(--color-border-accent);
     stroke-width: 2;
   }
-  /* Noms des pays : un liseré sombre les garde lisibles sur les teintes claires. */
+  /* Noms des pays : un contour sombre autour des lettres (environ 2 px vers l'extérieur, Figma
+     141:1221) les garde lisibles sur les teintes claires. L'épaisseur suit la taille du texte (em) :
+     en px, elle serait comptée dans le plan de la carte, agrandi à l'écran, et noierait les lettres. */
   .carte-calques:has([data-calque="diversite"]:checked) .etiquette {
     stroke: var(--color-bg-sunken);
-    stroke-width: 4px;
+    stroke-width: 0.3em;
     stroke-linejoin: round;
   }
   .carte-calques:has([data-calque="diversite"]:checked) :global(.courbes) {
