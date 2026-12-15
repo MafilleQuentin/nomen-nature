@@ -78,7 +78,7 @@ Chaque contenu garde sa propre licence. Le détail, avec les DOI des données du
 
 ## Où en est le projet
 
-🟢 **En ligne depuis le 7 décembre 2026** (v1.0.0), aujourd'hui en **v1.3.1**. Les nouveautés passent d'abord par le site de test, <https://test.nomenature.org>, puis sont publiées par versions : voir le [journal des modifications](CHANGELOG.md).
+🟢 **En ligne depuis le 7 décembre 2026** (v1.0.0), aujourd'hui en **v1.4.0**. Les nouveautés passent d'abord par le site de test, <https://test.nomenature.org>, puis sont publiées par versions : voir le [journal des modifications](CHANGELOG.md).
 
 <details>
 <summary><b>Comment la V1 a été construite</b> (cadrage, maquettes, puis dix lots)</summary>
