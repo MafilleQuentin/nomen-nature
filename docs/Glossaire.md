@@ -14,6 +14,11 @@
 | **Calque (de carte)** | Une façon de colorer la même carte. Sur la carte d'un continent : « Relief » (courbes de niveau) ou « Diversité » (chaque pays coloré selon son nombre d'espèces recensées). |
 | **Palier** | Tranche de nombres qui partage une même couleur sur une carte : le calque « Diversité » en a 5, de « moins de 2 000 » à « plus de 40 000 » espèces recensées. |
 | **Durable Object** | Petit programme de Cloudflare qui garde un état (ici, un compteur) au même endroit pour tous les serveurs. « Identifier une plante » y compte les identifications de chaque visiteur, sur une empreinte de son adresse effacée chaque nuit. |
+| **OpenStreetMap** | Carte libre du monde, dessinée par des bénévoles (licence ODbL : créditer « © contributeurs d'OpenStreetMap »). Fond de la carte d'« Autour de moi ». |
+| **OpenFreeMap** | Service gratuit qui publie les données d'OpenStreetMap en tuiles vectorielles (schéma OpenMapTiles). Notre serveur les lit, avec son accord, pour dessiner le fond d'« Autour de moi ». |
+| **Tuile** | Carré de carte de 256 px, repéré par son niveau de zoom et ses numéros (z/x/y). Au niveau z, le monde fait 2^z tuiles de large. Une tuile **vectorielle** contient des traits et des noms, que l'on dessine soi-même. |
+| **Web Mercator** | Projection des cartes en ligne (OpenStreetMap, la plupart des sites de cartes) : les directions sont justes, les surfaces grossissent vers les pôles. Utilisée pour la carte d'« Autour de moi », qui couvre au plus 260 km. |
+| **Zone floue** | Sur la carte d'« Autour de moi », cercle de 1 km de rayon qui montre qu'une espèce menacée a été vue dans le coin, sans dire où exactement. |
 | **GeoNames** | Base géographique libre (CC BY 4.0) des lieux du monde, avec leurs noms dans de nombreuses langues. « Autour de moi » y prend les villes de plus de 15 000 habitants. |
 | **Géolocalisation** | Position de l'appareil, donnée par le navigateur seulement si la personne l'accepte. « Autour de moi » l'arrondit à environ 1 km et ne l'enregistre jamais. |
 | **GBIF** | *Global Biodiversity Information Facility* : réseau international qui rassemble les observations d'espèces du monde entier. Notre source principale. |

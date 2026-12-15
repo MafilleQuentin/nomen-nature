@@ -1,67 +1,244 @@
 ---
-// Carte locale d'« Autour de moi » (lot 8, QUE-36 ; Figma « Autour de moi », carte de 600 px) :
-// notre propre fond, sans service de cartes tiers (décision du 30.11.2026) : courbes de niveau
-// décoratives, frontières et côtes Natural Earth (1:50 m, approximatives à 5 km), cercle du rayon
-// en pointillés ambre, lieu en ambre et hexagones où l'on a observé des espèces (GBIF), plus gros
-// quand ils comptent plus d'observations. Tout est dans la projection Equal Earth du site.
+// Carte locale d'« Autour de moi » (QUE-53 ; maquette « Autour de moi — fond OpenStreetMap »,
+// carte de 600 px) : fond OpenStreetMap dessiné par notre serveur (images /fond/z/x/y.svg, voir
+// src/lib/autour/fond.ts), assombri hors du rayon ; cercle du rayon en pointillés ambre, lieu en
+// ambre, points où l'on a observé (GBIF) et zones floues des espèces menacées (1 km près). Les noms
+// des lieux sont en HTML par-dessus, pour rester lisibles sur téléphone. Crédit OpenStreetMap sur la
+// carte, légende dessous. Aucun JavaScript, aucun service de cartes contacté par le navigateur.
+import type { Langue } from "../../i18n/langues";
+import { remplir } from "../../lib/especes/affichage";
+import { t } from "../../i18n/textes";
 import type { VueLocale } from "../../lib/autour/especes";
+import { adresseTuileFond, TAILLE_TUILE, type NomSurCarte } from "../../lib/autour/fond";
 
 interface Props {
   carte: VueLocale;
-  frontieres: { chemin: string; membre: boolean }[];
+  noms: NomSurCarte[];
   libelle: string;
+  langue: Langue;
 }
 
-const { carte, frontieres, libelle } = Astro.props;
+const { carte, noms, libelle, langue } = Astro.props;
+const textes = t(langue).autour;
 const [, , cote] = carte.vue;
 const unite = cote / 600;
 ---
 
-<div class="carte-locale">
-  <svg viewBox={carte.vue.join(" ")} role="img" aria-label={libelle}>
-    {frontieres.map((f) => <path class="terre" d={f.chemin} transform="scale(0.1)" />)}
-    {carte.points.map((p) => <circle class="point" cx={p.x} cy={p.y} r={p.r} />)}
-    <path class="cercle" d={carte.cercle} />
-    <circle class="lieu" cx={carte.centre[0]} cy={carte.centre[1]} r={9 * unite} />
-  </svg>
-</div>
+<figure class="carte-locale">
+  <div class="cadre">
+    <svg viewBox={carte.vue.join(" ")} role="img" aria-label={libelle}>
+      <defs>
+        <filter id="flou-zone" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation={Math.round(5 * unite * 100) / 100} />
+        </filter>
+      </defs>
+      {carte.tuiles.map((tuile) => <image href={adresseTuileFond(tuile)} x={tuile.gauche} y={tuile.haut} width={TAILLE_TUILE} height={TAILLE_TUILE} />)}
+      <path class="dehors" d={carte.dehors} />
+      {carte.points.map((p) => <circle class="point" cx={p.x} cy={p.y} r={carte.rayonPoint} />)}
+      {
+        carte.zones.map((z) => (
+          <g>
+            <circle class="zone" cx={z.x} cy={z.y} r={z.r} filter="url(#flou-zone)" />
+            <circle class="zone-bord" cx={z.x} cy={z.y} r={z.r} />
+          </g>
+        ))
+      }
+      <path class="cercle" d={carte.cercle} />
+      <circle class="lieu" cx={carte.centre[0]} cy={carte.centre[1]} r={9 * unite} />
+    </svg>
+    <div class="noms" aria-hidden="true">
+      {
+        noms.map((n) => (
+          <span class:list={["nom", { "nom--eau": n.eau, "nom--ordinateur": !n.telephone }]} style={`left: ${n.x}%; top: ${n.y}%`}>
+            {n.nom}
+          </span>
+        ))
+      }
+      {
+        carte.zones.map((z) => (
+          <span class="nom nom--zone nom--ordinateur" style={`left: ${z.gauche}%; top: ${z.haut}%`}>
+            {remplir(textes.lieuFloute, { nom: z.nom })}
+          </span>
+        ))
+      }
+    </div>
+    <p class="credit t-mono-legende">
+      <a href="https://openmaptiles.org/" rel="noreferrer">© OpenMapTiles</a>{" · "}<a href="https://www.openstreetmap.org/copyright" rel="noreferrer">{textes.creditOsm}</a>
+    </p>
+  </div>
+  <ul class="legende t-mono-legende" aria-label={textes.legendeCarte}>
+    <li><span class="pastille pastille--point" aria-hidden="true"></span>{textes.legendePoints}</li>
+    {
+      carte.zones.length > 0 && (
+        <li>
+          <span class="pastille pastille--zone" aria-hidden="true" />
+          {textes.legendeFloue}
+        </li>
+      )
+    }
+    <li><span class="pastille pastille--toi" aria-hidden="true"></span>{textes.legendeToi}</li>
+  </ul>
+</figure>
 
 <style>
   .carte-locale {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+  }
+  .cadre {
+    container-type: inline-size;
+    position: relative;
     overflow: hidden;
     aspect-ratio: 1;
     border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-xl);
-    background: url("../../assets/motifs/courbes-carte.svg") center / cover no-repeat, var(--color-bg-sunken);
+    background: var(--color-map-land);
   }
   svg {
     display: block;
     width: 100%;
     height: 100%;
   }
-  /* Terres toutes pareilles (frontières à 1:50 m, trop grossières à 5 km pour bien séparer deux pays). */
-  .terre {
-    fill: var(--color-continent-europe);
-    fill-opacity: 0.35;
+  /* Hors du rayon : assombri (maquette « Hors du rayon (assombri) »). */
+  .dehors {
+    fill: var(--color-bg-sunken);
+    fill-opacity: 0.55;
     fill-rule: evenodd;
-    stroke: var(--color-map-coast);
-    stroke-opacity: 0.5;
-    stroke-width: 1;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
   }
   .point {
-    fill: var(--color-text-highlight);
-    fill-opacity: 0.85;
+    fill: var(--color-map-contour-index);
+    stroke: var(--color-bg-sunken);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+  .zone {
+    fill: var(--color-status-vu);
+    fill-opacity: 0.3;
+  }
+  .zone-bord {
+    fill: none;
+    stroke: var(--color-status-vu);
+    stroke-opacity: 0.8;
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+    vector-effect: non-scaling-stroke;
   }
   .cercle {
     fill: none;
     stroke: var(--color-border-accent);
     stroke-width: 2;
-    stroke-dasharray: 6 5;
+    stroke-dasharray: 8 6;
     vector-effect: non-scaling-stroke;
   }
   .lieu {
     fill: var(--color-bg-accent);
+    stroke: var(--color-bg-page);
+    stroke-width: 3;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* Noms des lieux (maquette : villes en IBM Plex Mono 11 px capitales, eaux en italique 13 px). */
+  .noms {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .nom {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    font: 400 11px / 1 var(--font-mono);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+    text-shadow: 0 0 3px var(--color-map-land);
+  }
+  .nom--eau {
+    font: italic 400 13px / 1 var(--font-texte);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-text-highlight);
+  }
+  .nom--zone {
+    transform: translate(-50%, 0);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-status-vu);
+  }
+  .credit {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    margin: 0;
+    padding: 4px 12px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--color-bg-sunken) 85%, transparent);
+    color: var(--color-text-secondary);
+  }
+  .credit a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .credit a:hover,
+  .credit a:focus-visible {
+    text-decoration: underline;
+  }
+
+  .legende {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--color-text-secondary);
+  }
+  .legende li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .pastille {
+    display: inline-block;
+    border-radius: 50%;
+  }
+  .pastille--point {
+    width: 9px;
+    height: 9px;
+    background: var(--color-map-contour-index);
+  }
+  .pastille--zone {
+    width: 14px;
+    height: 14px;
+    border: 1.5px dashed color-mix(in srgb, var(--color-status-vu) 80%, transparent);
+    background: color-mix(in srgb, var(--color-status-vu) 30%, transparent);
+  }
+  .pastille--toi {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--color-bg-page);
+    background: var(--color-bg-accent);
+  }
+
+  /* Carte étroite (téléphone, fenêtre étroite) : seulement les noms les plus importants,
+     crédit plus petit. Selon la largeur de la carte, pas de l'écran. */
+  @container (max-width: 520px) {
+    .nom {
+      font-size: 10px;
+    }
+    .nom--eau {
+      font-size: 12px;
+    }
+    .nom--ordinateur {
+      display: none;
+    }
+    .credit {
+      right: 6px;
+      bottom: 6px;
+      padding: 3px 8px;
+      font-size: 10px;
+    }
   }
 </style>

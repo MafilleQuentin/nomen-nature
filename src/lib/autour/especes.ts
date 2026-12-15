@@ -5,17 +5,18 @@
 // - La liste : une demande à GBIF (observations dans le rayon, comptées par espèce du Catalogue of
 //   Life), croisée avec les listes du mois du pays (ou du monde) pour les noms, le groupe et le
 //   statut ; les plus observées autour d'abord, avec leur nombre d'observations dans le rayon.
-// - La carte locale : les tuiles de densité de GBIF (hexagones) qui couvrent le cercle, dessinées
-//   sur notre propre fond (frontières Natural Earth, dans la projection Equal Earth du site).
+// - La carte locale (QUE-53) : un fond OpenStreetMap en Web Mercator (fond.ts), les endroits où l'on
+//   a observé (tuiles de densité de GBIF, en petits hexagones dessinés comme des points) et, pour les
+//   espèces menacées (VU, EN, CR), une zone floue à 1 km près au lieu de la position.
 // Rien de tout cela n'est gardé en cache : le lieu n'est jamais enregistré.
 import type { Langue } from "../../i18n/langues.ts";
 import { t } from "../../i18n/textes.ts";
 import type { EspecePays } from "../carte/especes-pays.ts";
 import type { CoucheTuile } from "../carte/mvt.ts";
-import { projeter } from "../carte/projection.ts";
 import { remplir } from "../especes/affichage.ts";
 import type { Puce } from "../recherche/resultats.ts";
 import { lien } from "../liens.ts";
+import { mercator, PART_DU_CERCLE, tuilesDuFond, unitesParKm, zoomDuFond, type TuileFond } from "./fond.ts";
 import { parametresPosition, type Position } from "./position.ts";
 import { distanceKm } from "./villes.ts";
 
@@ -142,6 +143,9 @@ export function informationEspece(espece: EspeceAutour, langue: Langue): string 
 
 // ——— Carte locale ———
 
+/** Hexagones de densité sur le diamètre du cercle. */
+const HEXAGONES_PAR_DIAMETRE = 16;
+
 /** Une tuile de densité de GBIF (projection EPSG:4326 : 2 tuiles de large au niveau 0). */
 export interface TuileLocale {
   z: number;
@@ -157,7 +161,8 @@ function demiLargeur(position: Position, rayon: number): { lat: number; lon: num
 
 /**
  * Tuiles qui couvrent le cercle (de 1 à 4) et nombre d'hexagones par tuile : le niveau où une
- * tuile est un peu plus large que le cercle, et environ 10 hexagones sur son diamètre.
+ * tuile est un peu plus large que le cercle, et environ 16 hexagones sur son diamètre (environ
+ * 600 m à 5 km de rayon : un point de la carte ne montre pas l'endroit exact d'une observation).
  */
 export function tuilesDuCercle(position: Position, rayon: number): { tuiles: TuileLocale[]; hexagones: number } {
   const demi = demiLargeur(position, rayon);
@@ -170,7 +175,7 @@ export function tuilesDuCercle(position: Position, rayon: number): { tuiles: Tui
   const ys = new Set(
     [position.latitude + demi.lat, position.latitude - demi.lat].map((lat) => Math.min(2 ** z - 1, Math.max(0, Math.floor((90 - lat) / taille)))),
   );
-  const hexagones = Math.max(8, Math.min(64, Math.round(taille / ((2 * demi.lat) / 10))));
+  const hexagones = Math.max(8, Math.min(64, Math.round(taille / ((2 * demi.lat) / HEXAGONES_PAR_DIAMETRE))));
   return { tuiles: [...xs].flatMap((x) => [...ys].map((y) => ({ z, x, y }))), hexagones };
 }
 
@@ -216,38 +221,142 @@ function destination(position: Position, km: number, direction: number): [number
   return [lon2 / rad, lat2 / rad];
 }
 
+/** Statuts des espèces dont la carte floute le lieu (décision du 07.12.2026, contre le braconnage). */
+export const STATUTS_FLOUTES = ["VU", "EN", "CR"];
+
+/** Espèces menacées les plus observées autour (au plus `maximum`), dont on cherche une observation. */
+export function especesFloutees(especes: EspeceAutour[], maximum = 6): EspeceAutour[] {
+  return especes.filter((e) => e.uicn && STATUTS_FLOUTES.includes(e.uicn)).slice(0, maximum);
+}
+
+/** Demande à GBIF : une observation de l'espèce dans le rayon (pour placer sa zone floue). */
+export function adresseObservation(espece: string, position: Position, rayon: Rayon): string {
+  const parametres = new URLSearchParams({
+    checklistKey: LISTE_COL_XR, // nos identifiants sont ceux du Catalogue of Life
+    speciesKey: espece,
+    geoDistance: `${position.latitude},${position.longitude},${rayon}km`,
+    hasCoordinate: "true",
+    hasGeospatialIssue: "false",
+    occurrenceStatus: "PRESENT",
+    limit: "1",
+  });
+  for (const nature of NATURES) parametres.append("basisOfRecord", nature);
+  return `https://api.gbif.org/v1/occurrence/search?${parametres}`;
+}
+
+/** Position de la première observation d'une réponse de GBIF, ou rien. */
+export function positionObservee(reponse: { results?: { decimalLatitude?: number; decimalLongitude?: number }[] }): Position | undefined {
+  const [o] = reponse.results ?? [];
+  return o && typeof o.decimalLatitude === "number" && typeof o.decimalLongitude === "number" ? { latitude: o.decimalLatitude, longitude: o.decimalLongitude } : undefined;
+}
+
+/** Position ramenée au centre de sa case d'environ 1 km de côté : la carte ne montre jamais mieux. */
+export function flouter(p: Position): Position {
+  const pas = 1 / 111.2;
+  const latitude = (Math.floor(p.latitude / pas) + 0.5) * pas;
+  const pasLon = pas / Math.max(0.05, Math.cos((latitude * Math.PI) / 180));
+  const longitude = (Math.floor(p.longitude / pasLon) + 0.5) * pasLon;
+  return { latitude: Math.round(latitude * 1e4) / 1e4, longitude: Math.round(longitude * 1e4) / 1e4 };
+}
+
+/** Zone floue d'une espèce menacée, à placer sur la carte. */
+export interface ZoneFloue {
+  nom: string;
+  position: Position;
+}
+
 export interface VueLocale {
-  /** Cadre dans le plan de la projection : [x, y, largeur, hauteur]. */
+  /** Niveau de zoom du fond et cadre carré en coordonnées « monde » Web Mercator : [x, y, côté, côté]. */
+  z: number;
   vue: [number, number, number, number];
+  /** Tuiles du fond qui couvrent le cadre. */
+  tuiles: TuileFond[];
   centre: [number, number];
-  /** Chemin du cercle (dans le plan). */
+  /** Chemin du cercle, et du cadre moins le cercle (assombri). */
   cercle: string;
-  /** Points des observations : position dans le plan et rayon (dans le plan). */
-  points: { x: number; y: number; r: number }[];
+  dehors: string;
+  /** Points des observations, et leur rayon (un point de 9 px sur une carte de 600 px). */
+  points: { x: number; y: number }[];
+  rayonPoint: number;
+  /** Zones floues des espèces menacées : centre et rayon dans le plan, nom et position du libellé (en %). */
+  zones: { x: number; y: number; r: number; nom: string; gauche: number; haut: number }[];
+}
+
+/** Zones floues affichées au plus (la maquette en montre une : plus, la carte serait illisible). */
+export const MAX_ZONES = 3;
+
+/**
+ * Zones floues sur la carte : centrées sur la case de 1 km de l'observation (jamais la position
+ * exacte), d'au moins 9 px de rayon, sans qu'elles se recouvrent ni que leurs noms se chevauchent.
+ */
+function zonesSurCarte(
+  zones: ZoneFloue[],
+  z: number,
+  projeter: (longitude: number, latitude: number) => [number, number],
+  unite: number,
+  [x0, y0, cote]: [number, number, number],
+): VueLocale["zones"] {
+  const arrondi = (n: number) => Math.round(n * 100) / 100;
+  const pourcent = (v: number, debut: number) => Math.round(((v - debut) / cote) * 1000) / 10;
+  const gardees: VueLocale["zones"] = [];
+  const lieu = { x: 288, y: 288, l: 24, h: 24 }; // le point « Toi », au centre
+  for (const { nom, position: observee } of zones) {
+    const p = flouter(observee);
+    const [x, y] = projeter(p.longitude, p.latitude);
+    const r = Math.max(unitesParKm(p.latitude, z), 9 * unite);
+    const dedans = x > x0 && x < x0 + cote && y > y0 && y < y0 + cote;
+    if (!dedans || gardees.some((g) => Math.hypot(g.x - x, g.y - y) < g.r + r)) continue;
+    // Nom sous la zone, sinon au-dessus, sans couvrir le lieu choisi ni le nom d'une autre zone.
+    const etiquette = [y + r + 8 * unite, y - r - 24 * unite]
+      .map((haut) => etiquetteZone(nom, pourcent(x, x0), pourcent(haut, y0)))
+      .find((e) => e.x >= 4 && e.x + e.l <= 596 && e.y >= 4 && e.y + e.h <= 556 && !chevauche(e, lieu) && !gardees.some((g) => chevauche(etiquetteZone(g.nom, g.gauche, g.haut), e)));
+    if (!etiquette) continue;
+    gardees.push({ x: arrondi(x), y: arrondi(y), r: arrondi(r), nom, gauche: etiquette.gauche, haut: etiquette.haut });
+    if (gardees.length >= MAX_ZONES) break;
+  }
+  return gardees;
+}
+
+/** Cadre du nom d'une zone, en pixels d'une carte de 600 px (IBM Plex Mono 11 px, centré sous la zone). */
+export function etiquetteZone(nom: string, gauche: number, haut: number): { x: number; y: number; l: number; h: number; gauche: number; haut: number } {
+  const l = (nom.length + 15) * 6.7 + 8; // « · lieu flouté » compris
+  return { x: gauche * 6 - l / 2, y: haut * 6, l, h: 16, gauche, haut };
+}
+
+function chevauche(a: { x: number; y: number; l: number; h: number }, b: { x: number; y: number; l: number; h: number }): boolean {
+  return a.x < b.x + b.l && a.x + a.l > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 }
 
 /**
- * Carte locale dans la projection Equal Earth du site (comme les frontières) : un cadre carré un
- * peu plus grand que le cercle (le cercle en occupe 77 %, comme la maquette), le cercle tracé point
- * par point et les hexagones observés, plus gros quand ils comptent plus d'observations.
+ * Carte locale en Web Mercator (la projection des tuiles du fond) : un cadre carré un peu plus
+ * grand que le cercle (le cercle en occupe 77 %, comme la maquette), le cercle tracé point par
+ * point, les hexagones observés en points et les zones floues (1 km de rayon, au moins 9 px).
  */
-export function vueLocale(position: Position, rayon: number, points: PointLocal[]): VueLocale {
+export function vueLocale(position: Position, rayon: number, points: PointLocal[], zones: ZoneFloue[] = []): VueLocale {
+  const z = zoomDuFond(position.latitude, rayon);
+  const projeter = (longitude: number, latitude: number) => mercator(longitude, latitude, z);
   const contour = Array.from({ length: 72 }, (_, i) => projeter(...destination(position, rayon, i * 5)));
   const centre = projeter(position.longitude, position.latitude);
   const xs = contour.map((p) => p[0]);
   const ys = contour.map((p) => p[1]);
-  const cote = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / 0.77;
-  const vue: [number, number, number, number] = [centre[0] - cote / 2, centre[1] - cote / 2, cote, cote];
-  const arrondi = (n: number) => Math.round(n * 1e5) / 1e5;
+  const cote = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) / PART_DU_CERCLE;
+  const arrondi = (n: number) => Math.round(n * 100) / 100;
+  const vue = [centre[0] - cote / 2, centre[1] - cote / 2, cote, cote].map(arrondi) as [number, number, number, number];
   const cercle = `M${contour.map((p) => `${arrondi(p[0])} ${arrondi(p[1])}`).join("L")}Z`;
+  const [x0, y0] = vue;
   const unite = cote / 600; // un pixel d'une carte de 600 px (maquette)
   return {
-    vue: vue.map(arrondi) as [number, number, number, number],
+    z,
+    vue,
+    tuiles: tuilesDuFond(vue, z),
     centre: [arrondi(centre[0]), arrondi(centre[1])],
     cercle,
+    dehors: `M${x0} ${y0}h${arrondi(cote)}v${arrondi(cote)}h${-arrondi(cote)}Z${cercle}`,
     points: points.map((p) => {
       const [x, y] = projeter(p.longitude, p.latitude);
-      return { x: arrondi(x), y: arrondi(y), r: arrondi(unite * (2.5 + Math.min(3, Math.log10(Math.max(1, p.total)) * 0.6))) };
+      return { x: arrondi(x), y: arrondi(y) };
     }),
+    rayonPoint: arrondi(4.5 * unite),
+    zones: zonesSurCarte(zones, z, projeter, unite, [x0, y0, cote]),
   };
 }
