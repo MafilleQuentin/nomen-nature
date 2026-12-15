@@ -111,6 +111,14 @@ test.describe("espèces proches, sans JavaScript", () => {
     await expect(indisponible.or(titre)).toBeVisible({ timeout: 15000 });
     if (await indisponible.isVisible()) return;
     await expect(page.getByRole("img", { name: /^Carte des observations à moins de (5|25|100) km de Genève$/ })).toBeVisible();
+    // Fond OpenStreetMap (QUE-53) : tuiles servies par notre serveur, crédit sur la carte.
+    await expect(page.getByRole("link", { name: "© contributeurs d'OpenStreetMap" })).toBeVisible();
+    const tuile = await page.locator(".carte-locale image").first().getAttribute("href");
+    expect(tuile).toMatch(/^\/fond\/\d+\/\d+\/\d+\.svg$/);
+    const image = await page.request.get(tuile!);
+    expect([200, 503]).toContain(image.status()); // 503 si OpenFreeMap ne répond pas
+    if (image.ok()) expect(image.headers()["content-type"]).toContain("image/svg+xml");
+    expect((await page.request.get("/fond/3/1/1.svg")).status()).toBe(404);
     const rayons = page.getByRole("list", { name: "Rayon" }).getByRole("link");
     await expect(rayons).toHaveText(["5 km", "25 km", "100 km"]);
     await expect(rayons.nth(1)).toHaveAttribute("href", "/fr/autour-de-moi?lat=46.20&lon=6.15&rayon=25");

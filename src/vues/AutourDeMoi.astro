@@ -233,7 +233,8 @@ const titre =
             <div class="corps">
               <CarteLocale
                 carte={proches.carte}
-                frontieres={proches.frontieres}
+                noms={proches.nomsLieux}
+                langue={langue}
                 libelle={remplir(textes.carteLocale, { r: String(proches.rayon), lieu: proches.nomCarte })}
               />
               <section class="proches" id="especes" aria-labelledby="titre-especes">

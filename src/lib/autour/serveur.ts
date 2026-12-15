@@ -1,31 +1,35 @@
 // Page « Autour de moi » (lot 8, QUE-35 et QUE-36 ; décisions du 30.11.2026), rendue par notre
 // serveur : ce que demande l'adresse (src/lib/autour/page.ts), complété par les fichiers des villes
 // du paquet de données (villes trouvées, nom du lieu) et, pour un lieu, par les espèces observées
-// autour (GBIF, croisé avec les listes du mois). Le lieu n'est jamais enregistré : pages sans cache
-// (no-store), non indexées, sans « referrer », aucun journal des requêtes (wrangler.jsonc), et les
-// réponses de GBIF ne sont gardées dans aucun cache.
+// autour (GBIF, croisé avec les listes du mois) et par sa carte (fond OpenStreetMap, QUE-53). Le
+// lieu n'est jamais enregistré : pages sans cache (no-store), non indexées, sans « referrer », aucun
+// journal des requêtes (wrangler.jsonc), et les réponses de GBIF ne sont gardées dans aucun cache.
+// Seuls les morceaux du fond de carte sont gardés (fond-serveur.ts), communs à tous les visiteurs.
 import type { Langue } from "../../i18n/langues.ts";
 import { t } from "../../i18n/textes.ts";
-import { CONTINENTS, dansLeCadre, type CodeContinent } from "../carte/continents.ts";
-import { carteDuContinent } from "../carte/donnees.ts";
 import { especesDuPays } from "../carte/especes-pays.ts";
 import { lireTuile } from "../carte/mvt.ts";
 import type { FichierListe } from "../carte/panneau.ts";
 import { nomDuPays } from "../carte/panneau.ts";
-import { continentDuPays } from "../carte/pays.ts";
 import { lireJson, paysDesListes } from "../carte/serveur.ts";
 import { nomAffiche } from "../especes/affichage.ts";
 import { AGENT, avecImages } from "../especes/serveur.ts";
 import { lienEspece } from "../liens.ts";
+import { nomsSurCarte } from "./fond.ts";
+import { lieuxDuFond } from "./fond-serveur.ts";
 import {
   adresseChoixAutour,
+  adresseObservation,
   adresseRecherche,
   adresseTuileLocale,
   especesAutour,
+  especesFloutees,
+  etiquetteZone,
   informationEspece,
   lireChoixAutour,
   nombreEspeces,
   pointsDuCercle,
+  positionObservee,
   pucesGroupesAutour,
   pucesRayon,
   RAYONS,
@@ -36,6 +40,7 @@ import {
   type PointLocal,
   type Rayon,
   type ReponseRecherche,
+  type ZoneFloue,
 } from "./especes.ts";
 import { lireDemande, type DemandeAutour, type EspecesProches, type VilleTrouvee } from "./page.ts";
 import { adressePosition, formaterPosition, type Position } from "./position.ts";
@@ -90,18 +95,20 @@ async function pointsObserves(position: Position, rayon: Rayon): Promise<PointLo
   return lots.flat();
 }
 
-/** Continent d'une position : celui du pays de la ville la plus proche, sinon celui dont la zone la contient. */
-function continentDeLaPosition(p: Position, pays: string | undefined): CodeContinent | undefined {
-  return (pays && continentDuPays(pays)) || Object.values(CONTINENTS).find((c) => dansLeCadre([p.longitude, p.latitude], c.zone))?.code;
-}
-
-/** Frontières et côtes du continent dont le cadre touche celui de la carte. */
-function frontieresDansLaVue(continent: CodeContinent | undefined, vue: [number, number, number, number]) {
-  if (!continent) return [];
-  const [x, y, l, h] = vue;
-  return carteDuContinent(continent)
-    .pays.filter((p) => !p.cadre || (p.cadre[0] < x + l && p.cadre[0] + p.cadre[2] > x && p.cadre[1] < y + h && p.cadre[1] + p.cadre[3] > y))
-    .map((p) => ({ chemin: p.chemin, membre: p.membre }));
+/** Zones floues des espèces menacées observées autour : une observation de chacune, demandée à GBIF. */
+async function zonesFloues(especes: EspeceAutour[], position: Position, rayon: Rayon, langue: Langue): Promise<ZoneFloue[]> {
+  const zones = await Promise.all(
+    especesFloutees(especes).map(async (e) => {
+      const reponse = await demanderGbif(adresseObservation(e.id, position, rayon), 4000);
+      try {
+        const observee = reponse && positionObservee((await reponse.json()) as Parameters<typeof positionObservee>[0]);
+        return observee ? [{ nom: nomAffiche(e, langue), position: observee }] : [];
+      } catch {
+        return [];
+      }
+    }),
+  );
+  return zones.flat();
 }
 
 /**
@@ -139,7 +146,10 @@ export async function chargerEspecesProches(
     if (especes.length > 0) break;
   }
 
-  const carte = vueLocale(position, rayon, await pointsObserves(position, rayon));
+  // Le fond (noms des lieux), les points et les zones floues sont demandés en même temps.
+  const cadre = vueLocale(position, rayon, []);
+  const [points, zones, lieux] = await Promise.all([pointsObserves(position, rayon), zonesFloues(especes, position, rayon, langue), lieuxDuFond(cadre.tuiles)]);
+  const carte = vueLocale(position, rayon, points, zones);
   const filtrees = choix.groupe ? especes.filter((e) => e.groupe === choix.groupe) : especes;
   const montrees = filtrees.slice(0, choix.nombre);
   const reste = filtrees.length - montrees.length;
@@ -169,7 +179,7 @@ export async function chargerEspecesProches(
     rayons: pucesRayon(position, langue, rayon, choix.groupe),
     groupes: pucesGroupesAutour(especes, position, langue, rayon, choix.groupe),
     carte,
-    frontieres: frontieresDansLaVue(continentDeLaPosition(position, pays), carte.vue),
+    nomsLieux: nomsSurCarte(lieux, carte.vue, langue, 9, carte.zones.map((z) => etiquetteZone(z.nom, z.gauche, z.haut))),
     nomCarte: ville ? nomVille(ville, langue) : formaterPosition(position),
   };
 }
