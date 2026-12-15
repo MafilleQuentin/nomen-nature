@@ -5,6 +5,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+### Ajouté
+- « Autour de moi » : la carte a un vrai fond OpenStreetMap (lacs, rivières, forêts, routes et chemins, noms des villes et des lacs), dessiné par notre serveur à partir des tuiles d'OpenFreeMap ; le navigateur ne contacte aucun service de cartes. Hors du rayon, la carte est assombrie. Crédit « © OpenMapTiles · © contributeurs d'OpenStreetMap » sur la carte et légende dessous.
+- Les espèces menacées (VU, EN, CR) observées autour apparaissent en zones floues de 1 km de rayon (3 au plus), jamais à leur position exacte.
+
+### Modifié
+- Les endroits où l'on a observé sont des points de 9 px, plus serrés (environ 16 sur le diamètre du cercle au lieu de 10). La carte est en Web Mercator et ne dessine plus les frontières des pays.
+- Pages « Sources et crédits » et « Confidentialité » : OpenStreetMap, OpenMapTiles et OpenFreeMap ajoutés.
+
 ## [1.3.1] - 2026-12-08
 
 ### Corrigé

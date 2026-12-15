@@ -31,7 +31,7 @@ Il s'adresse à tout le monde, des curieux aux classes d'école : pas de compte,
 |---|---|---|
 | 🗺️ | **[Explorer la carte](https://nomenature.org/fr/continent/europe)** | Le monde, puis chaque continent et chaque pays, avec ses espèces. Le calque « Diversité » colore les pays selon le nombre d'espèces recensées. |
 | 🔎 | **[Chercher une espèce](https://nomenature.org/fr/recherche?q=boulot)** | En français, en anglais ou en latin, même avec des fautes : « boulot » trouve le bouleau. |
-| 📍 | **[Autour de moi](https://nomenature.org/fr/autour-de-moi)** | Les espèces observées près de toi, dans un rayon de 5, 25 ou 100 km. La position n'est jamais enregistrée. |
+| 📍 | **[Autour de moi](https://nomenature.org/fr/autour-de-moi)** | Les espèces observées près de toi, dans un rayon de 5, 25 ou 100 km, sur une carte OpenStreetMap. La position n'est jamais enregistrée. |
 | 📷 | **[Identifier une plante](https://nomenature.org/fr/identifier)** | Une photo d'une feuille, d'une fleur ou de l'écorce, et Pl@ntNet propose les trois espèces les plus probables. |
 | 🦉 | **[Les fiches espèces](https://nomenature.org/fr/espece/quercus-robur)** | Photos créditées, noms, statut de menace, résumé Wikipédia, carte de répartition, espèces proches. |
 | ⚠️ | **[Les espèces menacées](https://nomenature.org/fr/especes-menacees)** | Mises en avant dans chaque pays, chaque groupe, et réunies sur une page. |
@@ -72,6 +72,7 @@ Nomen Nature ne rédige pas sa propre encyclopédie : il met en valeur des bases
 | [Wikidata](https://www.wikidata.org) | Des faits chiffrés sur les espèces |
 | [Pl@ntNet](https://plantnet.org) | L'identification des plantes |
 | [Natural Earth](https://www.naturalearthdata.com) | Les frontières des pays |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright), via [OpenFreeMap](https://openfreemap.org) | Le fond de carte d'« Autour de moi » |
 
 Chaque contenu garde sa propre licence. Le détail, avec les DOI des données du mois, est sur la page [Sources et crédits](https://nomenature.org/fr/sources-et-credits).
 
@@ -95,7 +96,7 @@ Chaque contenu garde sa propre licence. Le détail, avec les DOI des données du
 
 Les dix lots : essai de la recherche · socle du site (v0.6) · données (v0.7) · fiche espèce (v0.8) · recherche (v0.9) · carte (v0.10) · listes et accueil (v0.11) · Autour de moi (v0.12) · Identifier une plante (v0.13) · finitions avant l'ouverture (v0.14).
 
-Depuis l'ouverture : photos dans les listes d'espèces, galerie de photos sur les fiches, calque « Diversité » sur la carte des continents.
+Depuis l'ouverture : photos dans les listes d'espèces, galerie de photos sur les fiches, calque « Diversité » sur la carte des continents, fond OpenStreetMap pour « Autour de moi ».
 
 La suite : [feuille de route](docs/Feuille%20de%20route.md).
 
