@@ -50,7 +50,7 @@ L'ouverture au public (étape 6) est la **v1.0.0**, publiée le 7 décembre 2026
 
 ## Plus tard (après la V1)
 
-- [x] **Autour de moi avec un vrai fond OpenStreetMap** (QUE-53) : maquette validée le 07.12.2026, accord écrit d'OpenFreeMap le 14.12.2026, développé le 15.12.2026 (`feat/fond-openstreetmap`), à publier
+- [x] **Autour de moi avec un vrai fond OpenStreetMap** (QUE-53) : maquette validée le 07.12.2026, accord écrit d'OpenFreeMap le 14.12.2026, publié en v1.4.0 le 15.12.2026
 - Comptes facultatifs (favoris, historique)
 - Partage d'observations par les visiteurs
 - Identification des animaux, insectes et champignons par photo (BioCLIP 2 ou service payant)
