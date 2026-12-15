@@ -19,7 +19,7 @@ const fr: Record<PageTexte, ContenuPageTexte> = {
     nom: "Confidentialité",
     titre: "Ta vie privée, simplement",
     chapo: "Ce que Nomen fait — et surtout ne fait pas — de tes informations.",
-    miseAJour: "2026-12-04",
+    miseAJour: "2026-12-15",
     sommaire: true,
     sections: [
       {
@@ -82,6 +82,7 @@ const fr: Record<PageTexte, ContenuPageTexte> = {
           "Hébergement et sécurité : Cloudflare, Inc. (États-Unis). Comme tout hébergeur, il voit passer ton adresse IP pour acheminer et protéger le site.",
           "Identification des plantes : Pl@ntNet (France), qui reçoit tes photos.",
           "Espèces autour d'un lieu : GBIF (Danemark), qui reçoit le point arrondi.",
+          "Fond de carte d'« Autour de moi » : notre serveur demande à OpenFreeMap les morceaux de carte de la zone (environ 7 km de côté au plus près), sans ton adresse IP ni ton point exact, et les garde pour tous les visiteurs.",
           "Erreurs du serveur : Sentry, de Functional Software, Inc. (États-Unis), sans données personnelles.",
           "Textes et photos des espèces : notre serveur les demande à Wikipédia, Wikimedia Commons et iNaturalist, sans rien qui te concerne.",
         ],
@@ -189,7 +190,7 @@ const fr: Record<PageTexte, ContenuPageTexte> = {
     nom: "Sources et crédits",
     titre: "D'où viennent les informations",
     chapo: "Nomen s'appuie sur des bases de données ouvertes et sur le travail de milliers de scientifiques, photographes et bénévoles. Merci à elles et à eux.",
-    miseAJour: "2026-12-04",
+    miseAJour: "2026-12-15",
     sommaire: true,
     sections: [
       {
@@ -242,7 +243,7 @@ const fr: Record<PageTexte, ContenuPageTexte> = {
         id: "cartographie",
         titre: "Cartographie",
         paragraphes: [
-          "Natural Earth (domaine public), projection Equal Earth. Cartes de répartition et « Autour de moi » : cartes des observations de GBIF. Villes : [GeoNames](https://www.geonames.org) (CC BY 4.0).",
+          "Natural Earth (domaine public), projection Equal Earth. Cartes de répartition et « Autour de moi » : cartes des observations de GBIF. Fond de carte d'« Autour de moi » : © contributeurs d'[OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), schéma [OpenMapTiles](https://openmaptiles.org), tuiles d'[OpenFreeMap](https://openfreemap.org). Villes : [GeoNames](https://www.geonames.org) (CC BY 4.0).",
         ],
       },
       {
@@ -261,7 +262,7 @@ const en: Record<PageTexte, ContenuPageTexte> = {
     nom: "Privacy",
     titre: "Your privacy, simply",
     chapo: "What Nomen does — and above all does not do — with your information.",
-    miseAJour: "2026-12-04",
+    miseAJour: "2026-12-15",
     sommaire: true,
     sections: [
       {
@@ -324,6 +325,7 @@ const en: Record<PageTexte, ContenuPageTexte> = {
           "Hosting and security: Cloudflare, Inc. (United States). Like any host, it sees your IP address in order to deliver and protect the site.",
           "Plant identification: Pl@ntNet (France), which receives your photos.",
           "Species around a place: GBIF (Denmark), which receives the rounded point.",
+          "“Near me” background map: our server asks OpenFreeMap for the map pieces of the area (about 7 km across at the closest), without your IP address or your exact point, and keeps them for all visitors.",
           "Server errors: Sentry, by Functional Software, Inc. (United States), without personal data.",
           "Species texts and photos: our server requests them from Wikipedia, Wikimedia Commons and iNaturalist, with nothing about you.",
         ],
@@ -431,7 +433,7 @@ const en: Record<PageTexte, ContenuPageTexte> = {
     nom: "Sources and credits",
     titre: "Where the information comes from",
     chapo: "Nomen relies on open databases and on the work of thousands of scientists, photographers and volunteers. Thank you to all of them.",
-    miseAJour: "2026-12-04",
+    miseAJour: "2026-12-15",
     sommaire: true,
     sections: [
       {
@@ -484,7 +486,7 @@ const en: Record<PageTexte, ContenuPageTexte> = {
         id: "maps",
         titre: "Maps",
         paragraphes: [
-          "Natural Earth (public domain), Equal Earth projection. Range maps and “Near me”: GBIF observation maps. Cities: [GeoNames](https://www.geonames.org) (CC BY 4.0).",
+          "Natural Earth (public domain), Equal Earth projection. Range maps and “Near me”: GBIF observation maps. “Near me” background map: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), [OpenMapTiles](https://openmaptiles.org) schema, tiles from [OpenFreeMap](https://openfreemap.org). Cities: [GeoNames](https://www.geonames.org) (CC BY 4.0).",
         ],
       },
       {

@@ -2,8 +2,11 @@
 import { describe, expect, it } from "vitest";
 import {
   adresseChoixAutour,
+  adresseObservation,
   adresseRecherche,
   especesAutour,
+  especesFloutees,
+  flouter,
   informationEspece,
   LISTE_COL_XR,
   lireChoixAutour,
@@ -11,6 +14,7 @@ import {
   MAX_LIGNES,
   nombreEspeces,
   pointsDuCercle,
+  positionObservee,
   pucesGroupesAutour,
   pucesRayon,
   RAYONS,
@@ -251,7 +255,7 @@ describe("espèces proches (QUE-36)", () => {
     expect(groupes.map((p) => p.libelle)).toEqual(["Tous", "Oiseaux", "Amphibiens"]);
   });
 
-  it("tuiles de densité qui couvrent le cercle (1 à 4, environ 10 hexagones sur le diamètre)", () => {
+  it("tuiles de densité qui couvrent le cercle (1 à 4, environ 16 hexagones sur le diamètre)", () => {
     for (const rayon of RAYONS) {
       const { tuiles, hexagones } = tuilesDuCercle(position, rayon);
       expect(tuiles.length).toBeGreaterThanOrEqual(1);
@@ -279,14 +283,61 @@ describe("espèces proches (QUE-36)", () => {
     expect(points[0]?.total).toBe(12);
   });
 
-  it("vue locale : un carré autour du cercle, le lieu au centre", () => {
+  it("vue locale : un carré en Web Mercator autour du cercle, le lieu au centre, couvert par les tuiles du fond", () => {
     const vue = vueLocale(position, 5, [{ longitude: 6.15, latitude: 46.2, total: 100 }]);
     const [x, y, l, h] = vue.vue;
+    expect(vue.z).toBe(12);
     expect(l).toBeCloseTo(h, 6);
-    expect(x + l / 2).toBeCloseTo(vue.centre[0], 4);
-    expect(y + h / 2).toBeCloseTo(vue.centre[1], 4);
+    expect(x + l / 2).toBeCloseTo(vue.centre[0], 1);
+    expect(y + h / 2).toBeCloseTo(vue.centre[1], 1);
     expect(vue.cercle).toMatch(/^M[\d. ]+(L[\d. ]+){71}Z$/);
+    expect(vue.dehors.startsWith(`M${x} ${y}h`)).toBe(true);
     expect(vue.points).toHaveLength(1);
-    expect(vue.points[0]!.r).toBeGreaterThan(0);
+    expect(vue.rayonPoint).toBeCloseTo((4.5 * l) / 600, 2);
+    // Les tuiles du fond couvrent tout le carré.
+    expect(Math.min(...vue.tuiles.map((t) => t.gauche))).toBeLessThanOrEqual(x);
+    expect(Math.max(...vue.tuiles.map((t) => t.gauche + 256))).toBeGreaterThanOrEqual(x + l);
+    expect(Math.max(...vue.tuiles.map((t) => t.haut + 256))).toBeGreaterThanOrEqual(y + h);
+  });
+
+  it("espèces menacées : zone floue à 1 km près, jamais la position exacte", () => {
+    const exacte = { latitude: 46.20431, longitude: 6.14321 };
+    const floue = flouter(exacte);
+    expect(floue).toEqual(flouter({ latitude: 46.2045, longitude: 6.1435 })); // même case
+    expect(floue).not.toEqual(exacte);
+    expect(distanceKm(exacte.latitude, exacte.longitude, floue.latitude, floue.longitude)).toBeLessThan(0.8);
+    const vue = vueLocale(position, 5, [], [{ nom: "Tourterelle des bois", position: exacte }]);
+    const [zone] = vue.zones;
+    const [xFloue] = vueLocale(position, 5, [], [{ nom: "", position: floue }]).zones.map((z) => z.x);
+    expect(zone?.x).toBe(xFloue);
+    expect(zone?.nom).toBe("Tourterelle des bois");
+    // 1 km de rayon à 5 km (au moins 9 px de la carte de 600 px).
+    expect(zone!.r).toBeGreaterThan((9 * vue.vue[2]) / 600);
+    expect(zone!.gauche).toBeGreaterThan(0);
+    expect(zone!.haut).toBeLessThan(100);
+  });
+
+  it("zones floues : au plus 3, sans se recouvrir, seulement dans la carte", () => {
+    const zone = (nom: string, latitude: number, longitude: number) => ({ nom, position: { latitude, longitude } });
+    const vue = vueLocale(position, 5, [], [
+      zone("A", 46.2, 6.15),
+      zone("B", 46.2003, 6.1502), // même case que A
+      zone("C", 46.23, 6.12),
+      zone("D", 46.17, 6.19),
+      zone("E", 46.16, 6.1),
+      zone("Loin", 48.85, 2.35),
+    ]);
+    expect(vue.zones.map((z) => z.nom)).toEqual(["A", "C", "D"]);
+  });
+
+  it("espèces floutées : seulement VU, EN et CR, au plus 6 ; position lue dans la réponse de GBIF", () => {
+    const e = (id: string, uicn?: string) => ({ id, uicn, autour: 1 }) as unknown as Parameters<typeof especesFloutees>[0][number];
+    const menacees = especesFloutees([e("1", "LC"), e("2", "VU"), e("3"), e("4", "EN"), e("5", "CR"), e("6", "NT")]);
+    expect(menacees.map((m) => m.id)).toEqual(["2", "4", "5"]);
+    expect(especesFloutees(Array.from({ length: 8 }, (_, i) => e(String(i), "VU")))).toHaveLength(6);
+    expect(positionObservee({ results: [{ decimalLatitude: 46.2, decimalLongitude: 6.1 }] })).toEqual({ latitude: 46.2, longitude: 6.1 });
+    expect(positionObservee({ results: [] })).toBeUndefined();
+    expect(positionObservee({})).toBeUndefined();
+    expect(adresseObservation("6ZXPY", position, 5)).toContain(`checklistKey=${LISTE_COL_XR}`);
   });
 });

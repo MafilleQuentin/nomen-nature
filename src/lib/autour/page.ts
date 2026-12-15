@@ -15,6 +15,7 @@ import { centreDuPays } from "../carte/pays.ts";
 import { lien } from "../liens.ts";
 import type { Puce, LigneResultat } from "../recherche/resultats.ts";
 import type { Rayon, VueLocale } from "./especes.ts";
+import type { NomSurCarte } from "./fond.ts";
 import { adressePosition, estArrondie, formaterPosition, lirePosition, parametresPosition, type Position } from "./position.ts";
 
 /** Ville proposée par la recherche : son nom, sa région et son pays, et l'adresse de sa page. */
@@ -44,8 +45,8 @@ export interface EspecesProches {
   rayons: Puce[];
   groupes: Puce[];
   carte: VueLocale;
-  /** Frontières et côtes dans le cadre de la carte (chemins au dixième d'unité). */
-  frontieres: { chemin: string; membre: boolean }[];
+  /** Noms des lieux posés sur le fond OpenStreetMap de la carte. */
+  nomsLieux: NomSurCarte[];
   /** Lieu nommé dans le titre de la carte (« Genève » ou « 46.20°N · 6.14°E »). */
   nomCarte: string;
 }

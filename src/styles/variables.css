@@ -50,6 +50,14 @@
   --color-continent-antarctica: #2e4a47;
   --color-map-neighbor: #123228;
   --color-map-hover: #2b6650;
+  /* Fond OpenStreetMap d'« Autour de moi » (QUE-53, maquette « Fond de carte OpenStreetMap ») :
+     les images des tuiles ne lisent pas ces variables, leurs couleurs sont reprises dans
+     src/lib/autour/fond.ts. */
+  --color-map-land: #132f25;
+  --color-map-forest: #1a4434;
+  --color-map-water: #0a2129;
+  --color-map-road: #2f5c4a;
+  --color-map-road-major: #4f8a6b;
   /* Calque « Diversité » (08.12.2026) : 5 paliers d'espèces recensées par pays, du foncé (peu) au
      clair (beaucoup) ; pas d'ambre, réservé à l'action principale. */
   --color-diversite-1: #23513f;
