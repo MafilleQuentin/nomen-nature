@@ -5,6 +5,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+### Modifié
+- « Autour de moi » : la taille des points dépend du nombre d'observations de chaque case, comparé aux autres cases de la même carte (4, 6, 9 ou 13 px : le quart le moins observé, jusqu'à la moitié, jusqu'à 85 %, les 15 % les plus observés). La carte ne montre plus un quadrillage régulier là où tout est observé. Légende « Observations : peu … beaucoup ».
+
 ## [1.4.0] - 2026-12-15
 
 ### Ajouté
