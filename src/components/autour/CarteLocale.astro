@@ -2,13 +2,14 @@
 // Carte locale d'« Autour de moi » (QUE-53 ; maquette « Autour de moi — fond OpenStreetMap »,
 // carte de 600 px) : fond OpenStreetMap dessiné par notre serveur (images /fond/z/x/y.svg, voir
 // src/lib/autour/fond.ts), assombri hors du rayon ; cercle du rayon en pointillés ambre, lieu en
-// ambre, points où l'on a observé (GBIF) et zones floues des espèces menacées (1 km près). Les noms
+// ambre, points où l'on a observé (GBIF ; taille selon le nombre d'observations, maquette « Autour de
+// moi — variante : points selon le nombre d'observations ») et zones floues des espèces menacées (1 km près). Les noms
 // des lieux sont en HTML par-dessus, pour rester lisibles sur téléphone. Crédit OpenStreetMap sur la
 // carte, légende dessous. Aucun JavaScript, aucun service de cartes contacté par le navigateur.
 import type { Langue } from "../../i18n/langues";
 import { remplir } from "../../lib/especes/affichage";
 import { t } from "../../i18n/textes";
-import type { VueLocale } from "../../lib/autour/especes";
+import { DIAMETRES_POINTS, type VueLocale } from "../../lib/autour/especes";
 import { adresseTuileFond, TAILLE_TUILE, type NomSurCarte } from "../../lib/autour/fond";
 
 interface Props {
@@ -34,7 +35,7 @@ const unite = cote / 600;
       </defs>
       {carte.tuiles.map((tuile) => <image href={adresseTuileFond(tuile)} x={tuile.gauche} y={tuile.haut} width={TAILLE_TUILE} height={TAILLE_TUILE} />)}
       <path class="dehors" d={carte.dehors} />
-      {carte.points.map((p) => <circle class="point" cx={p.x} cy={p.y} r={carte.rayonPoint} />)}
+      {carte.points.map((p) => <circle class="point" cx={p.x} cy={p.y} r={p.r} />)}
       {
         carte.zones.map((z) => (
           <g>
@@ -67,7 +68,12 @@ const unite = cote / 600;
     </p>
   </div>
   <ul class="legende t-mono-legende" aria-label={textes.legendeCarte}>
-    <li><span class="pastille pastille--point" aria-hidden="true"></span>{textes.legendePoints}</li>
+    <li class="legende__points">
+      {textes.legendePointsPeu}{" "}
+      {DIAMETRES_POINTS.map((d) => <span class="pastille pastille--point" style={`width: ${d}px; height: ${d}px`} aria-hidden="true" />)}
+      {" "}{textes.legendePointsBeaucoup}{" "}
+      <span class="visuellement-cache">{textes.legendePointsTaille}</span>
+    </li>
     {
       carte.zones.length > 0 && (
         <li>
@@ -204,9 +210,10 @@ const unite = cote / 600;
     display: inline-block;
     border-radius: 50%;
   }
+  .legende .legende__points {
+    gap: 6px;
+  }
   .pastille--point {
-    width: 9px;
-    height: 9px;
     background: var(--color-map-contour-index);
   }
   .pastille--zone {
