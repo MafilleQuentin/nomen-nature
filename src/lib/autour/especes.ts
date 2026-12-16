@@ -275,11 +275,32 @@ export interface VueLocale {
   /** Chemin du cercle, et du cadre moins le cercle (assombri). */
   cercle: string;
   dehors: string;
-  /** Points des observations, et leur rayon (un point de 9 px sur une carte de 600 px). */
-  points: { x: number; y: number }[];
-  rayonPoint: number;
+  /** Points des observations : position et rayon (de 4 à 13 px de diamètre sur une carte de 600 px). */
+  points: { x: number; y: number; r: number }[];
   /** Zones floues des espèces menacées : centre et rayon dans le plan, nom et position du libellé (en %). */
   zones: { x: number; y: number; r: number; nom: string; gauche: number; haut: number }[];
+}
+
+/**
+ * Diamètres des points (px d'une carte de 600 px), du moins au plus observé (maquette « Autour de
+ * moi — variante : points selon le nombre d'observations », décision du 16.12.2026).
+ */
+export const DIAMETRES_POINTS = [4, 6, 9, 13] as const;
+
+/** Parts des cases sous chaque seuil : le quart le moins observé, la moitié, 85 %. */
+const PARTS_DES_POINTS = [0.25, 0.5, 0.85];
+
+/**
+ * Classe de taille de chaque case (0 à 3, indice dans DIAMETRES_POINTS), selon son nombre
+ * d'observations comparé aux autres cases de la même carte : les nombres vont de quelques-unes à
+ * plus d'un million selon le lieu et le rayon, des seuils fixes ne marcheraient pas partout. Si
+ * toutes les cases ont le même nombre, elles gardent la taille moyenne (9 px).
+ */
+export function classesDesPoints(totaux: number[]): number[] {
+  const tries = [...totaux].sort((a, b) => a - b);
+  if (tries.length === 0 || tries[0] === tries[tries.length - 1]) return totaux.map(() => 2);
+  const seuils = PARTS_DES_POINTS.map((part) => tries[Math.floor(part * tries.length)] ?? 0);
+  return totaux.map((total) => seuils.filter((seuil) => total >= seuil).length);
 }
 
 /** Zones floues affichées au plus (la maquette en montre une : plus, la carte serait illisible). */
@@ -345,6 +366,7 @@ export function vueLocale(position: Position, rayon: number, points: PointLocal[
   const cercle = `M${contour.map((p) => `${arrondi(p[0])} ${arrondi(p[1])}`).join("L")}Z`;
   const [x0, y0] = vue;
   const unite = cote / 600; // un pixel d'une carte de 600 px (maquette)
+  const classes = classesDesPoints(points.map((p) => p.total));
   return {
     z,
     vue,
@@ -352,11 +374,10 @@ export function vueLocale(position: Position, rayon: number, points: PointLocal[
     centre: [arrondi(centre[0]), arrondi(centre[1])],
     cercle,
     dehors: `M${x0} ${y0}h${arrondi(cote)}v${arrondi(cote)}h${-arrondi(cote)}Z${cercle}`,
-    points: points.map((p) => {
+    points: points.map((p, i) => {
       const [x, y] = projeter(p.longitude, p.latitude);
-      return { x: arrondi(x), y: arrondi(y) };
+      return { x: arrondi(x), y: arrondi(y), r: arrondi(((DIAMETRES_POINTS[classes[i] ?? 2] ?? 9) / 2) * unite) };
     }),
-    rayonPoint: arrondi(4.5 * unite),
     zones: zonesSurCarte(zones, z, projeter, unite, [x0, y0, cote]),
   };
 }

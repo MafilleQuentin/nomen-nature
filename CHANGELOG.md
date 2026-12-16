@@ -5,6 +5,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numérotation
 
 ## [Non publié]
 
+## [1.5.0] - 2026-12-16
+
+### Modifié
+- « Autour de moi » : la taille des points dépend du nombre d'observations de chaque case, comparé aux autres cases de la même carte (4, 6, 9 ou 13 px : le quart le moins observé, jusqu'à la moitié, jusqu'à 85 %, les 15 % les plus observés). La carte ne montre plus un quadrillage régulier là où tout est observé. Légende « Observations : peu … beaucoup ».
+
 ## [1.4.0] - 2026-12-15
 
 ### Ajouté
@@ -315,7 +320,8 @@ Fin du cadrage : le projet est défini, aucune ligne de code encore.
 - Coffre Obsidian dans `docs/`.
 - Licence MIT.
 
-[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.4.0...HEAD
+[Non publié]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/MafilleQuentin/nomen-nature/compare/v1.2.3...v1.3.0

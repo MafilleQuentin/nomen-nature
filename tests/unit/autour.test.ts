@@ -4,6 +4,8 @@ import {
   adresseChoixAutour,
   adresseObservation,
   adresseRecherche,
+  classesDesPoints,
+  DIAMETRES_POINTS,
   especesAutour,
   especesFloutees,
   flouter,
@@ -293,11 +295,28 @@ describe("espèces proches (QUE-36)", () => {
     expect(vue.cercle).toMatch(/^M[\d. ]+(L[\d. ]+){71}Z$/);
     expect(vue.dehors.startsWith(`M${x} ${y}h`)).toBe(true);
     expect(vue.points).toHaveLength(1);
-    expect(vue.rayonPoint).toBeCloseTo((4.5 * l) / 600, 2);
+    expect(vue.points[0]?.r).toBeCloseTo((4.5 * l) / 600, 2); // seule case : taille moyenne, 9 px
     // Les tuiles du fond couvrent tout le carré.
     expect(Math.min(...vue.tuiles.map((t) => t.gauche))).toBeLessThanOrEqual(x);
     expect(Math.max(...vue.tuiles.map((t) => t.gauche + 256))).toBeGreaterThanOrEqual(x + l);
     expect(Math.max(...vue.tuiles.map((t) => t.haut + 256))).toBeGreaterThanOrEqual(y + h);
+  });
+
+  it("taille des points : selon le nombre d'observations, comparé aux autres cases de la carte", () => {
+    // 20 cases de 1 à 20 observations : le quart le moins observé, puis jusqu'à la moitié, 85 %, le reste.
+    const totaux = Array.from({ length: 20 }, (_, i) => i + 1);
+    expect(classesDesPoints(totaux)).toEqual([0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3]);
+    // Mêmes classes quel que soit l'ordre de grandeur (5 km ou 100 km).
+    expect(classesDesPoints(totaux.map((t) => t * 50_000))).toEqual(classesDesPoints(totaux));
+    // Toutes égales, ou une seule : taille moyenne.
+    expect(classesDesPoints([7, 7, 7])).toEqual([2, 2, 2]);
+    expect(classesDesPoints([3])).toEqual([2]);
+    expect(classesDesPoints([])).toEqual([]);
+    // Sur la carte : de 4 à 13 px de diamètre (carte de 600 px).
+    const points = totaux.map((total, i) => ({ longitude: 6.12 + i * 0.002, latitude: 46.2, total }));
+    const vue = vueLocale(position, 5, points);
+    const px = (r: number) => Math.round((2 * r * 600) / vue.vue[2]);
+    expect(vue.points.map((p) => px(p.r))).toEqual(classesDesPoints(totaux).map((c) => DIAMETRES_POINTS[c]));
   });
 
   it("espèces menacées : zone floue à 1 km près, jamais la position exacte", () => {
